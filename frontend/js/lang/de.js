@@ -274,3 +274,15 @@ I18N.add('de', {
   "apiErr.forbidden": "Kein Zugriff.",
   "apiErr.no_billing": "Für dieses Konto gibt es noch keine Zahlungsdaten.",
 });
+
+// ── UI upgrade: stats band & closing CTA ──
+I18N.add('de', {
+  "stats.tools": "PDF- & Bildwerkzeuge",
+  "stats.langs": "Sprachen",
+  "stats.uploads": "Uploads auf unsere Server",
+  "stats.free": "Aufgaben gratis pro Tag",
+  "cta.title": "Bereit? Ihre PDF ist in Sekunden fertig.",
+  "cta.text": "Kostenlos starten – ohne Anmeldung. Ihre Dateien bleiben auf Ihrem Gerät.",
+  "cta.start": "Jetzt Datei auswählen",
+  "cta.pricing": "Pro-Preise ansehen"
+});

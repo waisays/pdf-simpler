@@ -28,11 +28,11 @@
       <section id="stage-upload" hidden>
         <div class="dropzone" id="dropzone" tabindex="0" role="button">
           <input type="file" id="file-input" hidden>
-          <div class="drop-icon" aria-hidden="true">⬆</div>
+          <div class="drop-icon" aria-hidden="true" data-icon="upload" data-size="30"></div>
           <strong id="drop-title"></strong>
           <span class="muted" id="drop-hint"></span>
         </div>
-        <p class="privacy-note">🔒 <span data-i18n="upload.privacy">Ihre Dateien werden nur in Ihrem Browser verarbeitet und nie hochgeladen.</span></p>
+        <p class="privacy-note"><span data-icon="shield" data-size="16"></span> <span data-i18n="upload.privacy">Ihre Dateien werden nur in Ihrem Browser verarbeitet und nie hochgeladen.</span></p>
       </section>
 
       <section id="stage-work" hidden>
@@ -64,6 +64,20 @@
           <h2 data-i18n="tool.related">Ähnliche Werkzeuge</h2>
           <div class="suggest-row" id="related"></div>
         </div>
+      </section>
+
+      <section class="tool-why">
+        <div class="feature"><span class="feat-ic" data-icon="shield" data-size="24"></span><h3 data-i18n="why.privacy.t">Maximale Privatsphäre</h3><p data-i18n="why.privacy.d"></p></div>
+        <div class="feature"><span class="feat-ic" data-icon="zap" data-size="24"></span><h3 data-i18n="why.fast.t">Blitzschnell</h3><p data-i18n="why.fast.d"></p></div>
+        <div class="feature"><span class="feat-ic" data-icon="device" data-size="24"></span><h3 data-i18n="why.device.t">Auf jedem Gerät</h3><p data-i18n="why.device.d"></p></div>
+      </section>
+
+      <section class="faq tool-faq">
+        <h2 data-i18n="home.faqTitle">Häufige Fragen</h2>
+        <div class="faq-item"><button aria-expanded="false" data-i18n="faq.1.q"></button><p data-i18n="faq.1.a"></p></div>
+        <div class="faq-item"><button aria-expanded="false" data-i18n="faq.2.q"></button><p data-i18n="faq.2.a"></p></div>
+        <div class="faq-item"><button aria-expanded="false" data-i18n="faq.3.q"></button><p data-i18n="faq.3.a"></p></div>
+        <div class="faq-item"><button aria-expanded="false" data-i18n="faq.4.q"></button><p data-i18n="faq.4.a"></p></div>
       </section>
     </div>
   </main>
@@ -107,6 +121,7 @@
   <script src="/vendor/mammoth.browser.min.js" defer></script>
   <script src="/vendor/tesseract/tesseract.min.js" defer></script>
   <script src="/js/tools.js"></script>
+  <script src="/js/icons.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/app.js"></script>
   <script src="/js/handoff.js"></script>

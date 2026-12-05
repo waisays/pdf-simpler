@@ -251,3 +251,15 @@ I18N.add('it', {
   "apiErr.forbidden": "Accesso negato.",
   "apiErr.no_billing": "Nessun dato di pagamento per questo account.",
 });
+
+// ── UI upgrade: stats band & closing CTA ──
+I18N.add('it', {
+  "stats.tools": "Strumenti PDF e immagini",
+  "stats.langs": "Lingue",
+  "stats.uploads": "Caricamenti sui nostri server",
+  "stats.free": "Attività gratuite al giorno",
+  "cta.title": "Pronto? Il tuo PDF è pronto in pochi secondi.",
+  "cta.text": "Inizia gratis, senza registrazione. I tuoi file restano sul tuo dispositivo.",
+  "cta.start": "Scegli un file",
+  "cta.pricing": "Vedi i prezzi Pro"
+});

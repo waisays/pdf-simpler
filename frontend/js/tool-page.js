@@ -9,7 +9,7 @@ App.ready.then(async () => {
   document.title = `${T('name')} – ${t('meta.toolTitleSuffix')}`;
   const md = document.querySelector('meta[name=description]');
   if (md) md.content = T('desc');
-  $('#tool-icon').textContent = tool.icon;
+  $('#tool-icon').innerHTML = Icons.tool(tool.id, 34, 1.7);
   $('#tool-icon').style.setProperty('--c', tool.color);
   $('#tool-name').textContent = T('name');
   $('#tool-desc').textContent = T('desc');
@@ -504,7 +504,7 @@ App.ready.then(async () => {
     }
     const next = el('div', { class: 'next-tools' }, el('h3', { text: t('result.continue') }));
     const row = el('div', { class: 'suggest-row' });
-    Tools.TOOLS.filter((x) => x.id !== tool.id && x.popular).slice(0, 6).forEach((x) => row.append(el('a', { class: 'chip', href: link(`/tool.html?t=${x.id}`), style: `--c:${x.color}` }, `${x.icon} ${t(`tool.${x.id}.name`)}`)));
+    Tools.TOOLS.filter((x) => x.id !== tool.id && x.popular).slice(0, 6).forEach((x) => row.append(App.toolChip(x)));
     next.append(row);
     box.append(next);
   }
@@ -514,7 +514,7 @@ App.ready.then(async () => {
   const steps = $('#howto-steps');
   [t('steps.upload'), I18N.has(`tool.${tool.id}.step`) ? T('step') : t('steps.options'), t('steps.download')].forEach((s, i) => steps.append(el('li', {}, el('b', { text: `${i + 1}` }), el('span', { text: s }))));
   const related = $('#related');
-  Tools.TOOLS.filter((x) => x.cat === tool.cat && x.id !== tool.id).forEach((x) => related.append(el('a', { class: 'chip', href: link(`/tool.html?t=${x.id}`), style: `--c:${x.color}` }, `${x.icon} ${t(`tool.${x.id}.name`)}`)));
+  Tools.TOOLS.filter((x) => x.cat === tool.cat && x.id !== tool.id).forEach((x) => related.append(App.toolChip(x)));
 
   // ── Start ──
   const handed = params.get('from') === 'home' ? await FileHandoff.take() : [];

@@ -251,3 +251,15 @@ I18N.add('tr', {
   "apiErr.forbidden": "Erişim reddedildi.",
   "apiErr.no_billing": "Bu hesap için ödeme bilgisi yok.",
 });
+
+// ── UI upgrade: stats band & closing CTA ──
+I18N.add('tr', {
+  "stats.tools": "PDF ve görsel aracı",
+  "stats.langs": "Dil",
+  "stats.uploads": "Sunucularımıza yükleme",
+  "stats.free": "Günlük ücretsiz işlem",
+  "cta.title": "Hazır mısınız? PDF'niz saniyeler içinde hazır.",
+  "cta.text": "Ücretsiz başlayın, kayıt gerekmez. Dosyalarınız cihazınızda kalır.",
+  "cta.start": "Şimdi dosya seçin",
+  "cta.pricing": "Pro fiyatlarını görün"
+});

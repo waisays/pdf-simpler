@@ -30,16 +30,43 @@
 
   const LOGO = '<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><clipPath id="ps-logo-clip"><rect width="32" height="32" rx="8"/></clipPath><g clip-path="url(#ps-logo-clip)"><rect width="32" height="32" fill="#dd0000"/><rect y="26" width="32" height="6" fill="#000"/><rect y="29" width="32" height="3" fill="#ffcc00"/></g><path d="M10 6h9l5 5v13H10z" fill="#fff"/><path d="M19 6v5h5" fill="#ffcc00"/><path d="M13 16h8M13 19.5h8M13 13h4" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
+  /** Small icon element for a tool id or an icon name. */
+  const icon = (name, size = 20) => el('span', { class: 'ic-wrap', 'aria-hidden': 'true', html: window.Tools && Tools.byId(name) ? Icons.tool(name, size) : Icons.svg(name, size) });
+  /** Pill link to a tool, with its icon. */
+  const toolChip = (x, tag = 'a', attrs = {}) => el(tag, { class: 'chip', href: tag === 'a' ? link(`/tool.html?t=${x.id}`) : null, style: `--c:${x.color}`, ...attrs },
+    icon(x.id, 18), el('span', { text: t(`tool.${x.id}.name`) }));
+
+  /** Desktop "Alle Werkzeuge ▾" dropdown listing every tool by category. */
+  function megaMenu() {
+    const wrap = el('div', { class: 'mega' });
+    const btn = el('button', { class: 'mega-btn', type: 'button', 'aria-expanded': 'false', 'aria-haspopup': 'true' },
+      el('span', { text: t('nav.tools') }), icon('chevron', 16));
+    const grid = el('div', { class: 'container mega-grid' },
+      ...Tools.CATEGORIES.map((c) => el('div', { class: 'mega-col' }, el('h4', { text: t(`cat.${c}`) }),
+        ...Tools.TOOLS.filter((x) => x.cat === c).map((x) => el('a', { href: link(`/tool.html?t=${x.id}`), style: `--c:${x.color}` },
+          el('span', { class: 'mega-ic', html: Icons.tool(x.id, 18) }), el('span', { text: t(`tool.${x.id}.name`) }))))));
+    const panel = el('div', { class: 'mega-panel', role: 'menu' }, grid);
+    const set = (open) => { wrap.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); set(!wrap.classList.contains('open')); });
+    document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    wrap.append(btn, panel);
+    return wrap;
+  }
+
   function renderHeader() {
     const h = $('#site-header');
     if (!h) return;
     h.innerHTML = '';
     const nav = el('nav', { class: 'nav-links', 'aria-label': 'main' },
-      el('a', { href: link('/#tools') , text: t('nav.tools') }),
+      megaMenu(),
+      el('a', { class: 'nav-tools-m', href: link('/#tools'), text: t('nav.tools') }),
       el('a', { href: link('/tool.html?t=merge-pdf'), text: t('tool.merge-pdf.name') }),
       el('a', { class: 'nav-opt', href: link('/tool.html?t=compress-pdf'), text: t('tool.compress-pdf.name') }),
       el('a', { class: 'nav-opt', href: link('/tool.html?t=pdf-to-word'), text: t('tool.pdf-to-word.name') }),
-      el('a', { href: link('/pricing.html'), text: t('nav.pricing') }));
+      el('a', { href: link('/pricing.html'), text: t('nav.pricing') }),
+      el('button', { class: 'nav-theme', type: 'button', text: t('nav.theme') }));
+    nav.lastChild.addEventListener('click', toggleTheme);
     const theme = el('button', { class: 'icon-btn', id: 'theme-toggle', 'aria-label': t('nav.theme'), title: t('nav.theme') }, document.body.dataset.theme === 'dark' ? '☀️' : '🌙');
     theme.addEventListener('click', toggleTheme);
     const burger = el('button', { class: 'icon-btn burger', 'aria-label': t('nav.menu') }, '☰');
@@ -80,7 +107,7 @@
       el('div', { class: 'footer-col about' },
         el('a', { class: 'logo', href: link('/'), html: `${LOGO}<span>PDF<b>Simpler</b></span>` }),
         el('p', { text: t('footer.about') }),
-        el('p', { class: 'badge-line', text: '🔒 ' + t('footer.local') })),
+        el('p', { class: 'badge-line' }, icon('shield', 18), el('span', { text: t('footer.local') }))),
       col(t('cat.organize'), ['merge-pdf', 'split-pdf', 'organize-pdf', 'rotate-pdf']),
       col(t('cat.convert_from'), ['pdf-to-word', 'pdf-to-jpg', 'pdf-to-png', 'pdf-to-text']),
       col(t('cat.convert_to'), ['word-to-pdf', 'jpg-to-pdf', 'text-to-pdf', 'ocr-pdf']),
@@ -118,11 +145,17 @@
   }
 
   initTheme();
-  window.App = { $, el, formatBytes, link, toast, LOGO, renderUserSlot };
+  window.App = { $, el, formatBytes, link, toast, LOGO, renderUserSlot, icon, toolChip };
   App.ready = I18N.ready.then(() => {
     renderHeader();
     renderFooter();
     I18N.apply();
+    Icons.fill();
+    // FAQ accordions (home, tool pages, pricing)
+    document.querySelectorAll('.faq-item button').forEach((b) => b.addEventListener('click', () => {
+      const open = b.parentElement.classList.toggle('open');
+      b.setAttribute('aria-expanded', open);
+    }));
     document.querySelectorAll('a[data-keep-lang]').forEach((a) => a.setAttribute('href', link(a.getAttribute('href'))));
     document.body.classList.add('ready');
   });

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PDF Simpler – Kostenlose PDF-Werkzeuge online: zusammenfügen, komprimieren, umwandeln</title>
-  <meta name="description" content="Über 25 kostenlose PDF-Werkzeuge: PDF zusammenfügen, teilen, komprimieren, unterschreiben, in Word umwandeln und mehr. Ohne Anmeldung, ohne Limit – Ihre Dateien verlassen nie Ihr Gerät.">
+  <meta name="description" content="Über 25 kostenlose PDF-Werkzeuge: PDF zusammenfügen, teilen, komprimieren, unterschreiben, in Word umwandeln und mehr. Ohne Anmeldung, 20 Aufgaben pro Tag gratis – Ihre Dateien verlassen nie Ihr Gerät.">
   <meta name="theme-color" content="#dd0000">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -22,16 +22,16 @@
         <p class="lead" data-i18n="home.lead">PDFs zusammenfügen, teilen, komprimieren, unterschreiben und umwandeln. Alles läuft direkt in Ihrem Browser – Ihre Dateien werden nirgendwo hochgeladen.</p>
         <div class="dropzone hero-drop" id="hero-drop" tabindex="0" role="button">
           <input type="file" id="hero-file" hidden multiple accept=".pdf,.docx,.txt,image/*">
-          <div class="drop-icon" aria-hidden="true">⬆</div>
+          <div class="drop-icon" aria-hidden="true" data-icon="upload" data-size="30"></div>
           <strong data-i18n="upload.chooseFile">Datei auswählen</strong>
           <span class="muted" data-i18n="upload.hint">oder hierher ziehen · bleibt auf Ihrem Gerät</span>
         </div>
         <div class="suggest" id="hero-suggest" hidden></div>
         <ul class="trust">
-          <li>🔒 <span data-i18n="trust.local">Verarbeitung lokal im Browser</span></li>
-          <li>💸 <span data-i18n="trust.free">Für immer kostenlos</span></li>
-          <li>🚫 <span data-i18n="trust.noSignup">Keine Registrierung</span></li>
-          <li>🇪🇺 <span data-i18n="trust.gdpr">DSGVO-freundlich</span></li>
+          <li><span class="trust-ic" data-icon="shield" data-size="18"></span><span data-i18n="trust.local">Verarbeitung lokal im Browser</span></li>
+          <li><span class="trust-ic" data-icon="gift" data-size="18"></span><span data-i18n="trust.free">Für immer kostenlos</span></li>
+          <li><span class="trust-ic" data-icon="user" data-size="18"></span><span data-i18n="trust.noSignup">Keine Registrierung</span></li>
+          <li><span class="trust-ic" data-icon="check" data-size="18"></span><span data-i18n="trust.gdpr">DSGVO-freundlich</span></li>
         </ul>
       </div>
     </section>
@@ -47,16 +47,25 @@
       </div>
     </section>
 
+    <section class="stats-band" aria-label="PDF Simpler in Zahlen">
+      <div class="container stats-row">
+        <div><b id="stat-tools">27</b><span data-i18n="stats.tools">PDF- &amp; Bildwerkzeuge</span></div>
+        <div><b>8</b><span data-i18n="stats.langs">Sprachen</span></div>
+        <div><b>0</b><span data-i18n="stats.uploads">Uploads auf unsere Server</span></div>
+        <div><b>20</b><span data-i18n="stats.free">Aufgaben gratis pro Tag</span></div>
+      </div>
+    </section>
+
     <section class="features">
       <div class="container">
         <h2 data-i18n="home.whyTitle">Warum PDF Simpler?</h2>
         <div class="feature-grid">
-          <div class="feature"><span>🔒</span><h3 data-i18n="why.privacy.t">Maximale Privatsphäre</h3><p data-i18n="why.privacy.d">Ihre Dateien werden direkt auf Ihrem Gerät verarbeitet und nie auf einen Server hochgeladen.</p></div>
-          <div class="feature"><span>💸</span><h3 data-i18n="why.free.t">Komplett kostenlos</h3><p data-i18n="why.free.d">Keine Abos, keine versteckten Kosten, keine Wasserzeichen und keine Tageslimits.</p></div>
-          <div class="feature"><span>⚡</span><h3 data-i18n="why.fast.t">Blitzschnell</h3><p data-i18n="why.fast.d">Kein Warten auf Uploads oder Downloads – die Bearbeitung startet sofort.</p></div>
-          <div class="feature"><span>📱</span><h3 data-i18n="why.device.t">Auf jedem Gerät</h3><p data-i18n="why.device.d">Funktioniert auf Windows, Mac, Linux, iPhone und Android – ohne Installation.</p></div>
-          <div class="feature"><span>🌍</span><h3 data-i18n="why.lang.t">In Ihrer Sprache</h3><p data-i18n="why.lang.d">Deutsch, Englisch und viele weitere Sprachen – jederzeit umschaltbar.</p></div>
-          <div class="feature"><span>🧰</span><h3 data-i18n="why.all.t">Alles an einem Ort</h3><p data-i18n="why.all.d">Bearbeiten, umwandeln, unterschreiben, OCR und Bildwerkzeuge in einer App.</p></div>
+          <div class="feature"><span class="feat-ic" data-icon="shield" data-size="24"></span><h3 data-i18n="why.privacy.t">Maximale Privatsphäre</h3><p data-i18n="why.privacy.d">Ihre Dateien werden direkt auf Ihrem Gerät verarbeitet und nie auf einen Server hochgeladen.</p></div>
+          <div class="feature"><span class="feat-ic" data-icon="gift" data-size="24"></span><h3 data-i18n="why.free.t">Komplett kostenlos</h3><p data-i18n="why.free.d">Keine Abos, keine versteckten Kosten, keine Wasserzeichen und keine Tageslimits.</p></div>
+          <div class="feature"><span class="feat-ic" data-icon="zap" data-size="24"></span><h3 data-i18n="why.fast.t">Blitzschnell</h3><p data-i18n="why.fast.d">Kein Warten auf Uploads oder Downloads – die Bearbeitung startet sofort.</p></div>
+          <div class="feature"><span class="feat-ic" data-icon="device" data-size="24"></span><h3 data-i18n="why.device.t">Auf jedem Gerät</h3><p data-i18n="why.device.d">Funktioniert auf Windows, Mac, Linux, iPhone und Android – ohne Installation.</p></div>
+          <div class="feature"><span class="feat-ic" data-icon="globe" data-size="24"></span><h3 data-i18n="why.lang.t">In Ihrer Sprache</h3><p data-i18n="why.lang.d">Deutsch, Englisch und viele weitere Sprachen – jederzeit umschaltbar.</p></div>
+          <div class="feature"><span class="feat-ic" data-icon="box" data-size="24"></span><h3 data-i18n="why.all.t">Alles an einem Ort</h3><p data-i18n="why.all.d">Bearbeiten, umwandeln, unterschreiben, OCR und Bildwerkzeuge in einer App.</p></div>
         </div>
       </div>
     </section>
@@ -83,11 +92,25 @@
         <div class="faq-item"><button aria-expanded="false" data-i18n="faq.6.q">Kann ich gescannte PDFs durchsuchbar machen?</button><p data-i18n="faq.6.a">Ja, mit dem OCR-Werkzeug erkennen Sie Text in gescannten PDFs und Bildern – auf Deutsch, Englisch und in weiteren Sprachen.</p></div>
       </div>
     </section>
+
+    <section class="cta-band">
+      <div class="container cta-inner">
+        <div>
+          <h2 data-i18n="cta.title">Bereit? Ihre PDF ist in Sekunden fertig.</h2>
+          <p data-i18n="cta.text">Kostenlos starten – ohne Anmeldung. Ihre Dateien bleiben auf Ihrem Gerät.</p>
+        </div>
+        <div class="cta-actions">
+          <button class="btn btn-gold btn-lg" id="cta-start" type="button"><span data-icon="upload" data-size="20"></span><span data-i18n="cta.start">Jetzt Datei auswählen</span></button>
+          <a class="btn btn-outline-light btn-lg" href="/pricing.html" data-keep-lang data-i18n="cta.pricing">Pro-Preise ansehen</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer id="site-footer" class="site-footer"></footer>
 
   <script src="/js/tools.js"></script>
+  <script src="/js/icons.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/app.js"></script>
   <script src="/js/handoff.js"></script>

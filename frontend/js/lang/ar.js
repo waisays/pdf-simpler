@@ -252,3 +252,15 @@ I18N.add('ar', {
   "apiErr.forbidden": "تم رفض الوصول.",
   "apiErr.no_billing": "لا توجد بيانات دفع لهذا الحساب.",
 });
+
+// ── UI upgrade: stats band & closing CTA ──
+I18N.add('ar', {
+  "stats.tools": "أداة PDF وصور",
+  "stats.langs": "لغات",
+  "stats.uploads": "عمليات رفع إلى خوادمنا",
+  "stats.free": "مهمة مجانية يوميًا",
+  "cta.title": "جاهز؟ ملف PDF الخاص بك جاهز خلال ثوانٍ.",
+  "cta.text": "ابدأ مجانًا دون تسجيل. تبقى ملفاتك على جهازك.",
+  "cta.start": "اختر ملفًا الآن",
+  "cta.pricing": "عرض أسعار Pro"
+});

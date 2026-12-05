@@ -8,7 +8,7 @@ App.ready.then(() => {
 
   function card(tool) {
     return el('a', { class: 'tool-card', href: link(`/tool.html?t=${tool.id}`), 'data-cat': tool.cat, style: `--c:${tool.color}` },
-      el('span', { class: 'tool-icon', 'aria-hidden': 'true' }, tool.icon),
+      el('span', { class: 'tool-icon', 'aria-hidden': 'true', html: Icons.tool(tool.id, 24) }),
       el('span', { class: 'tool-text' },
         el('strong', { text: t(`tool.${tool.id}.name`) }),
         el('small', { text: t(`tool.${tool.id}.desc`) })),
@@ -54,7 +54,7 @@ App.ready.then(() => {
     const row = el('div', { class: 'suggest-row' });
     ids.forEach((id) => {
       const tool = Tools.byId(id);
-      const b = el('button', { class: 'chip', style: `--c:${tool.color}` }, `${tool.icon} ${t(`tool.${id}.name`)}`);
+      const b = App.toolChip(tool, 'button');
       b.addEventListener('click', () => FileHandoff.go(id, files));
       row.append(b);
     });
@@ -69,10 +69,9 @@ App.ready.then(() => {
   ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', (e) => showSuggestions([...e.dataTransfer.files]));
 
-  // FAQ accordion
-  document.querySelectorAll('.faq-item button').forEach((b) => b.addEventListener('click', () => {
-    const item = b.parentElement;
-    const open = item.classList.toggle('open');
-    b.setAttribute('aria-expanded', open);
-  }));
+  // Stats band + closing call-to-action
+  const st = $('#stat-tools');
+  if (st) st.textContent = Tools.TOOLS.length;
+  const cta = $('#cta-start');
+  if (cta) cta.addEventListener('click', () => { drop.scrollIntoView({ behavior: 'smooth', block: 'center' }); input.click(); });
 });
