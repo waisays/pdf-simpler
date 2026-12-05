@@ -4,15 +4,24 @@
   "description": "Kostenlose PDF-Werkzeuge – Deutsch zuerst, mehrsprachig, Verarbeitung komplett im Browser.",
   "main": "server.js",
   "private": true,
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node server.js",
     "test": "node tests/run-e2e.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "compression": "^1.7.5",
+    "cookie-parser": "^1.4.7",
     "express": "^4.21.2",
-    "helmet": "^7.2.0"
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^7.2.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.26.1",
+    "nodemailer": "^10.6.3",
+    "stripe": "^23.2.0"
   },
   "license": "MIT"
 }

@@ -373,6 +373,13 @@ App.ready.then(async () => {
   // ── Processing ──
   async function process() {
     if (!state.files.length && !tool.optionalFile) { show('upload'); return; }
+    // Free plan: one task is booked per run. The server answers 402 once the quota is used up.
+    const btn = $('#process-btn');
+    if (btn) btn.disabled = true;
+    const quota = await Api.consume(tool.id);
+    if (btn) btn.disabled = false;
+    if (!quota.allowed) { paywall(quota.status); return; }
+    if (quota.status) showQuota(quota.status);
     const opts = Object.assign({}, state.values);
     if (tool.pageGrid === 'organize') opts.__pages = state.grid;
     if (tool.pageGrid === 'select') opts.__selected = [...(state.grid || [])];
@@ -395,6 +402,44 @@ App.ready.then(async () => {
       await showResult(res, performance.now() - started);
     } catch (e) { fail(e); }
   }
+
+  // ── Free quota ──
+  const when = (iso) => new Date(iso).toLocaleString(I18N.lang, { dateStyle: 'medium', timeStyle: 'short' });
+
+  function showQuota(q) {
+    let bar = $('#quota-note');
+    if (!q || q.plan !== 'free') { if (bar) bar.remove(); return; }
+    if (!bar) {
+      bar = el('div', { id: 'quota-note', class: 'quota-note' });
+      const host = $('#tool-head') || $('main');
+      host.append(bar);
+    }
+    bar.innerHTML = '';
+    bar.classList.toggle('low', q.remaining <= 3);
+    bar.append(el('span', { text: t('quota.left', { n: q.remaining, limit: q.limit, h: q.windowHours }) }), ' ',
+      el('a', { href: link('/pricing.html'), text: t('quota.unlimited') }));
+  }
+
+  function paywall(q) {
+    const close = () => dlg.remove();
+    const user = q && q.loggedIn;
+    const dlg = el('div', { class: 'modal-backdrop', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'paywall-title' },
+      el('div', { class: 'modal card' },
+        el('div', { class: 'paywall-icon', text: '⏳' }),
+        el('h2', { id: 'paywall-title', text: t('paywall.title') }),
+        el('p', { text: t('paywall.text', { limit: q.limit, h: q.windowHours }) }),
+        q.resetAt ? el('p', { class: 'muted small', text: t('quota.resetAt', { time: when(q.resetAt) }) }) : null,
+        el('div', { class: 'btn-col' },
+          el('a', { class: 'btn btn-primary btn-lg full', href: link('/pricing.html'), text: t('paywall.upgrade') }),
+          user ? null : el('a', { class: 'btn btn-ghost full', href: link(`/login.html?next=${encodeURIComponent(location.pathname + location.search)}`), text: t('paywall.login') }),
+          el('button', { class: 'btn btn-ghost full', type: 'button', text: t('paywall.later'), onclick: close }))));
+    dlg.addEventListener('click', (ev) => { if (ev.target === dlg) close(); });
+    document.addEventListener('keydown', function esc(ev) { if (ev.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
+    document.body.append(dlg);
+    dlg.querySelector('a.btn').focus();
+  }
+
+  Api.usage().then((r) => { if (r.ok) showQuota(r.data); });
 
   function fail(e) {
     console.warn('[tool error]', e && (e.stack || e.message || e));

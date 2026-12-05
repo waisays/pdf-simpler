@@ -1,0 +1,60 @@
+/* Central configuration – everything comes from environment variables (set them in hPanel). */
+const env = process.env;
+const int = (v, d) => (v != null && v !== '' && !Number.isNaN(parseInt(v, 10)) ? parseInt(v, 10) : d);
+
+const production = env.NODE_ENV === 'production';
+
+const config = {
+  production,
+  port: int(env.PORT, 3000),
+  baseUrl: (env.BASE_URL || `http://localhost:${int(env.PORT, 3000)}`).replace(/\/$/, ''),
+
+  db: {
+    url: env.DATABASE_URL || '',
+    host: env.DB_HOST || '127.0.0.1',
+    port: int(env.DB_PORT, 3306),
+    user: env.DB_USER || '',
+    password: env.DB_PASSWORD || env.DB_PASS || '',
+    database: env.DB_NAME || '',
+  },
+
+  jwtSecret: env.JWT_SECRET || '',
+  sessionDays: int(env.SESSION_DAYS, 30),
+
+  // Free quota: N tasks per rolling window, for visitors and free accounts.
+  freeLimit: int(env.FREE_DAILY_LIMIT, 20),
+  windowHours: int(env.FREE_WINDOW_HOURS, 24),
+
+  // Pro pricing (cents). Shown on the pricing page and used for Stripe Checkout.
+  currency: (env.CURRENCY || 'eur').toLowerCase(),
+  priceMonthly: int(env.PRICE_MONTHLY_CENTS, 599),
+  priceYearly: int(env.PRICE_YEARLY_CENTS, 4799),
+
+  stripe: {
+    secretKey: env.STRIPE_SECRET_KEY || '',
+    webhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
+  },
+
+  mail: {
+    host: env.SMTP_HOST || env.EMAIL_HOST || '',
+    port: int(env.SMTP_PORT || env.EMAIL_PORT, 465),
+    user: env.SMTP_USER || env.EMAIL_USER || '',
+    pass: env.SMTP_PASS || env.EMAIL_PASS || '',
+    from: env.MAIL_FROM || env.EMAIL_FROM || '',
+  },
+
+  adminEmails: (env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+};
+
+config.dbConfigured = !!(config.db.url || (config.db.user && config.db.database));
+config.stripeConfigured = !!config.stripe.secretKey;
+config.mailConfigured = !!(config.mail.host && config.mail.user && config.mail.pass);
+
+if (!config.jwtSecret) {
+  if (production && config.dbConfigured) {
+    throw new Error('JWT_SECRET must be set in production.');
+  }
+  config.jwtSecret = 'dev-only-secret-change-me';
+}
+
+module.exports = config;

@@ -28,7 +28,7 @@
     return href + (href.includes('?') ? '&' : '?') + 'lang=' + lang;
   }
 
-  const LOGO = '<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M10 7h9l5 5v13H10z" fill="#fff"/><path d="M19 7v5h5" fill="#fecaca"/><path d="M13 17h8M13 20.5h8M13 14h4" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const LOGO = '<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><clipPath id="ps-logo-clip"><rect width="32" height="32" rx="8"/></clipPath><g clip-path="url(#ps-logo-clip)"><rect width="32" height="32" fill="#dd0000"/><rect y="26" width="32" height="6" fill="#000"/><rect y="29" width="32" height="3" fill="#ffcc00"/></g><path d="M10 6h9l5 5v13H10z" fill="#fff"/><path d="M19 6v5h5" fill="#ffcc00"/><path d="M13 16h8M13 19.5h8M13 13h4" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
   function renderHeader() {
     const h = $('#site-header');
@@ -37,9 +37,9 @@
     const nav = el('nav', { class: 'nav-links', 'aria-label': 'main' },
       el('a', { href: link('/#tools') , text: t('nav.tools') }),
       el('a', { href: link('/tool.html?t=merge-pdf'), text: t('tool.merge-pdf.name') }),
-      el('a', { href: link('/tool.html?t=compress-pdf'), text: t('tool.compress-pdf.name') }),
-      el('a', { href: link('/tool.html?t=pdf-to-word'), text: t('tool.pdf-to-word.name') }),
-      el('a', { href: link('/#faq'), text: t('nav.faq') }));
+      el('a', { class: 'nav-opt', href: link('/tool.html?t=compress-pdf'), text: t('tool.compress-pdf.name') }),
+      el('a', { class: 'nav-opt', href: link('/tool.html?t=pdf-to-word'), text: t('tool.pdf-to-word.name') }),
+      el('a', { href: link('/pricing.html'), text: t('nav.pricing') }));
     const theme = el('button', { class: 'icon-btn', id: 'theme-toggle', 'aria-label': t('nav.theme'), title: t('nav.theme') }, document.body.dataset.theme === 'dark' ? '☀️' : '🌙');
     theme.addEventListener('click', toggleTheme);
     const burger = el('button', { class: 'icon-btn burger', 'aria-label': t('nav.menu') }, '☰');
@@ -47,7 +47,27 @@
     h.append(el('div', { class: 'container nav' },
       el('a', { class: 'logo', href: link('/'), html: `${LOGO}<span>PDF<b>Simpler</b></span>` }),
       nav,
-      el('div', { class: 'nav-right' }, I18N.switcher(), theme, burger)));
+      el('div', { class: 'nav-right' }, I18N.switcher(), theme, el('span', { class: 'user-slot', id: 'user-slot' }), burger)));
+    renderUserSlot();
+  }
+
+  /** Login/Register buttons or the account chip – filled once /api/auth/me answers. */
+  async function renderUserSlot() {
+    const slot = $('#user-slot');
+    if (!slot || !window.Api) return;
+    const { user, backend } = await Api.me();
+    slot.innerHTML = '';
+    if (!backend) return;
+    if (user) {
+      const initial = (user.name || user.email).trim().charAt(0).toUpperCase();
+      slot.append(el('a', { class: 'user-chip', href: link('/account.html'), title: user.email },
+        el('span', { class: 'avatar', text: initial }),
+        el('span', { class: 'user-chip-label', text: t('nav.account') }),
+        user.plan === 'pro' ? el('span', { class: 'pro-badge', text: 'PRO' }) : null));
+    } else {
+      slot.append(el('a', { class: 'btn btn-ghost sm nav-login', href: link('/login.html'), text: t('nav.login') }),
+        el('a', { class: 'btn btn-primary sm nav-register', href: link('/register.html'), text: t('nav.register') }));
+    }
   }
 
   function renderFooter() {
@@ -67,8 +87,11 @@
       el('div', { class: 'footer-col' }, el('h4', { text: t('footer.legal') }),
         el('a', { href: link('/impressum.html'), text: t('footer.imprint') }),
         el('a', { href: link('/datenschutz.html'), text: t('footer.privacy') }),
+        el('a', { href: link('/agb.html'), text: t('footer.terms') }),
+        el('a', { href: link('/widerruf.html'), text: t('footer.withdrawal') }),
+        el('a', { href: link('/pricing.html'), text: t('nav.pricing') }),
         el('div', { class: 'footer-lang' }, I18N.switcher()))),
-      el('div', { class: 'container footer-bottom' }, `© ${new Date().getFullYear()} PDF Simpler · ${t('footer.free')}`));
+      el('div', { class: 'container footer-bottom' }, `© ${new Date().getFullYear()} PDF Simpler · ${t('footer.freeTier')}`));
   }
 
   function toggleTheme() {
@@ -95,7 +118,7 @@
   }
 
   initTheme();
-  window.App = { $, el, formatBytes, link, toast, LOGO };
+  window.App = { $, el, formatBytes, link, toast, LOGO, renderUserSlot };
   App.ready = I18N.ready.then(() => {
     renderHeader();
     renderFooter();

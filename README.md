@@ -5,7 +5,8 @@ Dateien werden nie hochgeladen → keine Serverkosten pro Datei, kein Limit, DSG
 
 - 🇩🇪 **Deutsch** ist die Hauptsprache, 🇬🇧 **Englisch** die zweite.
 - Weitere Sprachen: Französisch, Spanisch, Italienisch, Türkisch, Polnisch, Arabisch (RTL).
-- Kein Login, keine Datenbank, kein Abo – für immer kostenlos.
+- Kostenlos ohne Konto: 20 Aufgaben pro 24 Stunden. Pro-Abo (Stripe) für unbegrenzte Nutzung.
+- Konten (Registrierung, Login, Passwort-Reset, DSGVO-Export/-Löschung), Admin-Statistik, MySQL. Setup: `DEPLOYMENT.md`.
 
 ## Werkzeuge
 

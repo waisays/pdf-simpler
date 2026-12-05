@@ -8,3 +8,4 @@ Thumbs.db
 .idea/
 coverage/
 tmp/
+!.env.example

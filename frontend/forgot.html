@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passwort vergessen – PDF Simpler</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/i18n.js"></script>
+</head>
+<body data-page="forgot">
+  <header id="site-header" class="site-header"></header>
+  <main class="container narrow page-pad">
+    <div class="auth-card card">
+      <h1 data-i18n="auth.forgotTitle">Passwort vergessen</h1>
+      <p class="muted" data-i18n="auth.forgotLead">Wir senden Ihnen einen Link zum Zurücksetzen.</p>
+      <form id="auth-form" class="form" novalidate>
+        <label><span data-i18n="auth.email">E-Mail</span><input type="email" name="email" autocomplete="email" required></label>
+        <div class="form-msg" role="alert"></div>
+        <button class="btn btn-primary btn-lg full" type="submit" data-i18n="auth.forgotBtn">Link senden</button>
+      </form>
+      <p class="center small"><a href="/login.html" data-keep-lang data-i18n="auth.backToLogin">Zurück zur Anmeldung</a></p>
+    </div>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="/js/tools.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/account.js"></script>
+</body>
+</html>

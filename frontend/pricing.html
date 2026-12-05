@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preise – PDF Simpler</title>
+  <meta name="robots" content="index,follow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/i18n.js"></script>
+</head>
+<body data-page="pricing">
+  <header id="site-header" class="site-header"></header>
+  <main class="container page-pad">
+    <section class="pricing-head center">
+      <h1 data-i18n="pricing.title">Einfache, faire Preise</h1>
+      <p class="muted lead" data-i18n="pricing.lead">Starten Sie kostenlos. Upgraden Sie, wenn Sie mehr brauchen.</p>
+      <div class="interval-toggle" role="group">
+        <button class="seg active" type="button" data-interval="month" data-i18n="pricing.monthly">Monatlich</button>
+        <button class="seg" type="button" data-interval="year"><span data-i18n="pricing.yearly">Jährlich</span> <span class="save-badge" id="year-save"></span></button>
+      </div>
+    </section>
+    <section class="plans" id="plans">
+      <div class="plan card">
+        <h2 data-i18n="pricing.freeName">Kostenlos</h2>
+        <p class="price"><b id="free-price">0 €</b></p>
+        <p class="muted" id="free-desc"></p>
+        <ul class="ticks">
+          <li id="free-limit"></li>
+          <li data-i18n="pricing.feat.allTools">Alle Werkzeuge</li>
+          <li data-i18n="pricing.feat.local">Verarbeitung im Browser – Dateien bleiben bei Ihnen</li>
+          <li data-i18n="pricing.feat.noWatermark">Keine Wasserzeichen</li>
+        </ul>
+        <a class="btn btn-ghost btn-lg full" href="/" data-keep-lang data-i18n="pricing.freeCta">Kostenlos nutzen</a>
+      </div>
+      <div class="plan card featured">
+        <span class="plan-badge" data-i18n="pricing.popular">Beliebt</span>
+        <h2>Pro</h2>
+        <p class="price"><b id="pro-price">–</b> <span class="muted" id="pro-per"></span></p>
+        <p class="muted" id="pro-sub"></p>
+        <ul class="ticks">
+          <li data-i18n="pricing.feat.unlimited">Unbegrenzte Aufgaben</li>
+          <li data-i18n="pricing.feat.allTools">Alle Werkzeuge</li>
+          <li data-i18n="pricing.feat.local">Verarbeitung im Browser – Dateien bleiben bei Ihnen</li>
+          <li data-i18n="pricing.feat.support">Bevorzugter Support</li>
+          <li data-i18n="pricing.feat.cancel">Jederzeit kündbar</li>
+        </ul>
+        <label class="check small"><input type="checkbox" id="waiver"> <span data-i18n-html="pricing.waiver">Ich verlange ausdrücklich, dass PDF Simpler vor Ablauf der Widerrufsfrist mit der Leistung beginnt.</span></label>
+        <div class="form-msg" role="alert" id="pricing-msg"></div>
+        <button class="btn btn-primary btn-lg full" id="buy-btn" type="button" data-i18n="pricing.buy">Zahlungspflichtig bestellen</button>
+        <p class="small muted center" data-i18n-html="pricing.legal">Preise inkl. MwSt. Mit der Bestellung akzeptieren Sie die AGB.</p>
+      </div>
+    </section>
+    <section class="faq-mini">
+      <h2 data-i18n="pricing.faqTitle">Häufige Fragen</h2>
+      <details><summary data-i18n="pricing.faq1q">Was zählt als Aufgabe?</summary><p data-i18n="pricing.faq1a"></p></details>
+      <details><summary data-i18n="pricing.faq2q">Kann ich jederzeit kündigen?</summary><p data-i18n="pricing.faq2a"></p></details>
+      <details><summary data-i18n="pricing.faq3q">Werden meine Dateien hochgeladen?</summary><p data-i18n="pricing.faq3a"></p></details>
+    </section>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="/js/tools.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/account.js"></script>
+</body>
+</html>

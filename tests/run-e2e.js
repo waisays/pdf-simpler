@@ -3,9 +3,13 @@
  * feeds it generated files and checks that a valid result comes out.
  *   npm test            (needs Playwright + Chromium installed)
  *   LANGS=de,en,ar npm test
+ * With DB_* variables set (a disposable test database!) it also tests accounts,
+ * the free quota, the paywall, pricing and admin pages.
  */
 const { chromium } = require('playwright');
-const app = require('../server');
+const { start } = require('../server');
+const config = require('../server/config');
+const db = require('../server/db');
 
 const PORT = 3999;
 const BASE = `http://localhost:${PORT}`;
@@ -84,7 +88,8 @@ const CASES = [
 ];
 
 async function run() {
-  const server = app.listen(PORT);
+  if (config.dbConfigured) config.freeLimit = 10000; // tool cases must not run into the paywall
+  const server = await start(PORT);
   const browser = await chromium.launch();
   const page = await browser.newPage();
   const errors = [];
@@ -157,8 +162,20 @@ async function run() {
     results.push({ id: `i18n:${lang}`, ok: !missing.length && !errors.length, err: missing.slice(0, 3).join(',') + errors.join('|'), out: `dir=${dir}` });
   }
 
+  // Account pages render in every language.
+  for (const lang of (process.env.LANGS || 'de,en,fr,es,it,tr,pl,ar').split(',')) {
+    await page.goto(`${BASE}/pricing.html?lang=${lang}`);
+    await page.waitForSelector('body.ready');
+    const raw = await page.evaluate(() => [...document.querySelectorAll('h1, h2, button, .ticks li, label span, .nav-right a')].map((x) => x.textContent.trim()).filter((s) => /^(auth|pricing|nav|quota|account|footer)\.[\w.]+$/.test(s)));
+    results.push({ id: `pricing:${lang}`, ok: !raw.length, err: raw.slice(0, 3).join(',') });
+  }
+
+  if (config.dbConfigured) await saasTests(browser, results);
+  else console.log('(no DB_* variables – account/quota tests skipped)');
+
   await browser.close();
   server.close();
+  await db.close();
   let failed = 0;
   for (const r of results) {
     if (!r.ok) failed++;
@@ -166,6 +183,117 @@ async function run() {
   }
   console.log(`\n${results.length - failed}/${results.length} passed`);
   process.exit(failed ? 1 : 0);
+}
+
+/** Accounts, quota, paywall, pricing, admin – against a disposable test database. */
+async function saasTests(browser, results) {
+  const step = async (id, fn) => {
+    const t0 = Date.now();
+    try { const out = await fn(); results.push({ id, ok: true, ms: Date.now() - t0, out: out || '' }); } catch (e) { results.push({ id, ok: false, ms: Date.now() - t0, err: e.message.split('\n')[0] }); }
+  };
+  const mail = `e2e-${Date.now()}@e2e.test`;
+  const pass = 'sehr-geheim-123';
+  await db.query("DELETE FROM app_usage");
+  await db.query("DELETE FROM app_users WHERE email LIKE '%@e2e.test'");
+  config.freeLimit = 2;
+  config.adminEmails.push(mail);
+  const ctx = await browser.newContext();
+  const p = await ctx.newPage();
+  const runTool = async () => {
+    await p.goto(`${BASE}/tool.html?t=rotate-pdf`);
+    await p.waitForSelector('body.ready');
+    await p.setInputFiles('#file-input', [file('a.pdf', 'application/pdf', 'a')]);
+    await p.click('#process-btn');
+    await p.waitForSelector('#stage-result:not([hidden]), .modal-backdrop, .alert.error', { timeout: 30000 });
+    if (await p.$('.modal-backdrop')) return 'paywall';
+    if (await p.$('.alert.error')) throw new Error(await p.textContent('.alert.error'));
+    return 'ok';
+  };
+
+  await step('saas:csrf', async () => {
+    const r = await p.request.post(`${BASE}/api/usage/consume`, { data: { tool: 'merge-pdf' } });
+    if (r.status() !== 403) throw new Error(`expected 403, got ${r.status()}`);
+  });
+  await step('saas:quota', async () => {
+    if (await runTool() !== 'ok') throw new Error('1st run blocked');
+    if (await runTool() !== 'ok') throw new Error('2nd run blocked');
+    const note = await p.textContent('#quota-note');
+    if (!/0/.test(note)) throw new Error(`quota note: ${note}`);
+    return note.trim();
+  });
+  await step('saas:paywall', async () => {
+    if (await runTool() !== 'paywall') throw new Error('3rd run was not blocked');
+    const title = await p.textContent('#paywall-title');
+    await p.click('.modal .btn-primary');
+    await p.waitForURL(/pricing\.html/);
+    return title;
+  });
+  await step('saas:register', async () => {
+    await p.goto(`${BASE}/register.html`);
+    await p.waitForSelector('body.ready');
+    await p.fill('input[name=name]', 'E2E Test');
+    await p.fill('input[name=email]', mail);
+    await p.fill('input[name=password]', pass);
+    await p.click('button[type=submit]');
+    await p.waitForSelector('.form-msg.alert');
+    const err = await p.textContent('.form-msg'); // terms not accepted yet
+    await p.check('input[name=acceptTerms]');
+    await p.click('button[type=submit]');
+    await p.waitForURL(/account\.html/);
+    await p.waitForSelector('.account-head');
+    await p.waitForSelector('.user-chip');
+    const quota = await p.textContent('.quota-text');
+    if (!/0/.test(quota)) throw new Error(`visitor usage not carried over: ${quota}`);
+    const [u] = await db.query('SELECT marketing_opt_in, terms_accepted_at FROM app_users WHERE email = ?', [mail]);
+    if (u.marketing_opt_in !== 0 || !u.terms_accepted_at) throw new Error('consent flags wrong');
+    return `terms check: "${err.trim().slice(0, 30)}…"`;
+  });
+  await step('saas:pricing', async () => {
+    await p.goto(`${BASE}/pricing.html`);
+    await p.waitForSelector('body.ready');
+    const price = await p.textContent('#pro-price');
+    if (!/5,99/.test(price)) throw new Error(`price ${price}`);
+    await p.click('#buy-btn');
+    await p.waitForSelector('#pricing-msg.alert');
+    await p.check('#waiver');
+    await p.click('#buy-btn');
+    await p.waitForFunction(() => /Zahlungen|Stripe|checkout\.stripe/.test(document.querySelector('#pricing-msg').textContent + location.href));
+    return price;
+  });
+  await step('saas:pro', async () => {
+    await db.query("UPDATE app_users SET plan = 'pro', plan_until = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY) WHERE email = ?", [mail]);
+    if (await runTool() !== 'ok') throw new Error('pro user was blocked');
+    if (await p.$('#quota-note')) throw new Error('quota note shown for pro');
+    await p.waitForSelector('.pro-badge');
+  });
+  await step('saas:admin', async () => {
+    await p.goto(`${BASE}/admin.html`);
+    await p.waitForSelector('.stat-grid');
+    const csv = await p.request.get(`${BASE}/api/admin/newsletter.csv`);
+    if (csv.status() !== 200) throw new Error(`csv ${csv.status()}`);
+    return `${await p.locator('.stat').count()} tiles`;
+  });
+  await step('saas:login', async () => {
+    await p.goto(`${BASE}/account.html`);
+    await p.click('#logout-btn');
+    await p.waitForURL((u) => !u.pathname.includes('account'));
+    await p.goto(`${BASE}/login.html`);
+    await p.waitForSelector('body.ready');
+    await p.fill('input[name=email]', mail);
+    await p.fill('input[name=password]', 'falsch-falsch');
+    await p.click('button[type=submit]');
+    await p.waitForSelector('.form-msg.alert');
+    await p.fill('input[name=password]', pass);
+    await p.click('button[type=submit]');
+    await p.waitForURL(/account\.html/);
+  });
+  await step('saas:delete', async () => {
+    const r = await p.request.delete(`${BASE}/api/account`, { data: { password: pass }, headers: { 'X-Requested-With': 'pdfsimpler' } });
+    if (!r.ok()) throw new Error(`delete ${r.status()}`);
+    const rows = await db.query('SELECT id FROM app_users WHERE email = ?', [mail]);
+    if (rows.length) throw new Error('user still there');
+  });
+  await ctx.close();
 }
 
 run().catch((e) => { console.error(e); process.exit(1); });

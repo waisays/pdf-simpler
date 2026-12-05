@@ -1,18 +1,26 @@
 /*
- * PDF Simpler – tiny static server.
- * All PDF processing happens in the visitor's browser, so the server only
- * delivers files. Works on Hostinger Node.js hosting, any VPS, or locally.
+ * PDF Simpler – web server.
+ * PDF processing runs in the visitor's browser. The server delivers the site and
+ * runs the SaaS part: accounts, the free quota (20 tasks / 24 h) and Pro subscriptions.
+ * Without database settings it still serves the site (quota then disabled).
  */
 const express = require('express');
 const helmet = require('helmet');
 const compression = require('compression');
+const cookieParser = require('cookie-parser');
 const path = require('path');
+const config = require('./server/config');
+const db = require('./server/db');
+const auth = require('./server/auth');
+const usage = require('./server/usage');
+const billing = require('./server/billing');
+const account = require('./server/account');
 
 const app = express();
 const PUBLIC = path.join(__dirname, 'frontend');
-const PORT = process.env.PORT || 3000;
 
 app.disable('x-powered-by');
+app.set('trust proxy', 1); // Hostinger runs the app behind a proxy
 app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: true,
@@ -24,29 +32,84 @@ app.use(helmet({
       'connect-src': ["'self'", 'data:', 'blob:', 'https://cdn.jsdelivr.net'],
       'style-src': ["'self'", "'unsafe-inline'"],
       'font-src': ["'self'", 'data:'],
+      'form-action': ["'self'", 'https://checkout.stripe.com', 'https://billing.stripe.com'],
       'object-src': ["'none'"],
       'frame-ancestors': ["'none'"],
-      'upgrade-insecure-requests': null,
+      'upgrade-insecure-requests': config.production ? [] : null,
     },
   },
   crossOriginEmbedderPolicy: false,
 }));
 app.use(compression());
 
-app.get('/healthz', (req, res) => res.json({ status: 'ok' }));
+app.get('/healthz', async (req, res) => {
+  let database = 'not_configured';
+  if (config.dbConfigured) {
+    try { await db.query('SELECT 1'); database = 'ok'; } catch (e) { database = 'error'; }
+  }
+  res.json({ status: 'ok', database, payments: config.stripeConfigured, mail: config.mailConfigured });
+});
+
+// Stripe needs the raw body to check its signature – before the JSON parser.
+app.post('/api/stripe/webhook', express.raw({ type: 'application/json', limit: '1mb' }), billing.webhook);
+
+const api = express.Router();
+api.use(express.json({ limit: '100kb' }));
+api.use(cookieParser(config.jwtSecret));
+// Cross-site requests are refused: state-changing calls must come from our own pages.
+api.use((req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  if (req.get('X-Requested-With') !== 'pdfsimpler') return res.status(403).json({ error: 'csrf' });
+  next();
+});
+// Without a database the site still works: accounts are off and the quota is not enforced.
+api.use((req, res, next) => {
+  if (config.dbConfigured) return next();
+  const route = `${req.method} ${req.path}`;
+  if (route === 'GET /auth/me') return res.json({ user: null, backend: false });
+  if (route === 'GET /usage' || route === 'POST /usage/consume') return res.json({ ok: true, plan: 'off', backend: false });
+  if (route === 'GET /billing/plans') return next();
+  return res.status(503).json({ error: 'backend_disabled' });
+});
+api.use(auth.loadUser);
+api.use(usage.visitor);
+api.use('/auth', auth.router);
+api.use('/usage', usage.router);
+api.use('/billing', billing.router);
+api.use('/account', account.router);
+api.use('/admin', account.admin);
+api.use((req, res) => res.status(404).json({ error: 'not_found' }));
+app.use('/api', api);
 
 app.use('/vendor', express.static(path.join(PUBLIC, 'vendor'), { maxAge: '30d', immutable: true }));
 app.use(express.static(PUBLIC, {
   extensions: ['html'],
   setHeaders(res, file) {
-    if (/\.(js|css|svg|webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'public, max-age=3600');
+    if (/\.(js|css|svg|webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'public, max-age=600');
+    if (/\.html$/.test(file)) res.setHeader('Cache-Control', 'no-cache');
     if (file.endsWith('.mjs')) res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
   },
 }));
 
 app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC, '404.html')));
 
-if (require.main === module) {
-  app.listen(PORT, () => console.log(`PDF Simpler läuft auf http://localhost:${PORT}`));
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (err.code === 'db_unavailable') return res.status(503).json({ error: 'backend_disabled' });
+  console.error(err);
+  res.status(500).json({ error: 'server_error' });
+});
+
+async function start(port = config.port) {
+  if (config.dbConfigured) {
+    try { await db.migrate(); } catch (e) { console.error('Database migration failed:', e.message); }
+    usage.cleanup();
+    setInterval(usage.cleanup, 6 * 3600 * 1000).unref();
+  } else {
+    console.warn('No database configured – accounts and the free quota are disabled.');
+  }
+  return app.listen(port, () => console.log(`PDF Simpler läuft auf http://localhost:${port}`));
 }
-module.exports = app;
+
+if (require.main === module) start();
+module.exports = { app, start };
