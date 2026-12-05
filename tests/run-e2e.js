@@ -7,6 +7,8 @@
  * the free quota, the paywall, pricing and admin pages.
  */
 const { chromium } = require('playwright');
+
+process.env.PDFS_NO_AUTOSTART = '1';
 const { start } = require('../server');
 const config = require('../server/config');
 const db = require('../server/db');

@@ -100,7 +100,11 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'server_error' });
 });
 
+/** Listens first (Hostinger expects listen() within 3 s), then migrates the database. */
 async function start(port = config.port) {
+  const server = await new Promise((resolve) => {
+    const srv = app.listen(port, () => { console.log(`PDF Simpler läuft auf Port ${port}`); resolve(srv); });
+  });
   if (config.dbConfigured) {
     try { await db.migrate(); } catch (e) { console.error('Database migration failed:', e.message); }
     usage.cleanup();
@@ -108,8 +112,10 @@ async function start(port = config.port) {
   } else {
     console.warn('No database configured – accounts and the free quota are disabled.');
   }
-  return app.listen(port, () => console.log(`PDF Simpler läuft auf http://localhost:${port}`));
+  return server;
 }
 
-if (require.main === module) start();
+// Hostinger loads this file through its own wrapper (require.main is not this module),
+// so the server starts on load. Tests set PDFS_NO_AUTOSTART=1 and call start() themselves.
+if (process.env.PDFS_NO_AUTOSTART !== '1') start();
 module.exports = { app, start };
