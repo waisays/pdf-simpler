@@ -1,7 +1,7 @@
 # PDF Simpler – kostenlose PDF-Werkzeuge (Deutsch zuerst)
 
 **27 kostenlose PDF- und Bildwerkzeuge**, die vollständig **im Browser** laufen.
-Dateien werden nie hochgeladen → keine Serverkosten pro Datei, kein Limit, DSGVO-freundlich.
+Dateien werden nie hochgeladen → keine Serverkosten pro Datei, DSGVO-freundlich.
 
 - 🇩🇪 **Deutsch** ist die Hauptsprache, 🇬🇧 **Englisch** die zweite.
 - Weitere Sprachen: Französisch, Spanisch, Italienisch, Türkisch, Polnisch, Arabisch (RTL).

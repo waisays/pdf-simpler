@@ -10,8 +10,9 @@ const config = {
   baseUrl: (env.BASE_URL || `http://localhost:${int(env.PORT, 3000)}`).replace(/\/$/, ''),
 
   db: {
-    url: env.DATABASE_URL || '',
-    host: env.DB_HOST || '127.0.0.1',
+    // "localhost" can resolve to IPv6 (::1), which Hostinger's MySQL users are not granted – use IPv4.
+    url: (env.DATABASE_URL || '').replace(/@localhost(?=[:/])/, '@127.0.0.1'),
+    host: !env.DB_HOST || env.DB_HOST === 'localhost' ? '127.0.0.1' : env.DB_HOST,
     port: int(env.DB_PORT, 3306),
     user: env.DB_USER || '',
     password: env.DB_PASSWORD || env.DB_PASS || '',
