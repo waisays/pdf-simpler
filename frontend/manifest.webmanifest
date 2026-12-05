@@ -1,0 +1,9 @@
+{
+  "name": "PDF Simpler – kostenlose PDF-Werkzeuge",
+  "short_name": "PDF Simpler",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e5322d",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

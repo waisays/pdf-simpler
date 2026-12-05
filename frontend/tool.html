@@ -1,66 +1,114 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="tool-title">Tool - PDF Simpler</title>
-    <meta name="description" content="Use PDF Simpler tools">
-    <link rel="stylesheet" href="/css/main.css">
-    <link rel="icon" href="/favicon.ico">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF-Werkzeug – PDF Simpler</title>
+  <meta name="description" content="Kostenloses PDF-Werkzeug – direkt im Browser, ohne Upload.">
+  <meta name="theme-color" content="#e5322d">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/i18n.js"></script>
 </head>
-<body data-tool-slug="" id="tool-body">
-    <!-- Header -->
-    <header>
-        <div class="nav-container">
-            <a href="/" class="logo">
-                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="32" height="32" rx="8" fill="#2563EB"/>
-                    <path d="M8 8H24V24H8V8Z" fill="white" fill-opacity="0.2"/>
-                    <path d="M12 12H20M12 16H20M12 20H16" stroke="white" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-                PDF Simpler
-            </a>
-            <nav class="nav-links">
-                <a href="/">Home</a>
-                <a href="/dashboard.html">Dashboard</a>
-            </nav>
-            <div class="nav-buttons">
-                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
-                <a href="/login.html" class="btn btn-outline" id="login-btn">Login</a>
-                <a href="/dashboard.html" class="btn btn-primary" id="dashboard-btn" style="display: none;">Dashboard</a>
-            </div>
-        </div>
-    </header>
+<body>
+  <header id="site-header" class="site-header"></header>
 
-    <!-- Tool Section -->
-    <section class="hero" style="min-height: calc(100vh - 200px);">
-        <h1 id="tool-heading">Tool Name</h1>
-        <p id="tool-description" style="margin-bottom: 2rem; opacity: 0.9;">Tool description goes here</p>
-
-        <div class="upload-zone" id="drop-zone">
-            <div class="upload-zone-icon">📁</div>
-            <div class="upload-zone-text">Drop your file here or click to upload</div>
-            <div class="upload-zone-subtext" id="upload-subtext">Up to 100MB</div>
-            <input type="file" id="file-input" hidden>
-        </div>
-
-        <!-- Tool-specific options -->
-        <div id="tool-options" style="max-width: 600px; margin: 2rem auto; display: none;">
-            <!-- Options will be populated by JavaScript based on tool type -->
-        </div>
-
-        <div class="status-area" id="status-area"></div>
-        <button id="download-btn" class="btn btn-primary" style="display: none; margin-top: 1rem;">Download File</button>
+  <main class="tool-page">
+    <section class="tool-hero">
+      <div class="container">
+        <span class="tool-icon big" id="tool-icon" aria-hidden="true"></span>
+        <h1 id="tool-name"></h1>
+        <p class="lead" id="tool-desc"></p>
+      </div>
     </section>
 
-    <!-- Footer -->
-    <footer>
-        <div class="footer-bottom">
-            <p>&copy; 2026 PDF Simpler. All rights reserved.</p>
+    <div class="container">
+      <section id="stage-upload" hidden>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button">
+          <input type="file" id="file-input" hidden>
+          <div class="drop-icon" aria-hidden="true">⬆</div>
+          <strong id="drop-title"></strong>
+          <span class="muted" id="drop-hint"></span>
         </div>
-    </footer>
+        <p class="privacy-note">🔒 <span data-i18n="upload.privacy">Ihre Dateien werden nur in Ihrem Browser verarbeitet und nie hochgeladen.</span></p>
+      </section>
 
-    <script src="/js/upload.js"></script>
-    <script src="/js/main.js"></script>
+      <section id="stage-work" hidden>
+        <div class="work-grid">
+          <div class="work-main" id="work-main"></div>
+          <aside class="work-side card" id="options"></aside>
+        </div>
+      </section>
+
+      <section id="stage-progress" hidden>
+        <div class="card progress-card">
+          <div class="spinner"></div>
+          <p id="progress-label"></p>
+          <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+          <p class="muted small" data-i18n="progress.keepOpen">Bitte lassen Sie diese Seite geöffnet.</p>
+        </div>
+      </section>
+
+      <section id="stage-result" hidden>
+        <div class="card result-card" id="result-box"></div>
+      </section>
+
+      <section class="tool-info">
+        <div class="card">
+          <h2 id="howto-title"></h2>
+          <ol class="howto" id="howto-steps"></ol>
+        </div>
+        <div class="card">
+          <h2 data-i18n="tool.related">Ähnliche Werkzeuge</h2>
+          <div class="suggest-row" id="related"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="sig-dialog" class="sig-dialog">
+    <h2 data-i18n="sign.title">Unterschrift erstellen</h2>
+    <div class="seg">
+      <button class="active" data-sig-mode="draw" data-i18n="sign.draw">Zeichnen</button>
+      <button data-sig-mode="type" data-i18n="sign.type">Tippen</button>
+    </div>
+    <div id="sig-draw-box">
+      <canvas id="sig-pad" class="sig-pad"></canvas>
+      <button class="btn btn-ghost sm" id="sig-clear" data-i18n="sign.clear">Löschen</button>
+    </div>
+    <div id="sig-type-box" hidden>
+      <input type="text" id="sig-typed" class="sig-typed" data-i18n-placeholder="sign.typePlaceholder" placeholder="Ihr Name">
+      <select id="sig-font">
+        <option value="'Segoe Script','Brush Script MT','Snell Roundhand',cursive">Script</option>
+        <option value="'Lucida Handwriting','Apple Chancery',cursive">Handwriting</option>
+        <option value="Georgia,'Times New Roman',serif">Serif</option>
+      </select>
+    </div>
+    <label class="inline"><span data-i18n="opt.color">Farbe</span>
+      <select id="sig-color">
+        <option value="#0b1f66" data-i18n="sign.blue">Blau</option>
+        <option value="#111111" data-i18n="sign.black">Schwarz</option>
+        <option value="#b91c1c" data-i18n="sign.red">Rot</option>
+      </select>
+    </label>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" id="sig-cancel" data-i18n="ui.cancel">Abbrechen</button>
+      <button class="btn btn-primary" id="sig-use" data-i18n="sign.use">Übernehmen</button>
+    </div>
+  </dialog>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="/vendor/pdf-lib.min.js"></script>
+  <script src="/vendor/fontkit.umd.min.js"></script>
+  <script src="/vendor/jszip.min.js"></script>
+  <script src="/vendor/mammoth.browser.min.js" defer></script>
+  <script src="/vendor/tesseract/tesseract.min.js" defer></script>
+  <script src="/js/tools.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/handoff.js"></script>
+  <script src="/js/engine.js"></script>
+  <script src="/js/tool-page.js"></script>
 </body>
 </html>
