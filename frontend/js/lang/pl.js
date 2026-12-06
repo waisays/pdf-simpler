@@ -263,3 +263,35 @@ I18N.add('pl', {
   "cta.start": "Wybierz plik",
   "cta.pricing": "Zobacz ceny Pro"
 });
+
+// ── Sign-up required for every task ──
+I18N.add('pl', {
+  "footer.about": "Narzędzia PDF dla każdego – szybkie, bezpieczne i w przeglądarce. Zacznij z darmowym kontem.",
+  "home.eyebrow": "Darmowe konto · 20 zadań dziennie · pliki zostają u Ciebie",
+  "trust.noSignup": "Darmowe konto w 30 sekund",
+  "why.free.d": "Z darmowym kontem wykonasz do 20 zadań na 24 godziny, bez znaku wodnego. Przejdź na Pro, aby korzystać bez limitu.",
+  "faq.1.a": "Tak. Z darmowym kontem korzystasz ze wszystkich narzędzi – do 20 zadań w ciągu 24 godzin, bez znaku wodnego. Rejestracja trwa 30 sekund. Potrzebujesz więcej? Przejdź na Pro w dowolnym momencie (wypowiedzenie co miesiąc).",
+  "pricing.freeDesc": "Do okazjonalnych zadań – z darmowym kontem.",
+  "cta.text": "Darmowe konto w 30 sekund – Twoje pliki zostają na Twoim urządzeniu.",
+  "auth.registerLead": "Darmowe konto daje 20 zadań dziennie – w każdej chwili przejdź na Pro.",
+  "signup.title": "Zarejestruj się za darmo i kontynuuj",
+  "signup.text": "Darmowe konto daje {limit} zadań dziennie. Twój plik zostaje wczytany – kontynuujesz od razu.",
+  "signup.tabRegister": "Nowe konto",
+  "signup.tabLogin": "Zaloguj się",
+  "signup.registerBtn": "Utwórz konto i zacznij",
+  "signup.welcome": "Witamy! Twoje konto jest gotowe.",
+  "signup.loggedIn": "Zalogowano.",
+  "quota.guest": "Z darmowym kontem: {limit} zadań dziennie.",
+  "apiErr.signup_required": "Zaloguj się lub utwórz darmowe konto.",
+  "footer.cancel": "Wypowiedz umowę tutaj"
+});
+
+// ── SEO meta ──
+I18N.add('pl', {
+  "meta.homeTitle": "PDF Simpler – Darmowe narzędzia PDF online: łączenie, kompresja, konwersja",
+  "meta.homeDesc": "27 narzędzi PDF w przeglądarce: łącz, kompresuj, podpisuj PDF, konwertuj PDF do Worda i więcej. 20 darmowych zadań dziennie – pliki nie opuszczają urządzenia.",
+  "meta.pricingTitle": "Cennik – PDF Simpler Pro od 5,99 € | PDF Simpler",
+  "meta.pricingDesc": "Za darmo z 20 zadaniami dziennie lub bez limitu z PDF Simpler Pro. Wypowiedzenie co miesiąc, ceny z VAT.",
+  "meta.toolDescSuffix": "Za darmo online w przeglądarce – pliki nigdy nie są przesyłane.",
+  "meta.toolsTitle": "Wszystkie narzędzia PDF"
+});

@@ -3,7 +3,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const config = require('./config');
 const db = require('./db');
-const { requireUser, requireAdmin, publicUser, validPassword, COOKIE } = require('./auth');
+const { requireUser, requireAdmin, publicUser, validPassword, setSession, COOKIE } = require('./auth');
 
 const router = express.Router();
 const LANGS = ['de', 'en', 'fr', 'es', 'it', 'tr', 'pl', 'ar'];
@@ -34,6 +34,7 @@ router.patch('/', requireUser, async (req, res, next) => {
     }
     if (sets.length) await db.query(`UPDATE app_users SET ${sets.join(', ')} WHERE id = ?`, [...vals, req.user.id]);
     const user = (await db.query('SELECT * FROM app_users WHERE id = ?', [req.user.id]))[0];
+    if (b.newPassword != null) setSession(res, user); // this browser stays logged in, all others are signed out
     res.json({ user: publicUser(user) });
   } catch (e) { next(e); }
 });

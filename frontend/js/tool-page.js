@@ -1,8 +1,8 @@
-/* PDF Simpler – generic tool page (tool.html?t=<id>). */
+/* PDF Simpler – generic tool page, served at clean URLs like /pdf-zusammenfuegen (body[data-tool]). */
 App.ready.then(async () => {
   const { $, el, formatBytes, link, toast } = App;
   const params = new URLSearchParams(location.search);
-  const tool = Tools.byId(params.get('t')) || Tools.byId('merge-pdf');
+  const tool = Tools.byId(document.body.dataset.tool) || Tools.byId(params.get('t')) || Tools.byId('merge-pdf');
   const T = (k, v) => t(`tool.${tool.id}.${k}`, v);
 
   // ── Page header / SEO ──
@@ -378,6 +378,7 @@ App.ready.then(async () => {
     if (btn) btn.disabled = true;
     const quota = await Api.consume(tool.id);
     if (btn) btn.disabled = false;
+    if (quota.signup) { signupModal(() => process()); return; }
     if (!quota.allowed) { paywall(quota.status); return; }
     if (quota.status) showQuota(quota.status);
     const opts = Object.assign({}, state.values);
@@ -408,13 +409,19 @@ App.ready.then(async () => {
 
   function showQuota(q) {
     let bar = $('#quota-note');
-    if (!q || q.plan !== 'free') { if (bar) bar.remove(); return; }
+    if (!q || (q.plan !== 'free' && q.plan !== 'guest')) { if (bar) bar.remove(); return; }
     if (!bar) {
       bar = el('div', { id: 'quota-note', class: 'quota-note' });
       const host = $('#tool-head') || $('main');
       host.append(bar);
     }
     bar.innerHTML = '';
+    if (q.plan === 'guest') {
+      bar.classList.remove('low');
+      bar.append(el('span', { text: t('quota.guest', { limit: q.limit }) }), ' ',
+        el('a', { href: '#', text: t('auth.registerLink'), onclick: (e) => { e.preventDefault(); signupModal(() => { Api.usage().then((r) => r.ok && showQuota(r.data)); }); } }));
+      return;
+    }
     bar.classList.toggle('low', q.remaining <= 3);
     bar.append(el('span', { text: t('quota.left', { n: q.remaining, limit: q.limit, h: q.windowHours }) }), ' ',
       el('a', { href: link('/pricing.html'), text: t('quota.unlimited') }));
@@ -437,6 +444,69 @@ App.ready.then(async () => {
     document.addEventListener('keydown', function esc(ev) { if (ev.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
     document.body.append(dlg);
     dlg.querySelector('a.btn').focus();
+  }
+
+  /**
+   * Sign-up / login without leaving the page, so the chosen files stay loaded.
+   * Marketing consent is a separate, optional box (DSGVO Art. 7(4), UWG § 7) – never part of the terms.
+   */
+  function signupModal(onDone) {
+    let mode = 'register';
+    const close = () => dlg.remove();
+    const msg = el('div', { class: 'form-msg', role: 'alert' });
+    const field = (name, type, label, ac) => el('label', {}, el('span', { text: label }), el('input', { type, name, autocomplete: ac, required: name !== 'name' }));
+    const terms = el('label', { class: 'check reg-only' }, el('input', { type: 'checkbox', name: 'acceptTerms' }), ' ', el('span', { html: t('auth.terms') }));
+    const news = el('label', { class: 'check reg-only' }, el('input', { type: 'checkbox', name: 'marketingOptIn' }), ' ', el('span', { text: t('auth.newsletter') }));
+    const submit = el('button', { class: 'btn btn-primary btn-lg full', type: 'submit' });
+    const form = el('form', { class: 'form', novalidate: true },
+      field('email', 'email', t('auth.email'), 'email'),
+      field('password', 'password', t('auth.password'), 'new-password'),
+      terms, news, msg, submit,
+      el('a', { class: 'small login-only', href: link('/forgot.html'), target: '_blank', text: t('auth.forgot') }));
+    const tabs = el('div', { class: 'signup-tabs' },
+      el('button', { type: 'button', 'data-m': 'register', text: t('signup.tabRegister') }),
+      el('button', { type: 'button', 'data-m': 'login', text: t('signup.tabLogin') }));
+    const setMode = (m) => {
+      mode = m;
+      tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.m === m));
+      form.querySelectorAll('.reg-only').forEach((n) => { n.hidden = m !== 'register'; });
+      form.querySelectorAll('.login-only').forEach((n) => { n.hidden = m !== 'login'; });
+      form.password.autocomplete = m === 'register' ? 'new-password' : 'current-password';
+      submit.textContent = m === 'register' ? t('signup.registerBtn') : t('auth.loginBtn');
+      msg.textContent = '';
+    };
+    tabs.addEventListener('click', (e) => { if (e.target.dataset.m) setMode(e.target.dataset.m); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      const email = form.email.value.trim();
+      const password = form.password.value;
+      if (mode === 'register') {
+        if (!form.acceptTerms.checked) { msg.textContent = t('apiErr.terms_required'); return; }
+        if (password.length < 8) { msg.textContent = t('apiErr.weak_password'); return; }
+      }
+      submit.disabled = true;
+      const r = mode === 'register'
+        ? await Api.post('/api/auth/register', { email, password, acceptTerms: true, marketingOptIn: form.marketingOptIn.checked, lang: I18N.lang })
+        : await Api.post('/api/auth/login', { email, password });
+      submit.disabled = false;
+      if (!r.ok) { msg.textContent = Api.errorText(r); return; }
+      await Api.me(true);
+      App.renderUserSlot();
+      close();
+      toast(t(mode === 'register' ? 'signup.welcome' : 'signup.loggedIn'));
+      if (onDone) onDone();
+    });
+    const dlg = el('div', { class: 'modal-backdrop', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'signup-title' },
+      el('div', { class: 'modal card signup-modal' },
+        el('button', { class: 'modal-x', type: 'button', 'aria-label': t('ui.cancel'), text: '×', onclick: close }),
+        el('h2', { id: 'signup-title', text: t('signup.title') }),
+        el('p', { class: 'muted', text: t('signup.text', { limit: 20 }) }),
+        tabs, form));
+    dlg.addEventListener('click', (ev) => { if (ev.target === dlg) close(); });
+    document.body.append(dlg);
+    setMode('register');
+    form.email.focus();
   }
 
   Api.usage().then((r) => { if (r.ok) showQuota(r.data); });

@@ -38,6 +38,7 @@
       const r = await call('POST', '/api/usage/consume', { tool });
       if (r.ok) return { allowed: true, status: r.data };
       if (r.status === 402) return { allowed: false, status: r.data };
+      if (r.status === 401 && r.data.error === 'signup_required') return { allowed: false, signup: true, status: r.data };
       return { allowed: true, status: null, offline: true };
     },
 

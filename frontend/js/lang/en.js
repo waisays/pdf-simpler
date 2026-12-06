@@ -286,3 +286,35 @@ I18N.add('en', {
   "cta.start": "Choose a file now",
   "cta.pricing": "See Pro pricing"
 });
+
+// ── Sign-up required for every task ──
+I18N.add('en', {
+  "footer.about": "PDF tools for everyone – fast, secure and right in your browser. Start with a free account.",
+  "home.eyebrow": "Free account · 20 tasks a day · your files stay with you",
+  "trust.noSignup": "Free account in 30 seconds",
+  "why.free.d": "With a free account you can do up to 20 tasks every 24 hours – no watermarks. Go Pro for unlimited use.",
+  "faq.1.a": "Yes. With a free account you can use every tool – up to 20 tasks within 24 hours, no watermarks. Signing up takes 30 seconds. If you need more, upgrade to Pro at any time (cancel monthly).",
+  "pricing.freeDesc": "For occasional tasks – with a free account.",
+  "cta.text": "Free account in 30 seconds – your files stay on your device.",
+  "auth.registerLead": "Your free account gives you 20 tasks a day – upgrade to Pro any time.",
+  "signup.title": "Sign up free & continue",
+  "signup.text": "A free account gives you {limit} tasks a day. Your file stays loaded – you'll continue right away.",
+  "signup.tabRegister": "New account",
+  "signup.tabLogin": "Log in",
+  "signup.registerBtn": "Create account & start",
+  "signup.welcome": "Welcome! Your account is ready.",
+  "signup.loggedIn": "You're logged in.",
+  "quota.guest": "With a free account: {limit} tasks a day.",
+  "apiErr.signup_required": "Please log in or create a free account.",
+  "footer.cancel": "Cancel contracts here"
+});
+
+// ── SEO meta ──
+I18N.add('en', {
+  "meta.homeTitle": "PDF Simpler – Free online PDF tools: merge, compress, convert",
+  "meta.homeDesc": "27 PDF tools in your browser: merge, compress, sign PDFs, convert PDF to Word & more. 20 free tasks a day – your files never leave your device.",
+  "meta.pricingTitle": "Pricing – PDF Simpler Pro from €5.99 | PDF Simpler",
+  "meta.pricingDesc": "Free with 20 tasks a day, or unlimited with PDF Simpler Pro. Cancel monthly, prices incl. VAT.",
+  "meta.toolDescSuffix": "Free online in your browser – your files are never uploaded.",
+  "meta.toolsTitle": "All PDF tools"
+});

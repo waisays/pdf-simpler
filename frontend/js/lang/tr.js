@@ -263,3 +263,35 @@ I18N.add('tr', {
   "cta.start": "Şimdi dosya seçin",
   "cta.pricing": "Pro fiyatlarını görün"
 });
+
+// ── Sign-up required for every task ──
+I18N.add('tr', {
+  "footer.about": "Herkes için PDF araçları – hızlı, güvenli ve doğrudan tarayıcınızda. Ücretsiz hesapla başlayın.",
+  "home.eyebrow": "Ücretsiz hesap · günde 20 işlem · dosyalarınız sizde kalır",
+  "trust.noSignup": "30 saniyede ücretsiz hesap",
+  "why.free.d": "Ücretsiz hesapla 24 saatte 20 işleme kadar yapabilirsiniz, filigran yok. Sınırsız kullanım için Pro'ya geçin.",
+  "faq.1.a": "Evet. Ücretsiz hesapla tüm araçları kullanırsınız – 24 saatte 20 işleme kadar, filigransız. Kayıt 30 saniye sürer. Daha fazlasına ihtiyacınız olursa istediğiniz zaman Pro'ya geçebilirsiniz (aylık iptal).",
+  "pricing.freeDesc": "Ara sıra yapılan işler için – ücretsiz hesapla.",
+  "cta.text": "30 saniyede ücretsiz hesap – dosyalarınız cihazınızda kalır.",
+  "auth.registerLead": "Ücretsiz hesabınızla günde 20 işlem yaparsınız – istediğiniz zaman Pro'ya geçin.",
+  "signup.title": "Ücretsiz kaydol ve devam et",
+  "signup.text": "Ücretsiz hesapla günde {limit} işlem yaparsınız. Dosyanız yüklü kalır – hemen devam edersiniz.",
+  "signup.tabRegister": "Yeni hesap",
+  "signup.tabLogin": "Giriş yap",
+  "signup.registerBtn": "Hesap oluştur ve başla",
+  "signup.welcome": "Hoş geldiniz! Hesabınız hazır.",
+  "signup.loggedIn": "Giriş yaptınız.",
+  "quota.guest": "Ücretsiz hesapla: günde {limit} işlem.",
+  "apiErr.signup_required": "Lütfen giriş yapın veya ücretsiz bir hesap oluşturun.",
+  "footer.cancel": "Sözleşmeleri buradan iptal edin"
+});
+
+// ── SEO meta ──
+I18N.add('tr', {
+  "meta.homeTitle": "PDF Simpler – Ücretsiz online PDF araçları: birleştir, sıkıştır, dönüştür",
+  "meta.homeDesc": "Tarayıcınızda 27 PDF aracı: PDF birleştirme, sıkıştırma, imzalama, PDF'yi Word'e dönüştürme ve daha fazlası. Günde 20 ücretsiz işlem – dosyalarınız cihazınızdan çıkmaz.",
+  "meta.pricingTitle": "Fiyatlar – PDF Simpler Pro 5,99 €'dan | PDF Simpler",
+  "meta.pricingDesc": "Günde 20 işlemle ücretsiz veya PDF Simpler Pro ile sınırsız. Aylık iptal, fiyatlara KDV dahil.",
+  "meta.toolDescSuffix": "Tarayıcınızda ücretsiz – dosyalarınız asla yüklenmez.",
+  "meta.toolsTitle": "Tüm PDF araçları"
+});

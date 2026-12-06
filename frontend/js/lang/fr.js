@@ -263,3 +263,35 @@ I18N.add('fr', {
   "cta.start": "Choisir un fichier",
   "cta.pricing": "Voir les tarifs Pro"
 });
+
+// ── Sign-up required for every task ──
+I18N.add('fr', {
+  "footer.about": "Des outils PDF pour tous – rapides, sûrs et directement dans votre navigateur. Commencez avec un compte gratuit.",
+  "home.eyebrow": "Compte gratuit · 20 tâches par jour · vos fichiers restent chez vous",
+  "trust.noSignup": "Compte gratuit en 30 secondes",
+  "why.free.d": "Avec un compte gratuit, réalisez jusqu'à 20 tâches toutes les 24 heures, sans filigrane. Passez à Pro pour un usage illimité.",
+  "faq.1.a": "Oui. Avec un compte gratuit, vous utilisez tous les outils – jusqu'à 20 tâches en 24 heures, sans filigrane. L'inscription prend 30 secondes. Besoin de plus ? Passez à Pro à tout moment (résiliable chaque mois).",
+  "pricing.freeDesc": "Pour des tâches occasionnelles – avec un compte gratuit.",
+  "cta.text": "Compte gratuit en 30 secondes – vos fichiers restent sur votre appareil.",
+  "auth.registerLead": "Votre compte gratuit vous donne 20 tâches par jour – passez à Pro quand vous voulez.",
+  "signup.title": "Inscription gratuite et continuer",
+  "signup.text": "Un compte gratuit vous donne {limit} tâches par jour. Votre fichier reste chargé – vous continuez immédiatement.",
+  "signup.tabRegister": "Nouveau compte",
+  "signup.tabLogin": "Se connecter",
+  "signup.registerBtn": "Créer un compte et commencer",
+  "signup.welcome": "Bienvenue ! Votre compte est prêt.",
+  "signup.loggedIn": "Vous êtes connecté.",
+  "quota.guest": "Avec un compte gratuit : {limit} tâches par jour.",
+  "apiErr.signup_required": "Veuillez vous connecter ou créer un compte gratuit.",
+  "footer.cancel": "Résilier un contrat ici"
+});
+
+// ── SEO meta ──
+I18N.add('fr', {
+  "meta.homeTitle": "PDF Simpler – Outils PDF gratuits en ligne : fusionner, compresser, convertir",
+  "meta.homeDesc": "27 outils PDF dans votre navigateur : fusionner, compresser, signer, convertir un PDF en Word et plus. 20 tâches gratuites par jour – vos fichiers restent sur votre appareil.",
+  "meta.pricingTitle": "Tarifs – PDF Simpler Pro dès 5,99 € | PDF Simpler",
+  "meta.pricingDesc": "Gratuit avec 20 tâches par jour ou illimité avec PDF Simpler Pro. Résiliable chaque mois, TVA incluse.",
+  "meta.toolDescSuffix": "Gratuit en ligne dans votre navigateur – vos fichiers ne sont jamais envoyés.",
+  "meta.toolsTitle": "Tous les outils PDF"
+});

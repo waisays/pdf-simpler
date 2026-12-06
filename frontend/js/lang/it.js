@@ -263,3 +263,35 @@ I18N.add('it', {
   "cta.start": "Scegli un file",
   "cta.pricing": "Vedi i prezzi Pro"
 });
+
+// ── Sign-up required for every task ──
+I18N.add('it', {
+  "footer.about": "Strumenti PDF per tutti: veloci, sicuri e direttamente nel browser. Inizia con un account gratuito.",
+  "home.eyebrow": "Account gratuito · 20 attività al giorno · i file restano a te",
+  "trust.noSignup": "Account gratuito in 30 secondi",
+  "why.free.d": "Con un account gratuito svolgi fino a 20 attività ogni 24 ore, senza filigrana. Passa a Pro per l'uso illimitato.",
+  "faq.1.a": "Sì. Con un account gratuito usi tutti gli strumenti: fino a 20 attività in 24 ore, senza filigrana. La registrazione richiede 30 secondi. Se ti serve di più, passa a Pro quando vuoi (disdetta mensile).",
+  "pricing.freeDesc": "Per attività occasionali, con account gratuito.",
+  "cta.text": "Account gratuito in 30 secondi: i tuoi file restano sul tuo dispositivo.",
+  "auth.registerLead": "Il tuo account gratuito ti dà 20 attività al giorno; passa a Pro quando vuoi.",
+  "signup.title": "Registrati gratis e continua",
+  "signup.text": "Un account gratuito ti dà {limit} attività al giorno. Il file resta caricato e continui subito.",
+  "signup.tabRegister": "Nuovo account",
+  "signup.tabLogin": "Accedi",
+  "signup.registerBtn": "Crea account e inizia",
+  "signup.welcome": "Benvenuto! Il tuo account è pronto.",
+  "signup.loggedIn": "Accesso effettuato.",
+  "quota.guest": "Con account gratuito: {limit} attività al giorno.",
+  "apiErr.signup_required": "Accedi o crea un account gratuito.",
+  "footer.cancel": "Disdici i contratti qui"
+});
+
+// ── SEO meta ──
+I18N.add('it', {
+  "meta.homeTitle": "PDF Simpler – Strumenti PDF gratuiti online: unire, comprimere, convertire",
+  "meta.homeDesc": "27 strumenti PDF nel browser: unisci, comprimi, firma, converti PDF in Word e altro. 20 attività gratuite al giorno: i file non lasciano il tuo dispositivo.",
+  "meta.pricingTitle": "Prezzi – PDF Simpler Pro da 5,99 € | PDF Simpler",
+  "meta.pricingDesc": "Gratis con 20 attività al giorno o illimitato con PDF Simpler Pro. Disdetta mensile, IVA inclusa.",
+  "meta.toolDescSuffix": "Gratis online nel browser: i tuoi file non vengono mai caricati.",
+  "meta.toolsTitle": "Tutti gli strumenti PDF"
+});

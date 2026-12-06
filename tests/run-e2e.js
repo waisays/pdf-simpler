@@ -90,7 +90,7 @@ const CASES = [
 ];
 
 async function run() {
-  if (config.dbConfigured) config.freeLimit = 10000; // tool cases must not run into the paywall
+  if (config.dbConfigured) { config.freeLimit = 10000; config.requireSignup = false; } // tool cases run as guests without paywall
   const server = await start(PORT);
   const browser = await chromium.launch();
   const page = await browser.newPage();
@@ -172,6 +172,7 @@ async function run() {
     results.push({ id: `pricing:${lang}`, ok: !raw.length, err: raw.slice(0, 3).join(',') });
   }
 
+  await seoTests(browser, results);
   if (config.dbConfigured) await saasTests(browser, results);
   else console.log('(no DB_* variables – account/quota tests skipped)');
 
@@ -195,18 +196,22 @@ async function saasTests(browser, results) {
   };
   const mail = `e2e-${Date.now()}@e2e.test`;
   const pass = 'sehr-geheim-123';
+  const pass2 = 'noch-geheimer-456';
+  const mail2 = `e2e-b-${Date.now()}@e2e.test`;
   await db.query("DELETE FROM app_usage");
   await db.query("DELETE FROM app_users WHERE email LIKE '%@e2e.test'");
   config.freeLimit = 2;
+  config.requireSignup = true;
   config.adminEmails.push(mail);
   const ctx = await browser.newContext();
   const p = await ctx.newPage();
   const runTool = async () => {
-    await p.goto(`${BASE}/tool.html?t=rotate-pdf`);
+    await p.goto(`${BASE}/pdf-drehen`);
     await p.waitForSelector('body.ready');
     await p.setInputFiles('#file-input', [file('a.pdf', 'application/pdf', 'a')]);
     await p.click('#process-btn');
     await p.waitForSelector('#stage-result:not([hidden]), .modal-backdrop, .alert.error', { timeout: 30000 });
+    if (await p.$('.signup-modal')) return 'signup';
     if (await p.$('.modal-backdrop')) return 'paywall';
     if (await p.$('.alert.error')) throw new Error(await p.textContent('.alert.error'));
     return 'ok';
@@ -216,8 +221,23 @@ async function saasTests(browser, results) {
     const r = await p.request.post(`${BASE}/api/usage/consume`, { data: { tool: 'merge-pdf' } });
     if (r.status() !== 403) throw new Error(`expected 403, got ${r.status()}`);
   });
+  await step('saas:signup-gate', async () => {
+    // A guest's first task opens the sign-up window; the file stays loaded and the task runs after sign-up.
+    if (await runTool() !== 'signup') throw new Error('guest was not asked to sign up');
+    await p.fill('.signup-modal input[name=email]', mail);
+    await p.fill('.signup-modal input[name=password]', pass);
+    await p.click('.signup-modal button[type=submit]');
+    const err = await p.textContent('.signup-modal .form-msg');
+    if (!err.trim()) throw new Error('terms were not required');
+    await p.check('.signup-modal input[name=acceptTerms]');
+    await p.click('.signup-modal button[type=submit]');
+    await p.waitForSelector('#stage-result:not([hidden])', { timeout: 30000 });
+    await p.waitForSelector('.user-chip');
+    const [u] = await db.query('SELECT marketing_opt_in, terms_accepted_at FROM app_users WHERE email = ?', [mail]);
+    if (u.marketing_opt_in !== 0 || !u.terms_accepted_at) throw new Error('consent flags wrong (newsletter must stay opt-in)');
+    return `terms check: "${err.trim().slice(0, 30)}…"`;
+  });
   await step('saas:quota', async () => {
-    if (await runTool() !== 'ok') throw new Error('1st run blocked');
     if (await runTool() !== 'ok') throw new Error('2nd run blocked');
     const note = await p.textContent('#quota-note');
     if (!/0/.test(note)) throw new Error(`quota note: ${note}`);
@@ -227,28 +247,24 @@ async function saasTests(browser, results) {
     if (await runTool() !== 'paywall') throw new Error('3rd run was not blocked');
     const title = await p.textContent('#paywall-title');
     await p.click('.modal .btn-primary');
-    await p.waitForURL(/pricing\.html/);
+    await p.waitForURL(/pricing/);
     return title;
   });
-  await step('saas:register', async () => {
-    await p.goto(`${BASE}/register.html`);
-    await p.waitForSelector('body.ready');
-    await p.fill('input[name=name]', 'E2E Test');
-    await p.fill('input[name=email]', mail);
-    await p.fill('input[name=password]', pass);
-    await p.click('button[type=submit]');
-    await p.waitForSelector('.form-msg.alert');
-    const err = await p.textContent('.form-msg'); // terms not accepted yet
-    await p.check('input[name=acceptTerms]');
-    await p.click('button[type=submit]');
-    await p.waitForURL(/account\.html/);
-    await p.waitForSelector('.account-head');
-    await p.waitForSelector('.user-chip');
-    const quota = await p.textContent('.quota-text');
-    if (!/0/.test(quota)) throw new Error(`visitor usage not carried over: ${quota}`);
-    const [u] = await db.query('SELECT marketing_opt_in, terms_accepted_at FROM app_users WHERE email = ?', [mail]);
-    if (u.marketing_opt_in !== 0 || !u.terms_accepted_at) throw new Error('consent flags wrong');
-    return `terms check: "${err.trim().slice(0, 30)}…"`;
+  await step('saas:register-page', async () => {
+    const c2 = await browser.newContext();
+    const q = await c2.newPage();
+    await q.goto(`${BASE}/register.html`);
+    await q.waitForSelector('body.ready');
+    await q.fill('input[name=email]', mail2);
+    await q.fill('input[name=password]', pass);
+    await q.check('input[name=acceptTerms]');
+    await q.check('input[name=marketingOptIn]');
+    await q.click('button[type=submit]');
+    await q.waitForURL(/account\.html/);
+    await q.waitForSelector('.account-head');
+    await c2.close();
+    const [u] = await db.query('SELECT marketing_opt_in, marketing_opt_in_at FROM app_users WHERE email = ?', [mail2]);
+    if (u.marketing_opt_in !== 1 || !u.marketing_opt_in_at) throw new Error('newsletter opt-in not stored');
   });
   await step('saas:pricing', async () => {
     await p.goto(`${BASE}/pricing.html`);
@@ -269,6 +285,10 @@ async function saasTests(browser, results) {
     await p.waitForSelector('.pro-badge');
   });
   await step('saas:admin', async () => {
+    // Unconfirmed e-mail: no admin rights, even if the address is on ADMIN_EMAILS.
+    const denied = await p.request.get(`${BASE}/api/admin/stats`);
+    if (denied.status() !== 403) throw new Error(`unverified admin got ${denied.status()}`);
+    await db.query('UPDATE app_users SET email_verified = 1 WHERE email = ?', [mail]);
     await p.goto(`${BASE}/admin.html`);
     await p.waitForSelector('.stat-grid');
     const csv = await p.request.get(`${BASE}/api/admin/newsletter.csv`);
@@ -279,7 +299,7 @@ async function saasTests(browser, results) {
     await p.goto(`${BASE}/account.html`);
     await p.click('#logout-btn');
     await p.waitForURL((u) => !u.pathname.includes('account'));
-    await p.goto(`${BASE}/login.html`);
+    await p.goto(`${BASE}/login.html?next=${encodeURIComponent('/\\evil.example')}`);
     await p.waitForSelector('body.ready');
     await p.fill('input[name=email]', mail);
     await p.fill('input[name=password]', 'falsch-falsch');
@@ -287,13 +307,76 @@ async function saasTests(browser, results) {
     await p.waitForSelector('.form-msg.alert');
     await p.fill('input[name=password]', pass);
     await p.click('button[type=submit]');
-    await p.waitForURL(/account\.html/);
+    await p.waitForURL(/account\.html/); // the unsafe ?next= was ignored
+  });
+  await step('saas:password-ends-sessions', async () => {
+    const c2 = await browser.newContext();
+    const q = await c2.newPage();
+    await q.goto(`${BASE}/login.html`);
+    await q.waitForSelector('body.ready');
+    await q.fill('input[name=email]', mail);
+    await q.fill('input[name=password]', pass);
+    await q.click('button[type=submit]');
+    await q.waitForURL(/account\.html/);
+    const r = await p.request.patch(`${BASE}/api/account`, { data: { currentPassword: pass, newPassword: pass2 }, headers: { 'X-Requested-With': 'pdfsimpler' } });
+    if (!r.ok()) throw new Error(`change ${r.status()}`);
+    const other = await (await q.request.get(`${BASE}/api/auth/me`)).json();
+    const self = await (await p.request.get(`${BASE}/api/auth/me`)).json();
+    await c2.close();
+    if (other.user) throw new Error('other session survived the password change');
+    if (!self.user) throw new Error('own session was lost');
+  });
+  await step('saas:cancel-button', async () => {
+    await p.goto(`${BASE}/kuendigen.html`);
+    await p.waitForSelector('body.ready');
+    await p.waitForFunction(() => document.querySelector('input[name=email]').value !== '');
+    await p.fill('input[name=name]', 'E2E Test');
+    await p.click('#cancel-form button[type=submit]');
+    await p.waitForSelector('#cancel-done:not([hidden])');
+    const rows = await db.query('SELECT reference, status FROM app_cancellations WHERE email = ? ORDER BY id DESC LIMIT 1', [mail]);
+    if (!rows.length) throw new Error('cancellation not stored');
+    return `${rows[0].reference} (${rows[0].status})`;
   });
   await step('saas:delete', async () => {
-    const r = await p.request.delete(`${BASE}/api/account`, { data: { password: pass }, headers: { 'X-Requested-With': 'pdfsimpler' } });
+    const r = await p.request.delete(`${BASE}/api/account`, { data: { password: pass2 }, headers: { 'X-Requested-With': 'pdfsimpler' } });
     if (!r.ok()) throw new Error(`delete ${r.status()}`);
     const rows = await db.query('SELECT id FROM app_users WHERE email = ?', [mail]);
     if (rows.length) throw new Error('user still there');
+    await db.query('DELETE FROM app_users WHERE email = ?', [mail2]);
+    await db.query("DELETE FROM app_cancellations WHERE email LIKE '%@e2e.test'");
+  });
+  await ctx.close();
+}
+
+/** Search-engine basics: clean URLs, redirects, per-language meta, hreflang, sitemap, robots. */
+async function seoTests(browser, results) {
+  const step = async (id, fn) => {
+    try { results.push({ id, ok: true, out: (await fn()) || '' }); } catch (e) { results.push({ id, ok: false, err: e.message.split('\n')[0] }); }
+  };
+  const ctx = await browser.newContext();
+  const p = await ctx.newPage();
+  await step('seo:redirect', async () => {
+    const r = await p.request.get(`${BASE}/tool.html?t=merge-pdf&lang=en`, { maxRedirects: 0 });
+    if (r.status() !== 301 || r.headers().location !== '/pdf-zusammenfuegen?lang=en') throw new Error(`${r.status()} ${r.headers().location}`);
+  });
+  await step('seo:tool-page', async () => {
+    const html = await (await p.request.get(`${BASE}/pdf-zusammenfuegen?lang=en`)).text();
+    if (!/<title>Merge PDF/.test(html)) throw new Error('english title missing');
+    if ((html.match(/hreflang=/g) || []).length !== 9) throw new Error('hreflang links');
+    if (!html.includes('<link rel="canonical" href="') || !html.includes('/pdf-zusammenfuegen?lang=en"')) throw new Error('canonical');
+    if (!/<h1 id="tool-name">Merge PDF/.test(html)) throw new Error('h1 not server-rendered');
+    if (!html.includes('"@type":"WebApplication"')) throw new Error('json-ld');
+    const de = await (await p.request.get(`${BASE}/pdf-zusammenfuegen`)).text();
+    if (!/<html lang="de">/.test(de) || !/<title>PDF zusammenfügen/.test(de)) throw new Error('german page');
+    return 'title, canonical, 9× hreflang, h1, JSON-LD';
+  });
+  await step('seo:sitemap', async () => {
+    const xml = await (await p.request.get(`${BASE}/sitemap.xml`)).text();
+    const n = (xml.match(/<url>/g) || []).length;
+    if (n < 200 || !xml.includes('/jpg-in-pdf?lang=tr')) throw new Error(`${n} urls`);
+    const robots = await (await p.request.get(`${BASE}/robots.txt`)).text();
+    if (!/Sitemap: .*sitemap\.xml/.test(robots) || !/Disallow: \/api\//.test(robots)) throw new Error('robots');
+    return `${n} URLs`;
   });
   await ctx.close();
 }

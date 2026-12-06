@@ -10,7 +10,8 @@ App.ready.then(async () => {
   /** Only same-site paths are accepted as redirect targets. */
   const safeNext = (fallback) => {
     const n = params.get('next');
-    return n && /^\/(?!\/)/.test(n) ? n : fallback;
+    // Only same-site paths: "/x" but not "//host" or "/\\host" (browsers treat \ like /).
+    return n && /^\/(?![\/\\])[^\s\\]*$/.test(n) ? n : fallback;
   };
 
   function formMsg(form, text, kind) {

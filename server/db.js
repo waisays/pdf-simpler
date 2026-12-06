@@ -61,6 +61,19 @@ const MIGRATIONS = [
      expires_at DATETIME NOT NULL,
      INDEX (user_id)
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS app_cancellations (
+     id INT AUTO_INCREMENT PRIMARY KEY,
+     reference CHAR(12) NOT NULL UNIQUE,
+     user_id INT NULL,
+     name VARCHAR(160) NOT NULL,
+     email VARCHAR(255) NOT NULL,
+     kind ENUM('ordinary','extraordinary') NOT NULL,
+     reason VARCHAR(1000) NOT NULL DEFAULT '',
+     effective VARCHAR(40) NOT NULL,
+     status VARCHAR(40) NOT NULL,
+     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+     INDEX (email)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
   `CREATE TABLE IF NOT EXISTS app_meta (k VARCHAR(60) PRIMARY KEY, v VARCHAR(255)) ENGINE=InnoDB`,
 ];
 

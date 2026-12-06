@@ -101,7 +101,10 @@ async function webhook(req, res) {
     if (event.type === 'checkout.session.completed' && o.subscription) {
       await applySubscription(await s.subscriptions.retrieve(o.subscription));
     } else if (/^customer\.subscription\.(created|updated|deleted|paused|resumed)$/.test(event.type)) {
-      await applySubscription(o);
+      // Events can arrive out of order – apply Stripe's current state, not the event snapshot.
+      let sub = o;
+      try { sub = await s.subscriptions.retrieve(o.id); } catch (e) { /* deleted subscriptions: use the snapshot */ }
+      await applySubscription(sub);
     }
     res.json({ received: true });
   } catch (e) {

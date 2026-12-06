@@ -2,13 +2,17 @@
 
 - Goal: free PDF toolkit in the style of popular online PDF suites, **own brand "PDF Simpler"**.
   German is the primary language, English second; fr/es/it/tr/pl/ar as extra options.
-- SaaS: free tier = 20 tasks / rolling 24 h (visitor cookie + IP-hash, carries over on sign-up); Pro = unlimited via Stripe.
+- SaaS: every task needs a free account (REQUIRE_SIGNUP, default on; inline sign-up modal keeps the file loaded);
+  free = 20 tasks / rolling 24 h; Pro = unlimited via Stripe. Marketing consent is ALWAYS a separate optional checkbox
+  (DSGVO Art. 7(4), UWG § 7) – never bundled into the AGB. `/kuendigen.html` = § 312k BGB cancellation button.
   Processing stays client-side only – files are never uploaded or stored. Newsletter only with explicit opt-in + verified e-mail.
 - Architecture: static site in `frontend/` + Express (`server.js`, `server/*.js`: auth, usage, billing, account) + MySQL
   (auto-migrated tables `app_*`). Without DB_* the site runs without accounts/quota.
 - Design: German flag palette (black #000, red #dd0000, gold #ffcc00) with tricolour stripes; see `css/app.css` :root.
   The old Express/MySQL/Stripe backend lives in `legacy/` for reference only.
-- Adding a tool: entry in `frontend/js/tools.js` → implementation in `Engine.ops` (`frontend/js/engine.js`)
+- SEO: `server/seo.js` serves tools at German slugs (`/pdf-zusammenfuegen`, `?lang=xx` variants) with server-rendered
+  title/description/hreflang/JSON-LD, plus robots.txt + sitemap.xml; `/tool.html?t=` 301-redirects.
+- Adding a tool: entry (with a German `slug`) in `frontend/js/tools.js` → implementation in `Engine.ops` (`frontend/js/engine.js`)
   → `tool.<id>.name/desc/action` keys in **every** `frontend/js/lang/*.js` → case in `tests/run-e2e.js`.
 - Text drawn into PDFs uses DejaVu Sans via `@cantoo/fontkit` (the older `@pdf-lib/fontkit` crashes on subsetting).
 - pdf-lib is the `@cantoo/pdf-lib` fork (needed for AES encryption / decryption).

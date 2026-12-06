@@ -31,13 +31,17 @@ function publicUser(u) {
     marketingOptIn: !!u.marketing_opt_in,
     lang: u.lang,
     createdAt: u.created_at,
-    isAdmin: config.adminEmails.includes(u.email),
+    isAdmin: isAdminUser(u),
     hasBilling: !!u.stripe_customer_id,
   };
 }
 
+/** Fingerprint of the password hash: changing the password ends every other session. */
+const pwv = (u) => sha256(`${u.password_hash}|${config.jwtSecret}`).slice(0, 16);
+const isAdminUser = (u) => !!u && !!u.email_verified && config.adminEmails.includes(u.email);
+
 function setSession(res, user) {
-  const token = jwt.sign({ uid: user.id }, config.jwtSecret, { expiresIn: `${config.sessionDays}d` });
+  const token = jwt.sign({ uid: user.id, pv: pwv(user) }, config.jwtSecret, { expiresIn: `${config.sessionDays}d`, algorithm: 'HS256' });
   res.cookie(COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
@@ -53,9 +57,9 @@ async function loadUser(req, res, next) {
   const token = req.cookies && req.cookies[COOKIE];
   if (!token || !config.dbConfigured) return next();
   try {
-    const { uid } = jwt.verify(token, config.jwtSecret);
+    const { uid, pv } = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
     const rows = await db.query('SELECT * FROM app_users WHERE id = ?', [uid]);
-    req.user = rows[0] || null;
+    req.user = rows[0] && pv === pwv(rows[0]) ? rows[0] : null;
   } catch (e) { /* invalid or expired token: treat as logged out */ }
   next();
 }
@@ -66,7 +70,8 @@ function requireUser(req, res, next) {
 }
 
 function requireAdmin(req, res, next) {
-  if (!req.user || !config.adminEmails.includes(req.user.email)) return res.status(403).json({ error: 'forbidden' });
+  // Admin rights only for a confirmed address – otherwise anyone could register the admin e-mail first.
+  if (!isAdminUser(req.user)) return res.status(403).json({ error: 'forbidden' });
   next();
 }
 
@@ -88,6 +93,7 @@ async function useToken(raw, type) {
   return rows[0].user_id;
 }
 
+const DUMMY_HASH = bcrypt.hashSync('pdfsimpler-timing-guard', 11);
 const router = express.Router();
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, message: { error: 'too_many_requests' } });
 
@@ -123,7 +129,8 @@ router.post('/login', authLimiter, async (req, res, next) => {
     const password = (req.body || {}).password;
     const rows = await db.query('SELECT * FROM app_users WHERE email = ?', [mail]);
     const user = rows[0];
-    const ok = user && typeof password === 'string' && await bcrypt.compare(password, user.password_hash);
+    // Always run bcrypt so the response time does not reveal whether the e-mail is registered.
+    const ok = await bcrypt.compare(typeof password === 'string' ? password : '', user ? user.password_hash : DUMMY_HASH) && !!user;
     if (!ok) return res.status(401).json({ error: 'invalid_credentials' });
     await db.query('UPDATE app_users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?', [user.id]);
     setSession(res, user);

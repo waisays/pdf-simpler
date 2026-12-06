@@ -263,3 +263,35 @@ I18N.add('es', {
   "cta.start": "Elegir un archivo",
   "cta.pricing": "Ver precios Pro"
 });
+
+// ── Sign-up required for every task ──
+I18N.add('es', {
+  "footer.about": "Herramientas PDF para todos: rápidas, seguras y en tu navegador. Empieza con una cuenta gratuita.",
+  "home.eyebrow": "Cuenta gratuita · 20 tareas al día · tus archivos se quedan contigo",
+  "trust.noSignup": "Cuenta gratuita en 30 segundos",
+  "why.free.d": "Con una cuenta gratuita haces hasta 20 tareas cada 24 horas, sin marcas de agua. Pásate a Pro para uso ilimitado.",
+  "faq.1.a": "Sí. Con una cuenta gratuita usas todas las herramientas: hasta 20 tareas en 24 horas, sin marcas de agua. Registrarse lleva 30 segundos. Si necesitas más, pásate a Pro cuando quieras (cancelable mensualmente).",
+  "pricing.freeDesc": "Para tareas ocasionales, con cuenta gratuita.",
+  "cta.text": "Cuenta gratuita en 30 segundos: tus archivos se quedan en tu dispositivo.",
+  "auth.registerLead": "Tu cuenta gratuita te da 20 tareas al día; pásate a Pro cuando quieras.",
+  "signup.title": "Regístrate gratis y continúa",
+  "signup.text": "Una cuenta gratuita te da {limit} tareas al día. Tu archivo sigue cargado y continúas al instante.",
+  "signup.tabRegister": "Cuenta nueva",
+  "signup.tabLogin": "Iniciar sesión",
+  "signup.registerBtn": "Crear cuenta y empezar",
+  "signup.welcome": "¡Bienvenido! Tu cuenta está lista.",
+  "signup.loggedIn": "Has iniciado sesión.",
+  "quota.guest": "Con cuenta gratuita: {limit} tareas al día.",
+  "apiErr.signup_required": "Inicia sesión o crea una cuenta gratuita.",
+  "footer.cancel": "Cancelar contratos aquí"
+});
+
+// ── SEO meta ──
+I18N.add('es', {
+  "meta.homeTitle": "PDF Simpler – Herramientas PDF gratis online: unir, comprimir, convertir",
+  "meta.homeDesc": "27 herramientas PDF en tu navegador: unir, comprimir, firmar, convertir PDF a Word y más. 20 tareas gratis al día: tus archivos no salen de tu dispositivo.",
+  "meta.pricingTitle": "Precios – PDF Simpler Pro desde 5,99 € | PDF Simpler",
+  "meta.pricingDesc": "Gratis con 20 tareas al día o ilimitado con PDF Simpler Pro. Cancelable mensualmente, IVA incluido.",
+  "meta.toolDescSuffix": "Gratis online en tu navegador: tus archivos nunca se suben.",
+  "meta.toolsTitle": "Todas las herramientas PDF"
+});

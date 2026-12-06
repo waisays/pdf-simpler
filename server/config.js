@@ -25,6 +25,8 @@ const config = {
   // Free quota: N tasks per rolling window, for visitors and free accounts.
   freeLimit: int(env.FREE_DAILY_LIMIT, 20),
   windowHours: int(env.FREE_WINDOW_HOURS, 24),
+  // Every task needs a (free) account. Set REQUIRE_SIGNUP=0 to let visitors use the free quota without one.
+  requireSignup: env.REQUIRE_SIGNUP !== '0',
 
   // Pro pricing (cents). Shown on the pricing page and used for Stripe Checkout.
   currency: (env.CURRENCY || 'eur').toLowerCase(),

@@ -33,7 +33,7 @@
   /** Small icon element for a tool id or an icon name. */
   const icon = (name, size = 20) => el('span', { class: 'ic-wrap', 'aria-hidden': 'true', html: window.Tools && Tools.byId(name) ? Icons.tool(name, size) : Icons.svg(name, size) });
   /** Pill link to a tool, with its icon. */
-  const toolChip = (x, tag = 'a', attrs = {}) => el(tag, { class: 'chip', href: tag === 'a' ? link(`/tool.html?t=${x.id}`) : null, style: `--c:${x.color}`, ...attrs },
+  const toolChip = (x, tag = 'a', attrs = {}) => el(tag, { class: 'chip', href: tag === 'a' ? link(Tools.url(x.id)) : null, style: `--c:${x.color}`, ...attrs },
     icon(x.id, 18), el('span', { text: t(`tool.${x.id}.name`) }));
 
   /** Desktop "Alle Werkzeuge ▾" dropdown listing every tool by category. */
@@ -43,7 +43,7 @@
       el('span', { text: t('nav.tools') }), icon('chevron', 16));
     const grid = el('div', { class: 'container mega-grid' },
       ...Tools.CATEGORIES.map((c) => el('div', { class: 'mega-col' }, el('h4', { text: t(`cat.${c}`) }),
-        ...Tools.TOOLS.filter((x) => x.cat === c).map((x) => el('a', { href: link(`/tool.html?t=${x.id}`), style: `--c:${x.color}` },
+        ...Tools.TOOLS.filter((x) => x.cat === c).map((x) => el('a', { href: link(Tools.url(x.id)), style: `--c:${x.color}` },
           el('span', { class: 'mega-ic', html: Icons.tool(x.id, 18) }), el('span', { text: t(`tool.${x.id}.name`) }))))));
     const panel = el('div', { class: 'mega-panel', role: 'menu' }, grid);
     const set = (open) => { wrap.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
@@ -61,9 +61,9 @@
     const nav = el('nav', { class: 'nav-links', 'aria-label': 'main' },
       megaMenu(),
       el('a', { class: 'nav-tools-m', href: link('/#tools'), text: t('nav.tools') }),
-      el('a', { href: link('/tool.html?t=merge-pdf'), text: t('tool.merge-pdf.name') }),
-      el('a', { class: 'nav-opt', href: link('/tool.html?t=compress-pdf'), text: t('tool.compress-pdf.name') }),
-      el('a', { class: 'nav-opt', href: link('/tool.html?t=pdf-to-word'), text: t('tool.pdf-to-word.name') }),
+      el('a', { href: link(Tools.url('merge-pdf')), text: t('tool.merge-pdf.name') }),
+      el('a', { class: 'nav-opt', href: link(Tools.url('compress-pdf')), text: t('tool.compress-pdf.name') }),
+      el('a', { class: 'nav-opt', href: link(Tools.url('pdf-to-word')), text: t('tool.pdf-to-word.name') }),
       el('a', { href: link('/pricing.html'), text: t('nav.pricing') }),
       el('button', { class: 'nav-theme', type: 'button', text: t('nav.theme') }));
     nav.lastChild.addEventListener('click', toggleTheme);
@@ -101,7 +101,7 @@
     const f = $('#site-footer');
     if (!f) return;
     const col = (title, items) => el('div', { class: 'footer-col' }, el('h4', { text: title }),
-      ...items.map((id) => el('a', { href: link(`/tool.html?t=${id}`), text: t(`tool.${id}.name`) })));
+      ...items.map((id) => el('a', { href: link(Tools.url(id)), text: t(`tool.${id}.name`) })));
     f.innerHTML = '';
     f.append(el('div', { class: 'container footer-grid' },
       el('div', { class: 'footer-col about' },
@@ -116,6 +116,7 @@
         el('a', { href: link('/datenschutz.html'), text: t('footer.privacy') }),
         el('a', { href: link('/agb.html'), text: t('footer.terms') }),
         el('a', { href: link('/widerruf.html'), text: t('footer.withdrawal') }),
+        el('a', { class: 'footer-cancel', href: link('/kuendigen.html'), text: t('footer.cancel') }),
         el('a', { href: link('/pricing.html'), text: t('nav.pricing') }),
         el('div', { class: 'footer-lang' }, I18N.switcher()))),
       el('div', { class: 'container footer-bottom' }, `© ${new Date().getFullYear()} PDF Simpler · ${t('footer.freeTier')}`));

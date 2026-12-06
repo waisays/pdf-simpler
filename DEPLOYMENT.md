@@ -22,6 +22,8 @@ PDF Simpler ist ein SaaS: Die PDF-Verarbeitung läuft im Browser, der Node-Serve
 | `STRIPE_WEBHOOK_SECRET` | für Zahlungen | `whsec_…` (Webhook-URL: `https://pdfsimpler.com/api/stripe/webhook`, Ereignisse `checkout.session.completed`, `customer.subscription.*`) |
 | `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `MAIL_FROM` | für E-Mails | Hostinger-Postfach, z. B. `smtp.hostinger.com`, `465` |
 | `FREE_DAILY_LIMIT` / `FREE_WINDOW_HOURS` | nein | Standard `20` / `24` |
+| `REQUIRE_SIGNUP` | nein | Standard: Konto ist für jede Aufgabe nötig. `0` = Gäste dürfen das Gratis-Kontingent ohne Konto nutzen |
+| `GOOGLE_SITE_VERIFICATION` | nein | Code aus der Google Search Console (Methode „HTML-Tag“), wird als Meta-Tag ausgegeben |
 | `PRICE_MONTHLY_CENTS` / `PRICE_YEARLY_CENTS` / `CURRENCY` | nein | Standard `599` / `4799` / `eur` |
 
 4. Prüfen: `https://pdfsimpler.com/healthz` → `{"status":"ok","database":"ok","payments":true,"mail":true}`.

@@ -10,13 +10,15 @@ const TOOL_RE = /^[a-z0-9-]{2,60}$/;
 
 /** Gives every browser a random, signed visitor id (used only for the free quota). */
 function visitor(req, res, next) {
+  req.ipHash = sha256(`${config.jwtSecret}|${req.ip}`);
+  // With sign-up required, guests are not counted – so no visitor cookie is set for them.
+  if (config.requireSignup) return next();
   let vid = req.signedCookies && req.signedCookies[VID];
   if (!vid || !/^[a-f0-9]{32}$/.test(vid)) {
     vid = crypto.randomBytes(16).toString('hex');
     res.cookie(VID, vid, { signed: true, httpOnly: true, sameSite: 'lax', secure: config.production, maxAge: 365 * 86400 * 1000, path: '/' });
   }
   req.visitorId = vid;
-  req.ipHash = sha256(`${config.jwtSecret}|${req.ip}`);
   next();
 }
 
@@ -24,6 +26,7 @@ async function status(req) {
   const limit = config.freeLimit;
   const windowH = config.windowHours;
   if (isPro(req.user)) return { plan: 'pro', limit: null, used: 0, remaining: null, resetAt: null };
+  if (config.requireSignup && !req.user) return { plan: 'guest', signupRequired: true, limit, windowHours: windowH, loggedIn: false };
   let rows;
   if (req.user) {
     rows = await db.query(
@@ -66,6 +69,7 @@ router.post('/consume', async (req, res, next) => {
     const tool = String((req.body || {}).tool || '');
     if (!TOOL_RE.test(tool)) return res.status(400).json({ error: 'invalid_tool' });
     const s = await status(req);
+    if (s.plan === 'guest') return res.status(401).json({ error: 'signup_required', ...s });
     if (s.plan === 'free' && s.remaining <= 0) {
       return res.status(402).json({ error: 'limit_reached', ...s });
     }

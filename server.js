@@ -8,6 +8,7 @@ const express = require('express');
 const helmet = require('helmet');
 const compression = require('compression');
 const cookieParser = require('cookie-parser');
+const rateLimit = require('express-rate-limit');
 const path = require('path');
 const config = require('./server/config');
 const db = require('./server/db');
@@ -15,6 +16,8 @@ const auth = require('./server/auth');
 const usage = require('./server/usage');
 const billing = require('./server/billing');
 const account = require('./server/account');
+const cancel = require('./server/cancel');
+const seo = require('./server/seo');
 
 const app = express();
 const PUBLIC = path.join(__dirname, 'frontend');
@@ -42,6 +45,13 @@ app.use(helmet({
 }));
 app.use(compression());
 
+// One address for search engines: www.pdfsimpler.com → pdfsimpler.com (same path, permanent).
+app.use((req, res, next) => {
+  const host = (req.hostname || '').toLowerCase();
+  if (config.production && host.startsWith('www.')) return res.redirect(301, `https://${host.slice(4)}${req.originalUrl}`);
+  next();
+});
+
 app.get('/healthz', async (req, res) => {
   let database = 'not_configured';
   if (config.dbConfigured) {
@@ -55,6 +65,8 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json', limit: '
 
 const api = express.Router();
 api.use(express.json({ limit: '100kb' }));
+// Coarse per-IP ceiling for the whole API (stops scripted floods; generous because mobile networks share one IP between many people).
+api.use(rateLimit({ windowMs: 60 * 1000, limit: 600, standardHeaders: true, legacyHeaders: false, message: { error: 'too_many_requests' } }));
 api.use(cookieParser(config.jwtSecret));
 // Cross-site requests are refused: state-changing calls must come from our own pages.
 api.use((req, res, next) => {
@@ -78,9 +90,11 @@ api.use('/usage', usage.router);
 api.use('/billing', billing.router);
 api.use('/account', account.router);
 api.use('/admin', account.admin);
+api.use('/cancel', cancel.router);
 api.use((req, res) => res.status(404).json({ error: 'not_found' }));
 app.use('/api', api);
 
+seo.mount(app); // clean tool URLs, per-language meta, robots.txt, sitemap.xml
 app.use('/vendor', express.static(path.join(PUBLIC, 'vendor'), { maxAge: '30d', immutable: true }));
 app.use(express.static(PUBLIC, {
   extensions: ['html'],

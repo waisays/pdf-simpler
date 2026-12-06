@@ -7,7 +7,7 @@ App.ready.then(() => {
   let cat = 'all';
 
   function card(tool) {
-    return el('a', { class: 'tool-card', href: link(`/tool.html?t=${tool.id}`), 'data-cat': tool.cat, style: `--c:${tool.color}` },
+    return el('a', { class: 'tool-card', href: link(Tools.url(tool.id)), 'data-cat': tool.cat, style: `--c:${tool.color}` },
       el('span', { class: 'tool-icon', 'aria-hidden': 'true', html: Icons.tool(tool.id, 24) }),
       el('span', { class: 'tool-text' },
         el('strong', { text: t(`tool.${tool.id}.name`) }),

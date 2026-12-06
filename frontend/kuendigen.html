@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verträge hier kündigen – PDF Simpler</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/i18n.js"></script>
+</head>
+<body data-page="cancel">
+  <header id="site-header" class="site-header"></header>
+  <main class="container narrow page-pad">
+    <div class="auth-card card cancel-card">
+      <h1>Verträge hier kündigen</h1>
+      <p class="muted">Kündigen Sie Ihr PDF-Simpler-Pro-Abo hier – auch ohne Anmeldung (§ 312k BGB). Sie erhalten sofort eine Eingangsbestätigung auf dieser Seite und per E-Mail.</p>
+      <form id="cancel-form" class="form" novalidate>
+        <fieldset class="radio-row">
+          <legend>Art der Kündigung</legend>
+          <label class="check"><input type="radio" name="kind" value="ordinary" checked> <span>Ordentliche Kündigung</span></label>
+          <label class="check"><input type="radio" name="kind" value="extraordinary"> <span>Außerordentliche Kündigung (aus wichtigem Grund)</span></label>
+        </fieldset>
+        <label id="reason-box" hidden><span>Grund der außerordentlichen Kündigung</span><textarea name="reason" rows="3" maxlength="1000"></textarea></label>
+        <label><span>Vor- und Nachname</span><input type="text" name="name" autocomplete="name" maxlength="160" required></label>
+        <label><span>E-Mail-Adresse Ihres Kontos (für die Zuordnung und die Bestätigung)</span><input type="email" name="email" autocomplete="email" required></label>
+        <fieldset class="radio-row">
+          <legend>Zeitpunkt</legend>
+          <label class="check"><input type="radio" name="when" value="next" checked> <span>Zum nächstmöglichen Zeitpunkt</span></label>
+          <label class="check"><input type="radio" name="when" value="date"> <span>Zu folgendem Datum:</span> <input type="date" name="date" class="date-in"></label>
+        </fieldset>
+        <p class="muted small">Vertrag: PDF Simpler Pro (monatlich oder jährlich), abgeschlossen über pdfsimpler.com.</p>
+        <div class="form-msg" role="alert"></div>
+        <button class="btn btn-primary btn-lg full" type="submit">Jetzt kündigen</button>
+      </form>
+      <div id="cancel-done" class="cancel-done" hidden></div>
+    </div>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="/js/tools.js"></script>
+  <script src="/js/icons.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/cancel.js"></script>
+</body>
+</html>

@@ -34,8 +34,8 @@
   }
   window.FileHandoff = {
     async go(toolId, files) {
-      try { await put(files); location.href = App.link(`/tool.html?t=${toolId}&from=home`); }
-      catch (e) { location.href = App.link(`/tool.html?t=${toolId}`); }
+      try { await put(files); location.href = App.link(`${Tools.url(toolId)}?from=home`); }
+      catch (e) { location.href = App.link(Tools.url(toolId)); }
     },
     take,
   };

@@ -48,4 +48,17 @@ async function send(to, kind, url, lang) {
   return true;
 }
 
-module.exports = { send, outbox };
+/** Plain mail with a ready-made subject and text (e.g. cancellation receipts). */
+async function sendText(to, subject, text) {
+  const t = getTransport();
+  if (!t) {
+    outbox.push({ to, subject, text });
+    if (outbox.length > 50) outbox.shift();
+    if (!config.production) console.log(`[mail disabled] ${subject} → ${to}`);
+    return false;
+  }
+  await t.sendMail({ from: config.mail.from || config.mail.user, to, subject, text });
+  return true;
+}
+
+module.exports = { send, sendText, outbox };

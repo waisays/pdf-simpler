@@ -286,3 +286,35 @@ I18N.add('de', {
   "cta.start": "Jetzt Datei auswählen",
   "cta.pricing": "Pro-Preise ansehen"
 });
+
+// ── Sign-up required for every task ──
+I18N.add('de', {
+  "footer.about": "PDF-Werkzeuge für alle – schnell, sicher und direkt im Browser. Mit kostenlosem Konto starten.",
+  "home.eyebrow": "Kostenloses Konto · 20 Aufgaben pro Tag · Dateien bleiben bei Ihnen",
+  "trust.noSignup": "Kostenloses Konto in 30 Sekunden",
+  "why.free.d": "Mit einem kostenlosen Konto erledigen Sie bis zu 20 Aufgaben pro 24 Stunden – ohne Wasserzeichen. Für unbegrenzte Nutzung gibt es Pro.",
+  "faq.1.a": "Ja. Mit einem kostenlosen Konto nutzen Sie alle Werkzeuge – bis zu 20 Aufgaben innerhalb von 24 Stunden, ohne Wasserzeichen. Die Registrierung dauert 30 Sekunden. Wer mehr braucht, kann jederzeit auf Pro upgraden (monatlich kündbar).",
+  "pricing.freeDesc": "Für gelegentliche Aufgaben – mit kostenlosem Konto.",
+  "cta.text": "Kostenloses Konto in 30 Sekunden – Ihre Dateien bleiben auf Ihrem Gerät.",
+  "auth.registerLead": "Mit Ihrem kostenlosen Konto erledigen Sie 20 Aufgaben pro Tag – und können jederzeit auf Pro upgraden.",
+  "signup.title": "Kostenlos registrieren & weitermachen",
+  "signup.text": "Mit einem kostenlosen Konto erledigen Sie {limit} Aufgaben pro Tag. Ihre Datei bleibt geladen – es geht direkt weiter.",
+  "signup.tabRegister": "Neues Konto",
+  "signup.tabLogin": "Anmelden",
+  "signup.registerBtn": "Konto erstellen & starten",
+  "signup.welcome": "Willkommen! Ihr Konto ist bereit.",
+  "signup.loggedIn": "Sie sind angemeldet.",
+  "quota.guest": "Mit kostenlosem Konto: {limit} Aufgaben pro Tag.",
+  "apiErr.signup_required": "Bitte melden Sie sich an oder erstellen Sie ein kostenloses Konto.",
+  "footer.cancel": "Verträge hier kündigen"
+});
+
+// ── SEO meta ──
+I18N.add('de', {
+  "meta.homeTitle": "PDF Simpler – Kostenlose PDF-Werkzeuge online: zusammenfügen, komprimieren, umwandeln",
+  "meta.homeDesc": "27 PDF-Werkzeuge im Browser: PDF zusammenfügen, komprimieren, unterschreiben, in Word umwandeln & mehr. 20 Aufgaben pro Tag gratis – Ihre Dateien verlassen nie Ihr Gerät.",
+  "meta.pricingTitle": "Preise – PDF Simpler Pro ab 5,99 € | PDF Simpler",
+  "meta.pricingDesc": "Kostenlos mit 20 Aufgaben pro Tag oder unbegrenzt mit PDF Simpler Pro. Monatlich kündbar, Preise inkl. MwSt.",
+  "meta.toolDescSuffix": "Kostenlos online im Browser – Ihre Dateien werden nicht hochgeladen.",
+  "meta.toolsTitle": "Alle PDF-Werkzeuge"
+});
