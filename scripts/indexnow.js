@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /*
  * Tells Bing, Yandex, Seznam, Naver & co. (IndexNow) about every public URL at once.
- * Run after a deploy:  BASE_URL=https://pdfsimpler.com JWT_SECRET=<same as server> node scripts/indexnow.js
- * (or set INDEXNOW_KEY on both). The server serves the key file at /<key>.txt.
+ * Run after a deploy:  BASE_URL=https://pdfsimpler.com node scripts/indexnow.js
+ * (set INDEXNOW_KEY on both sides to use another key). The server serves the key file at /<key>.txt.
  */
 process.env.NODE_ENV = process.env.NODE_ENV || 'production';
 const seo = require('../server/seo');

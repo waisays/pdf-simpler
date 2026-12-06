@@ -290,7 +290,8 @@ function llms(req, res) {
   res.type('text/plain; charset=utf-8').send(lines.join('\n'));
 }
 
-const INDEXNOW_KEY = process.env.INDEXNOW_KEY || require('crypto').createHash('sha256').update(`indexnow|${config.jwtSecret || 'pdf-simpler'}`).digest('hex').slice(0, 32);
+// Public IndexNow key (not a secret – search engines fetch it from /<key>.txt to verify ownership).
+const INDEXNOW_KEY = process.env.INDEXNOW_KEY || 'a8b76c00265a7d9eb6c826a92c4798a0';
 function allUrls() {
   const pages = ['/', ...Tools.TOOLS.map((x) => `/${x.slug}`), '/pricing.html'];
   return [...pages.flatMap((p) => LANGS.map((l) => urlFor(p, l))), `${base()}/ratgeber`, ...GUIDES.GUIDES.map((g) => `${base()}/ratgeber/${g.slug}`)];
