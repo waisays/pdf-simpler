@@ -295,3 +295,6 @@ I18N.add('fr', {
   "meta.toolDescSuffix": "Gratuit en ligne dans votre navigateur – vos fichiers ne sont jamais envoyés.",
   "meta.toolsTitle": "Tous les outils PDF"
 });
+
+I18N.add('fr', { 'seo.howEasy': 'simple et rapide' });
+I18N.add('fr', { 'footer.guides': 'Guides (allemand)' });

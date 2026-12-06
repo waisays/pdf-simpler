@@ -24,6 +24,8 @@ PDF Simpler ist ein SaaS: Die PDF-Verarbeitung läuft im Browser, der Node-Serve
 | `FREE_DAILY_LIMIT` / `FREE_WINDOW_HOURS` | nein | Standard `20` / `24` |
 | `REQUIRE_SIGNUP` | nein | Standard: Konto ist für jede Aufgabe nötig. `0` = Gäste dürfen das Gratis-Kontingent ohne Konto nutzen |
 | `GOOGLE_SITE_VERIFICATION` | nein | Code aus der Google Search Console (Methode „HTML-Tag“), wird als Meta-Tag ausgegeben |
+| `BING_SITE_VERIFICATION` | nein | Code aus Bing Webmaster Tools (Meta-Tag `msvalidate.01`) |
+| `INDEXNOW_KEY` | nein | Eigener IndexNow-Schlüssel (sonst aus JWT_SECRET abgeleitet); nach jedem Deploy `npm run indexnow` |
 | `PRICE_MONTHLY_CENTS` / `PRICE_YEARLY_CENTS` / `CURRENCY` | nein | Standard `599` / `4799` / `eur` |
 
 4. Prüfen: `https://pdfsimpler.com/healthz` → `{"status":"ok","database":"ok","payments":true,"mail":true}`.

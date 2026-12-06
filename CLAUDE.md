@@ -12,6 +12,9 @@
   The old Express/MySQL/Stripe backend lives in `legacy/` for reference only.
 - SEO: `server/seo.js` serves tools at German slugs (`/pdf-zusammenfuegen`, `?lang=xx` variants) with server-rendered
   title/description/hreflang/JSON-LD, plus robots.txt + sitemap.xml; `/tool.html?t=` 301-redirects.
+  Per-tool keyword copy + FAQ (de/en) in `server/seo-content.js`; German guides at `/ratgeber/<slug>` in `server/guides.js`
+  (add new articles there – sitemap/llms.txt pick them up). `/llms.txt` for AI assistants; IndexNow via `npm run indexnow`.
+  Tool pages load the PDF engine lazily (`window.EngineReady`) – keep vendor libs out of tool.html for page speed.
 - Adding a tool: entry (with a German `slug`) in `frontend/js/tools.js` → implementation in `Engine.ops` (`frontend/js/engine.js`)
   → `tool.<id>.name/desc/action` keys in **every** `frontend/js/lang/*.js` → case in `tests/run-e2e.js`.
 - Text drawn into PDFs uses DejaVu Sans via `@cantoo/fontkit` (the older `@pdf-lib/fontkit` crashes on subsetting).

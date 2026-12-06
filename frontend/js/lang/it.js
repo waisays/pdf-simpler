@@ -295,3 +295,6 @@ I18N.add('it', {
   "meta.toolDescSuffix": "Gratis online nel browser: i tuoi file non vengono mai caricati.",
   "meta.toolsTitle": "Tutti gli strumenti PDF"
 });
+
+I18N.add('it', { 'seo.howEasy': 'facile e veloce' });
+I18N.add('it', { 'footer.guides': 'Guide (tedesco)' });

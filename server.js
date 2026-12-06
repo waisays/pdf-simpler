@@ -99,7 +99,9 @@ app.use('/vendor', express.static(path.join(PUBLIC, 'vendor'), { maxAge: '30d', 
 app.use(express.static(PUBLIC, {
   extensions: ['html'],
   setHeaders(res, file) {
-    if (/\.(js|css|svg|webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'public, max-age=600');
+    if (/\.(js|css)$/.test(file) && res.req && res.req.query.v) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    else if (/\.(js|css|svg|webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'public, max-age=600');
+    if (/\.(png|jpg|webp|ico|woff2?|ttf)$/.test(file)) res.setHeader('Cache-Control', 'public, max-age=604800');
     if (/\.html$/.test(file)) res.setHeader('Cache-Control', 'no-cache');
     if (file.endsWith('.mjs')) res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
   },

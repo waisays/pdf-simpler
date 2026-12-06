@@ -318,3 +318,6 @@ I18N.add('en', {
   "meta.toolDescSuffix": "Free online in your browser – your files are never uploaded.",
   "meta.toolsTitle": "All PDF tools"
 });
+
+I18N.add('en', { 'seo.howEasy': 'quick and easy' });
+I18N.add('en', { 'footer.guides': 'Guides (German)' });

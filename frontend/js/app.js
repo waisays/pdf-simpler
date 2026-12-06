@@ -42,7 +42,7 @@
     const btn = el('button', { class: 'mega-btn', type: 'button', 'aria-expanded': 'false', 'aria-haspopup': 'true' },
       el('span', { text: t('nav.tools') }), icon('chevron', 16));
     const grid = el('div', { class: 'container mega-grid' },
-      ...Tools.CATEGORIES.map((c) => el('div', { class: 'mega-col' }, el('h4', { text: t(`cat.${c}`) }),
+      ...Tools.CATEGORIES.map((c) => el('div', { class: 'mega-col' }, el('p', { class: 'col-h', text: t(`cat.${c}`) }),
         ...Tools.TOOLS.filter((x) => x.cat === c).map((x) => el('a', { href: link(Tools.url(x.id)), style: `--c:${x.color}` },
           el('span', { class: 'mega-ic', html: Icons.tool(x.id, 18) }), el('span', { text: t(`tool.${x.id}.name`) }))))));
     const panel = el('div', { class: 'mega-panel', role: 'menu' }, grid);
@@ -100,7 +100,7 @@
   function renderFooter() {
     const f = $('#site-footer');
     if (!f) return;
-    const col = (title, items) => el('div', { class: 'footer-col' }, el('h4', { text: title }),
+    const col = (title, items) => el('div', { class: 'footer-col' }, el('p', { class: 'col-h', text: title }),
       ...items.map((id) => el('a', { href: link(Tools.url(id)), text: t(`tool.${id}.name`) })));
     f.innerHTML = '';
     f.append(el('div', { class: 'container footer-grid' },
@@ -111,13 +111,14 @@
       col(t('cat.organize'), ['merge-pdf', 'split-pdf', 'organize-pdf', 'rotate-pdf']),
       col(t('cat.convert_from'), ['pdf-to-word', 'pdf-to-jpg', 'pdf-to-png', 'pdf-to-text']),
       col(t('cat.convert_to'), ['word-to-pdf', 'jpg-to-pdf', 'text-to-pdf', 'ocr-pdf']),
-      el('div', { class: 'footer-col' }, el('h4', { text: t('footer.legal') }),
+      el('div', { class: 'footer-col' }, el('p', { class: 'col-h', text: t('footer.legal') }),
         el('a', { href: link('/impressum.html'), text: t('footer.imprint') }),
         el('a', { href: link('/datenschutz.html'), text: t('footer.privacy') }),
         el('a', { href: link('/agb.html'), text: t('footer.terms') }),
         el('a', { href: link('/widerruf.html'), text: t('footer.withdrawal') }),
         el('a', { class: 'footer-cancel', href: link('/kuendigen.html'), text: t('footer.cancel') }),
         el('a', { href: link('/pricing.html'), text: t('nav.pricing') }),
+        el('a', { href: '/ratgeber', text: t('footer.guides') }),
         el('div', { class: 'footer-lang' }, I18N.switcher()))),
       el('div', { class: 'container footer-bottom' }, `© ${new Date().getFullYear()} PDF Simpler · ${t('footer.freeTier')}`));
   }

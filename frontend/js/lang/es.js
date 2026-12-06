@@ -295,3 +295,6 @@ I18N.add('es', {
   "meta.toolDescSuffix": "Gratis online en tu navegador: tus archivos nunca se suben.",
   "meta.toolsTitle": "Todas las herramientas PDF"
 });
+
+I18N.add('es', { 'seo.howEasy': 'rápido y fácil' });
+I18N.add('es', { 'footer.guides': 'Guías (alemán)' });

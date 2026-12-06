@@ -295,3 +295,6 @@ I18N.add('tr', {
   "meta.toolDescSuffix": "Tarayıcınızda ücretsiz – dosyalarınız asla yüklenmez.",
   "meta.toolsTitle": "Tüm PDF araçları"
 });
+
+I18N.add('tr', { 'seo.howEasy': 'hızlı ve kolay' });
+I18N.add('tr', { 'footer.guides': 'Rehber (Almanca)' });

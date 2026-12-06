@@ -295,3 +295,6 @@ I18N.add('pl', {
   "meta.toolDescSuffix": "Za darmo online w przeglądarce – pliki nigdy nie są przesyłane.",
   "meta.toolsTitle": "Wszystkie narzędzia PDF"
 });
+
+I18N.add('pl', { 'seo.howEasy': 'szybko i łatwo' });
+I18N.add('pl', { 'footer.guides': 'Poradniki (niem.)' });

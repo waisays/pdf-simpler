@@ -318,3 +318,6 @@ I18N.add('de', {
   "meta.toolDescSuffix": "Kostenlos online im Browser – Ihre Dateien werden nicht hochgeladen.",
   "meta.toolsTitle": "Alle PDF-Werkzeuge"
 });
+
+I18N.add('de', { 'seo.howEasy': 'so einfach geht’s' });
+I18N.add('de', { 'footer.guides': 'Ratgeber' });

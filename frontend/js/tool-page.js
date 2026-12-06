@@ -1,4 +1,19 @@
 /* PDF Simpler – generic tool page, served at clean URLs like /pdf-zusammenfuegen (body[data-tool]). */
+
+/* The PDF engine (~1.3 MB of libraries) is loaded after first paint so the page itself shows instantly.
+ * window.EngineReady resolves once Engine and PDFLib are available. */
+window.EngineReady = (() => {
+  const libs = ['/vendor/pdf-lib.min.js', '/vendor/fontkit.umd.min.js', '/vendor/jszip.min.js',
+    '/vendor/mammoth.browser.min.js', '/vendor/tesseract/tesseract.min.js', '/js/engine.js'];
+  const load = (src) => new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = false;
+    s.onload = resolve; s.onerror = () => reject(new Error(`load ${src}`));
+    document.head.append(s);
+  });
+  return new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })))
+    .then(() => Promise.all(libs.map(load)));
+})();
 App.ready.then(async () => {
   const { $, el, formatBytes, link, toast } = App;
   const params = new URLSearchParams(location.search);
@@ -9,10 +24,13 @@ App.ready.then(async () => {
   document.title = `${T('name')} – ${t('meta.toolTitleSuffix')}`;
   const md = document.querySelector('meta[name=description]');
   if (md) md.content = T('desc');
-  $('#tool-icon').innerHTML = Icons.tool(tool.id, 34, 1.7);
+  // The server already renders icon, title and lead text; only fill them in when missing or different
+  // (rewriting identical text would count as a new paint and delay LCP).
+  const setText = (sel, v) => { const n = $(sel); if (n.textContent !== v) n.textContent = v; };
+  if (!$('#tool-icon').firstElementChild) $('#tool-icon').innerHTML = Icons.tool(tool.id, 34, 1.7);
   $('#tool-icon').style.setProperty('--c', tool.color);
-  $('#tool-name').textContent = T('name');
-  $('#tool-desc').textContent = T('desc');
+  setText('#tool-name', T('name'));
+  setText('#tool-desc', T('desc'));
 
   const state = {
     files: [],
@@ -33,8 +51,8 @@ App.ready.then(async () => {
   const input = $('#file-input');
   input.accept = tool.accept;
   input.multiple = !!tool.multiple;
-  $('#drop-title').textContent = t(tool.multiple ? 'upload.chooseFiles' : 'upload.chooseFile');
-  $('#drop-hint').textContent = t('upload.hint');
+  setText('#drop-title', t(tool.multiple ? 'upload.chooseFiles' : 'upload.chooseFile'));
+  setText('#drop-hint', t('upload.hint'));
   const drop = $('#dropzone');
   drop.addEventListener('click', () => input.click());
   drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
@@ -50,6 +68,7 @@ App.ready.then(async () => {
   }
 
   async function addFiles(list) {
+    await window.EngineReady;
     const ok = list.filter(accepts);
     if (ok.length < list.length) toast(t('err.wrongType'), 'error');
     if (!ok.length) return;
@@ -582,13 +601,15 @@ App.ready.then(async () => {
   // ── Info section: how-to + related tools ──
   $('#howto-title').textContent = t('tool.howTo', { name: T('name') });
   const steps = $('#howto-steps');
+  steps.textContent = '';
   [t('steps.upload'), I18N.has(`tool.${tool.id}.step`) ? T('step') : t('steps.options'), t('steps.download')].forEach((s, i) => steps.append(el('li', {}, el('b', { text: `${i + 1}` }), el('span', { text: s }))));
   const related = $('#related');
+  related.textContent = '';
   Tools.TOOLS.filter((x) => x.cat === tool.cat && x.id !== tool.id).forEach((x) => related.append(App.toolChip(x)));
 
   // ── Start ──
   const handed = params.get('from') === 'home' ? await FileHandoff.take() : [];
   if (handed.length) await addFiles(handed);
-  else if (tool.optionalFile) await renderWork();
+  else if (tool.optionalFile) { await window.EngineReady; await renderWork(); }
   else show('upload');
 });

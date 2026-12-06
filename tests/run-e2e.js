@@ -19,6 +19,7 @@ const BASE = `http://localhost:${PORT}`;
 // Builds fixtures inside the page with the same libraries the app uses.
 async function makeFixtures(page) {
   return page.evaluate(async () => {
+    await window.EngineReady;
     const { PDFDocument, StandardFonts, rgb } = PDFLib;
     const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
     async function pdf(pages, label) {
@@ -369,6 +370,26 @@ async function seoTests(browser, results) {
     const de = await (await p.request.get(`${BASE}/pdf-zusammenfuegen`)).text();
     if (!/<html lang="de">/.test(de) || !/<title>PDF zusammenfügen/.test(de)) throw new Error('german page');
     return 'title, canonical, 9× hreflang, h1, JSON-LD';
+  });
+  await step('seo:content', async () => {
+    const de = await (await p.request.get(`${BASE}/pdf-komprimieren`)).text();
+    if (!de.includes('class="tool-seo card"') || !de.includes('PDF komprimieren & verkleinern') && !de.includes('PDF komprimieren &amp; verkleinern')) throw new Error('tool copy');
+    if (!de.includes('"@type":"FAQPage"') || !de.includes('Wie kann ich ein PDF verkleinern?')) throw new Error('tool faq');
+    if (!/<ol class="howto" id="howto-steps"><li>/.test(de) || !/id="related"><a class="chip"/.test(de)) throw new Error('how-to/related not server-rendered');
+    const home = await (await p.request.get(`${BASE}/`)).text();
+    const cards = (home.match(/class="tool-card"/g) || []).length;
+    if (cards < 27) throw new Error(`home grid ${cards}`);
+    return `copy + FAQ + ${cards} crawlable home links`;
+  });
+  await step('seo:ratgeber', async () => {
+    const idx = await p.request.get(`${BASE}/ratgeber`);
+    if (idx.status() !== 200 || !(await idx.text()).includes('/ratgeber/pdf-verkleinern-fuer-email')) throw new Error('index');
+    const a = await (await p.request.get(`${BASE}/ratgeber/bewerbung-als-pdf`)).text();
+    if (!a.includes('"@type":"Article"') || !a.includes('href="/pdf-zusammenfuegen"')) throw new Error('article');
+    if ((await p.request.get(`${BASE}/ratgeber/gibt-es-nicht`)).status() !== 404) throw new Error('404');
+    const llms = await (await p.request.get(`${BASE}/llms.txt`)).text();
+    if (!llms.startsWith('# PDF Simpler') || !llms.includes('/pdf-zusammenfuegen')) throw new Error('llms.txt');
+    return 'index, article JSON-LD, 404, llms.txt';
   });
   await step('seo:sitemap', async () => {
     const xml = await (await p.request.get(`${BASE}/sitemap.xml`)).text();

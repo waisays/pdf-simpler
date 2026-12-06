@@ -296,3 +296,6 @@ I18N.add('ar', {
   "meta.toolDescSuffix": "مجاني عبر الإنترنت في متصفحك – لا يتم رفع ملفاتك أبدًا.",
   "meta.toolsTitle": "كل أدوات PDF"
 });
+
+I18N.add('ar', { 'seo.howEasy': 'بسرعة وسهولة' });
+I18N.add('ar', { 'footer.guides': 'أدلة (بالألمانية)' });
