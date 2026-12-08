@@ -288,8 +288,8 @@ I18N.add('pl', {
 
 // ── SEO meta ──
 I18N.add('pl', {
-  "meta.homeTitle": "PDF Simpler – Darmowe narzędzia PDF online: łączenie, kompresja, konwersja",
-  "meta.homeDesc": "27 narzędzi PDF w przeglądarce: łącz, kompresuj, podpisuj PDF, konwertuj PDF do Worda i więcej. 20 darmowych zadań dziennie – pliki nie opuszczają urządzenia.",
+  "meta.homeTitle": "Darmowe narzędzia PDF: łączenie, kompresja | PDF Simpler",
+  "meta.homeDesc": "27 narzędzi PDF w przeglądarce: łącz, kompresuj, podpisuj, konwertuj PDF do Worda. 20 darmowych zadań dziennie – pliki nie opuszczają urządzenia.",
   "meta.pricingTitle": "Cennik – PDF Simpler Pro od 5,99 € | PDF Simpler",
   "meta.pricingDesc": "Za darmo z 20 zadaniami dziennie lub bez limitu z PDF Simpler Pro. Wypowiedzenie co miesiąc, ceny z VAT.",
   "meta.toolDescSuffix": "Za darmo online w przeglądarce – pliki nigdy nie są przesyłane.",

@@ -288,8 +288,8 @@ I18N.add('tr', {
 
 // ── SEO meta ──
 I18N.add('tr', {
-  "meta.homeTitle": "PDF Simpler – Ücretsiz online PDF araçları: birleştir, sıkıştır, dönüştür",
-  "meta.homeDesc": "Tarayıcınızda 27 PDF aracı: PDF birleştirme, sıkıştırma, imzalama, PDF'yi Word'e dönüştürme ve daha fazlası. Günde 20 ücretsiz işlem – dosyalarınız cihazınızdan çıkmaz.",
+  "meta.homeTitle": "Ücretsiz PDF araçları: birleştir, sıkıştır | PDF Simpler",
+  "meta.homeDesc": "Tarayıcınızda 27 ücretsiz PDF aracı: birleştirme, sıkıştırma, imzalama, Word'e dönüştürme. Günde 20 işlem ücretsiz – dosyalarınız cihazınızda kalır.",
   "meta.pricingTitle": "Fiyatlar – PDF Simpler Pro 5,99 €'dan | PDF Simpler",
   "meta.pricingDesc": "Günde 20 işlemle ücretsiz veya PDF Simpler Pro ile sınırsız. Aylık iptal, fiyatlara KDV dahil.",
   "meta.toolDescSuffix": "Tarayıcınızda ücretsiz – dosyalarınız asla yüklenmez.",

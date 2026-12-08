@@ -288,8 +288,8 @@ I18N.add('it', {
 
 // ── SEO meta ──
 I18N.add('it', {
-  "meta.homeTitle": "PDF Simpler – Strumenti PDF gratuiti online: unire, comprimere, convertire",
-  "meta.homeDesc": "27 strumenti PDF nel browser: unisci, comprimi, firma, converti PDF in Word e altro. 20 attività gratuite al giorno: i file non lasciano il tuo dispositivo.",
+  "meta.homeTitle": "Strumenti PDF gratuiti: unire, comprimere | PDF Simpler",
+  "meta.homeDesc": "27 strumenti PDF nel browser: unisci, comprimi, firma, converti PDF in Word e altro. 20 attività gratis al giorno; i file restano sul tuo dispositivo.",
   "meta.pricingTitle": "Prezzi – PDF Simpler Pro da 5,99 € | PDF Simpler",
   "meta.pricingDesc": "Gratis con 20 attività al giorno o illimitato con PDF Simpler Pro. Disdetta mensile, IVA inclusa.",
   "meta.toolDescSuffix": "Gratis online nel browser: i tuoi file non vengono mai caricati.",

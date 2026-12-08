@@ -288,8 +288,8 @@ I18N.add('fr', {
 
 // ── SEO meta ──
 I18N.add('fr', {
-  "meta.homeTitle": "PDF Simpler – Outils PDF gratuits en ligne : fusionner, compresser, convertir",
-  "meta.homeDesc": "27 outils PDF dans votre navigateur : fusionner, compresser, signer, convertir un PDF en Word et plus. 20 tâches gratuites par jour – vos fichiers restent sur votre appareil.",
+  "meta.homeTitle": "Outils PDF gratuits : fusionner, compresser | PDF Simpler",
+  "meta.homeDesc": "27 outils PDF gratuits dans votre navigateur : fusionner, compresser, signer, convertir en Word. Vos fichiers restent sur votre appareil.",
   "meta.pricingTitle": "Tarifs – PDF Simpler Pro dès 5,99 € | PDF Simpler",
   "meta.pricingDesc": "Gratuit avec 20 tâches par jour ou illimité avec PDF Simpler Pro. Résiliable chaque mois, TVA incluse.",
   "meta.toolDescSuffix": "Gratuit en ligne dans votre navigateur – vos fichiers ne sont jamais envoyés.",

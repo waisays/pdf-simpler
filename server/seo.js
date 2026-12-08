@@ -211,6 +211,9 @@ function tool(req, res, next) {
     .map((y) => `<a class="chip" href="${urlFor(`/${y.slug}`, lang).replace(base(), '')}" style="--c:${y.color}">${Icons.tool(y.id, 18)}<span>${esc(t(lang, `tool.${y.id}.name`))}</span></a>`).join('');
   const faqHtml = toolFaq.map(([q, a]) => `<div class="faq-item"><button aria-expanded="false">${esc(q)}</button><p>${esc(a)}</p></div>`).join('\n        ');
   const seoBlock = c ? `<section class="tool-seo card"><h2>${esc(c.kw)} – ${esc(t(lang, 'seo.howEasy'))}</h2><p>${esc(c.intro)}</p></section>\n\n      ` : '';
+  // German pages link to the Ratgeber articles that use this tool (internal links help both rank).
+  const guides = lang === 'de' ? GUIDES.GUIDES.filter((g) => g.tools.includes(x.id)).slice(0, 3) : [];
+  const guideBlock = guides.length ? `<section class="tool-guides card"><h2>Passende Anleitungen</h2><ul>${guides.map((g) => `<li><a href="/ratgeber/${g.slug}">${esc(g.title)}</a></li>`).join('')}</ul></section>\n\n      ` : '';
   send(res, render('tool.html', {
     lang,
     pathName: `/${x.slug}`,
@@ -255,7 +258,7 @@ function tool(req, res, next) {
       .replace('<h2 id="howto-title"></h2>', `<h2 id="howto-title">${esc(t(lang, 'tool.howTo', { name }))}</h2>`)
       .replace('<ol class="howto" id="howto-steps"></ol>', `<ol class="howto" id="howto-steps">${steps.map((s2, i) => `<li><b>${i + 1}</b><span>${esc(s2)}</span></li>`).join('')}</ol>`)
       .replace('<div class="suggest-row" id="related"></div>', `<div class="suggest-row" id="related">${related}</div>`)
-      .replace('<section class="tool-why">', `${seoBlock}<section class="tool-why">`)
+      .replace('<section class="tool-why">', `${seoBlock}${guideBlock}<section class="tool-why">`)
       .replace('<h2 data-i18n="home.faqTitle">Häufige Fragen</h2>', `<h2 data-i18n="home.faqTitle">Häufige Fragen</h2>\n        ${faqHtml}`),
   }));
 }
@@ -312,7 +315,7 @@ function guide(req, res, next) {
     </section>`;
   send(res, render('ratgeber.html', {
     lang: 'de', langs: ['de'], pathName: `/ratgeber/${g.slug}`, ogType: 'article',
-    title: `${g.title} | PDF Simpler`,
+    title: g.title.length <= 46 ? `${g.title} | PDF Simpler` : g.title,
     desc: g.desc,
     jsonLd: [
       {

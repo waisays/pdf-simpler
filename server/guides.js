@@ -170,6 +170,128 @@ const GUIDES = [
 <p>Ein sichtbares <a href="/pdf-wasserzeichen">Wasserzeichen</a> wie „VERTRAULICH“ oder „ENTWURF“ zeigt jedem Leser sofort, wie mit dem Dokument umzugehen ist.</p>
 <p>Weder Ihre Datei noch Ihr Passwort verlassen Ihr Gerät – die Verschlüsselung passiert lokal im Browser.</p>`,
   },
+  {
+    slug: 'pdf-bearbeiten-ohne-adobe',
+    title: 'PDF bearbeiten ohne Adobe: Was kostenlos im Browser geht',
+    desc: 'PDF bearbeiten ohne Acrobat: Text einfügen, unterschreiben, Seiten löschen, drehen und nummerieren – kostenlos im Browser, ohne Installation und ohne Upload.',
+    date: '2026-12-08',
+    tools: ['add-text', 'sign-pdf', 'delete-pages', 'rotate-pdf', 'page-numbers', 'watermark-pdf'],
+    body: `
+<p>Für die meisten Alltagsaufgaben brauchen Sie kein Acrobat-Abo. Ein Formular ergänzen, eine Seite entfernen, ein Dokument unterschreiben oder eine schiefe Seite drehen – das geht kostenlos direkt im Browser. Ihre Datei wird dabei nicht hochgeladen, sondern auf Ihrem eigenen Gerät verarbeitet.</p>
+<h2>Was Sie ohne Adobe erledigen können</h2>
+<ul>
+<li><b>Text hinzufügen:</b> Mit <a href="/text-in-pdf-einfuegen">Text in PDF einfügen</a> setzen Sie Namen, Datum oder Notizen an jede Stelle der Seite – Schriftgröße und Farbe sind einstellbar.</li>
+<li><b>Unterschreiben:</b> <a href="/pdf-unterschreiben">PDF unterschreiben</a> – mit Maus, Finger oder Touchpad zeichnen und auf der Seite platzieren.</li>
+<li><b>Seiten löschen oder umsortieren:</b> <a href="/pdf-seiten-loeschen">PDF-Seiten löschen</a> und <a href="/pdf-sortieren">PDF sortieren</a>.</li>
+<li><b>Seiten drehen:</b> <a href="/pdf-drehen">PDF drehen</a> um 90, 180 oder 270 Grad – für alle oder nur bestimmte Seiten.</li>
+<li><b>Seitenzahlen und Wasserzeichen:</b> <a href="/pdf-seitenzahlen">Seitenzahlen hinzufügen</a> oder ein <a href="/pdf-wasserzeichen">Wasserzeichen</a> wie „ENTWURF“ setzen.</li>
+<li><b>Ränder abschneiden:</b> <a href="/pdf-zuschneiden">PDF zuschneiden</a> entfernt weiße Ränder in Millimetern.</li>
+</ul>
+<h2>Was nicht geht – und die Alternative</h2>
+<p>Vorhandenen Text im PDF direkt umschreiben können Sie mit diesen Werkzeugen nicht. Wenn Sie größere Textänderungen brauchen, wandeln Sie das Dokument mit <a href="/pdf-in-word">PDF in Word</a> um, bearbeiten es in Word und erstellen mit <a href="/word-in-pdf">Word in PDF</a> wieder ein PDF. Bei aufwendigen Layouts sollten Sie das Ergebnis danach prüfen.</p>
+<h2>So gehen Sie vor</h2>
+<ol>
+<li>Wählen Sie das passende Werkzeug und laden Sie Ihre PDF-Datei hinein.</li>
+<li>Nehmen Sie die Änderung vor – bei Text und Unterschrift sehen Sie eine Vorschau der Seite.</li>
+<li>Laden Sie das bearbeitete PDF herunter. Für mehrere Änderungen öffnen Sie die neue Datei einfach im nächsten Werkzeug.</li>
+</ol>
+<p>Alle Werkzeuge laufen im Browser auf Windows, Mac, Linux, Android und iPhone – ohne Installation.</p>`,
+  },
+  {
+    slug: 'pdf-in-word-umwandeln',
+    title: 'PDF in Word umwandeln: So klappt es – und wo die Grenzen liegen',
+    desc: 'PDF in ein bearbeitbares Word-Dokument (.docx) umwandeln: Anleitung, was übernommen wird und was bei gescannten PDFs zu tun ist. Kostenlos, ohne Upload.',
+    date: '2026-12-08',
+    tools: ['pdf-to-word', 'ocr-pdf', 'word-to-pdf'],
+    body: `
+<p>Ein PDF ist zum Lesen gedacht, nicht zum Bearbeiten. Wer einen Vertrag anpassen, einen Text weiterverwenden oder ein altes Dokument überarbeiten möchte, wandelt es am einfachsten in eine Word-Datei (.docx) um.</p>
+<h2>Anleitung in 3 Schritten</h2>
+<ol>
+<li>Öffnen Sie <a href="/pdf-in-word">PDF in Word</a> und wählen Sie Ihre PDF-Datei aus.</li>
+<li>Die Umwandlung startet direkt in Ihrem Browser – die Datei wird nicht hochgeladen.</li>
+<li>Laden Sie die .docx-Datei herunter und öffnen Sie sie in Word, LibreOffice oder Google Docs.</li>
+</ol>
+<h2>Was wird übernommen?</h2>
+<ul>
+<li><b>Text und Absätze</b> – in der Reihenfolge des Dokuments.</li>
+<li><b>Überschriften</b> – größer gesetzter Text wird fett und größer übernommen.</li>
+<li><b>Seitenumbrüche</b> – jede PDF-Seite beginnt in Word auf einer neuen Seite.</li>
+</ul>
+<p>Bilder, Tabellen, Spalten und das genaue Layout werden nicht nachgebaut. Für Briefe, Verträge und Fließtexte ist das ideal; bei Prospekten oder Formularen mit vielen Kästen müssen Sie in Word nacharbeiten.</p>
+<h2>Gescanntes PDF? Erst Text erkennen</h2>
+<p>Ein Scan ist nur ein Bild – es gibt keinen Text, den man übernehmen könnte. Machen Sie das PDF deshalb zuerst mit <a href="/ocr-pdf">OCR PDF</a> durchsuchbar (Sprache „Deutsch“ wählen) und wandeln Sie das Ergebnis danach in Word um. Mehr dazu im Ratgeber <a href="/ratgeber/gescanntes-pdf-durchsuchbar-machen">Gescanntes PDF durchsuchbar machen</a>.</p>
+<h2>Zurück zum PDF</h2>
+<p>Wenn Sie fertig sind, erstellen Sie mit <a href="/word-in-pdf">Word in PDF</a> wieder eine PDF-Datei zum Versenden.</p>`,
+  },
+  {
+    slug: 'fotos-zu-pdf-zusammenfuegen',
+    title: 'Mehrere Fotos zu einem PDF zusammenfügen – auch am Handy',
+    desc: 'Fotos und Scans vom Handy zu einer PDF-Datei zusammenfügen: Reihenfolge festlegen, A4-Format wählen, Datei klein halten. Kostenlos im Browser, ohne App.',
+    date: '2026-12-08',
+    tools: ['jpg-to-pdf', 'compress-image', 'merge-pdf', 'compress-pdf'],
+    body: `
+<p>Rechnungen, Belege, Zeugnisse oder ein ausgefülltes Formular: Oft fotografiert man mehrere Seiten mit dem Handy und muss sie dann als <b>ein</b> PDF verschicken. Dafür brauchen Sie keine App – es geht direkt im Browser Ihres Smartphones oder Computers.</p>
+<h2>Anleitung</h2>
+<ol>
+<li>Öffnen Sie <a href="/jpg-in-pdf">JPG in PDF</a> und wählen Sie alle Fotos auf einmal aus (JPG, PNG, WebP, GIF oder BMP).</li>
+<li>Bringen Sie die Bilder in die richtige Reihenfolge.</li>
+<li>Wählen Sie das Seitenformat: <b>A4</b> für Dokumente, die gedruckt oder bei Behörden eingereicht werden, oder <b>Wie das Bild</b>, wenn jede Seite genau so groß wie das Foto sein soll. Ausrichtung und Rand lassen sich ebenfalls einstellen.</li>
+<li>Laden Sie das fertige PDF herunter.</li>
+</ol>
+<h2>Tipps für gute Ergebnisse</h2>
+<ul>
+<li><b>Gerade fotografieren:</b> Legen Sie das Blatt auf eine dunkle Fläche und halten Sie das Handy parallel darüber.</li>
+<li><b>Datei klein halten:</b> Handyfotos sind oft mehrere MB groß. Verkleinern Sie sie vorher mit <a href="/bild-komprimieren">Bild komprimieren</a> oder das fertige PDF mit <a href="/pdf-komprimieren">PDF komprimieren</a>.</li>
+<li><b>Fotos und PDFs mischen:</b> <a href="/pdf-zusammenfuegen">PDF zusammenfügen</a> nimmt PDFs und Bilder gemeinsam an – praktisch, wenn Sie zu einem vorhandenen PDF noch ein Foto ergänzen möchten.</li>
+</ul>
+<p>Ihre Fotos werden nicht hochgeladen. Gerade bei Ausweisen, Kontoauszügen oder Gesundheitsunterlagen ist das ein wichtiger Vorteil.</p>`,
+  },
+  {
+    slug: 'pdf-seiten-loeschen-und-extrahieren',
+    title: 'PDF-Seiten löschen, einzeln speichern oder aufteilen',
+    desc: 'Einzelne Seiten aus einem PDF entfernen, ausgewählte Seiten als neue Datei speichern oder ein PDF in mehrere Teile trennen – kostenlos, ohne Upload.',
+    date: '2026-12-08',
+    tools: ['delete-pages', 'extract-pages', 'split-pdf', 'organize-pdf'],
+    body: `
+<p>Leere Rückseiten aus dem Scanner, eine Seite, die nicht mitgeschickt werden soll, oder ein langes Dokument, aus dem Sie nur ein Kapitel brauchen: Für jede dieser Aufgaben gibt es das passende Werkzeug.</p>
+<h2>Seiten löschen</h2>
+<p>Öffnen Sie <a href="/pdf-seiten-loeschen">PDF-Seiten löschen</a>. Sie sehen alle Seiten als Vorschau, klicken die Seiten an, die weg sollen, und laden das neue PDF herunter.</p>
+<h2>Nur bestimmte Seiten behalten</h2>
+<p>Mit <a href="/pdf-seiten-extrahieren">PDF-Seiten extrahieren</a> wählen Sie die Seiten aus, die Sie brauchen. Sie entscheiden, ob daraus <b>eine gemeinsame Datei</b> wird oder ob <b>jede Seite einzeln</b> als eigenes PDF gespeichert werden soll.</p>
+<h2>Ein PDF in mehrere Teile trennen</h2>
+<p><a href="/pdf-teilen">PDF teilen</a> bietet drei Möglichkeiten:</p>
+<ul>
+<li><b>Nach Bereichen</b>, zum Beispiel „1-3, 4-10, 11-“ – ergibt drei Dateien.</li>
+<li><b>Alle X Seiten</b> – etwa jede zweite Seite eine neue Datei.</li>
+<li><b>Jede Seite einzeln</b>.</li>
+</ul>
+<h2>Reihenfolge ändern</h2>
+<p>Wenn Seiten nicht fehlen, sondern nur falsch sortiert sind, verschieben Sie sie mit <a href="/pdf-sortieren">PDF sortieren</a> an die richtige Stelle.</p>
+<p>Das Original bleibt immer unverändert – Sie erhalten eine neue Datei. Die Bearbeitung findet in Ihrem Browser statt, nichts wird hochgeladen.</p>`,
+  },
+  {
+    slug: 'text-aus-pdf-und-bild-kopieren',
+    title: 'Text aus PDF oder Bild kopieren – auch aus Scans und Fotos',
+    desc: 'Text aus PDF-Dateien, Screenshots und Fotos herauskopieren: mit Textebene direkt, bei Scans per Texterkennung (OCR) in Deutsch und 10 weiteren Sprachen.',
+    date: '2026-12-08',
+    tools: ['pdf-to-text', 'ocr-pdf', 'image-to-text'],
+    body: `
+<p>Sie möchten ein Zitat, eine Adresse oder einen ganzen Absatz aus einem Dokument weiterverwenden, aber das Markieren klappt nicht? Dann liegt der Text entweder ungünstig im PDF – oder es gibt gar keinen Text, weil das Dokument ein Scan oder Foto ist.</p>
+<h2>Fall 1: Normales PDF mit Text</h2>
+<p>Mit <a href="/pdf-in-text">PDF in Text</a> erhalten Sie den gesamten Text als .txt-Datei, Seite für Seite getrennt. Das funktioniert bei PDFs, die aus Word, aus dem Browser oder aus einem Programm erstellt wurden.</p>
+<h2>Fall 2: Gescanntes PDF</h2>
+<p>Erscheint keine Textausgabe, enthält das PDF nur Bilder. Dann hilft <a href="/ocr-pdf">OCR PDF</a>: Die Texterkennung liest die Seiten und gibt Ihnen wahlweise ein durchsuchbares PDF oder direkt den reinen Text. Wählen Sie die Sprache des Dokuments – verfügbar sind Deutsch, Englisch, Deutsch+Englisch, Französisch, Spanisch, Italienisch, Türkisch, Polnisch, Arabisch, Russisch und Ukrainisch.</p>
+<h2>Fall 3: Foto oder Screenshot</h2>
+<p><a href="/bild-in-text">Bild in Text</a> erkennt Text in JPG-, PNG- und anderen Bilddateien, auch in mehreren Bildern auf einmal. Praktisch für Screenshots, abfotografierte Schilder oder Seiten aus einem Buch.</p>
+<h2>Tipps für eine gute Erkennung</h2>
+<ul>
+<li>Scharfe, gut beleuchtete Aufnahmen ohne Schatten liefern die besten Ergebnisse.</li>
+<li>Die richtige Sprache wählen – Umlaute wie ä, ö, ü und ß werden dann korrekt erkannt.</li>
+<li>Handschrift wird meist nur schlecht erkannt; gedruckter Text funktioniert am besten.</li>
+<li>Ergebnis kurz gegenlesen, besonders bei Zahlen und Namen.</li>
+</ul>
+<p>Die Texterkennung läuft vollständig in Ihrem Browser. Ihre Dokumente werden nicht hochgeladen.</p>`,
+  },
 ];
 
 module.exports = { GUIDES, bySlug: (s) => GUIDES.find((g) => g.slug === s) };
