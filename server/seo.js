@@ -67,6 +67,27 @@ const tpl = (name) => {
   return templates[name];
 };
 
+/**
+ * Fills data-i18n texts on the server, so ?lang=en etc. ship translated HTML (search engines index the first
+ * HTML, not only what i18n.js writes later). Elements with child tags under data-i18n are left to the browser.
+ */
+function translateDom(h, lang) {
+  const has = (key) => t(lang, key) !== key;
+  h = h.replace(/<([a-z][a-z0-9]*)(\s[^>]*?)?\sdata-i18n="([^"]+)"([^>]*)>([^<]*)<\/\1>/g,
+    (m, tag, a = '', key, b) => (has(key) ? `<${tag}${a} data-i18n="${key}"${b}>${esc(t(lang, key))}</${tag}>` : m));
+  h = h.replace(/<([a-z][a-z0-9]*)(\s[^>]*?)?\sdata-i18n-html="([^"]+)"([^>]*)>([\s\S]*?)<\/\1>/g,
+    (m, tag, a = '', key, b) => (has(key) ? `<${tag}${a} data-i18n-html="${key}"${b}>${t(lang, key)}</${tag}>` : m));
+  for (const [attr, target] of [['placeholder', 'placeholder'], ['title', 'title'], ['aria', 'aria-label']]) {
+    h = h.replace(new RegExp(`<[a-z][^>]*\\sdata-i18n-${attr}="([^"]+)"[^>]*>`, 'g'), (tagStr, key) => {
+      if (!has(key)) return tagStr;
+      const v = esc(t(lang, key));
+      const re = new RegExp(`\\s${target}="[^"]*"`);
+      return re.test(tagStr) ? tagStr.replace(re, ` ${target}="${v}"`) : tagStr.replace(/\s*\/?>$/, (end) => ` ${target}="${v}"${end}`);
+    });
+  }
+  return h;
+}
+
 /** Rewrites <html lang>, <title>, description and adds canonical, hreflang, Open Graph and JSON-LD. */
 function render(name, { lang, pathName, title, desc, jsonLd = [], body, langs = LANGS, ogType = 'website' }) {
   let h = tpl(name);
@@ -93,6 +114,7 @@ function render(name, { lang, pathName, title, desc, jsonLd = [], body, langs = 
   ].filter(Boolean).join('\n  ');
   h = h.replace('</head>', `  ${head}\n</head>`);
   if (body) h = body(h);
+  h = translateDom(h, lang);
   h = h.replace('<footer id="site-footer" class="site-footer"></footer>', staticFooter(lang));
   if (!h.includes('/js/webmcp.js')) h = h.replace('</body>', '  <script src="/js/webmcp.js" defer></script>\n</body>');
   if (config.production) h = h.replace(/(src|href)="(\/(?:js|css)\/[^"?]+\.(?:js|css))"/g, `$1="$2?v=${ASSET_V}"`);
@@ -177,7 +199,9 @@ function tool(req, res, next) {
   const c = (CONTENT[x.id] || {})[lang] || (CONTENT[x.id] || {}).en || null;
   const desc = `${t(lang, `tool.${x.id}.desc`)} ${t(lang, 'meta.toolDescSuffix')}`;
   const url = urlFor(`/${x.slug}`, lang);
-  const title = c && (lang === 'de' || lang === 'en') ? `${c.title} | PDF Simpler` : `${name} – ${t(lang, 'meta.toolTitleSuffix')}`;
+  // Keyword title first; the brand suffix only while the whole title stays within ~60 characters (Google truncates longer ones).
+  const withBrand = (s) => (s.length <= 46 ? `${s} | PDF Simpler` : s);
+  const title = c && (lang === 'de' || lang === 'en') ? withBrand(c.title) : `${name} – ${t(lang, 'meta.toolTitleSuffix')}`;
   const toolFaq = c ? c.faq : [];
   const generalFaq = [1, 2, 3, 4].map((i) => [t(lang, `faq.${i}.q`), t(lang, `faq.${i}.a`)]);
   const allFaq = [...toolFaq, ...generalFaq];
@@ -395,6 +419,7 @@ function mount(app) {
   app.get(['/about', '/about-us', '/ueber-uns.html'], (req, res) => res.redirect(301, '/ueber-uns'));
   app.get(['/contact', '/kontakt.html'], (req, res) => res.redirect(301, '/kontakt'));
   app.get('/terms', (req, res) => res.redirect(301, '/agb.html'));
+  app.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon.svg'));
   app.get(['/pricing.html', '/pricing'], pricing);
   app.get('/:slug', tool);
 }

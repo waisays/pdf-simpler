@@ -311,8 +311,8 @@ I18N.add('de', {
 
 // ── SEO meta ──
 I18N.add('de', {
-  "meta.homeTitle": "PDF Simpler – Kostenlose PDF-Werkzeuge online: zusammenfügen, komprimieren, umwandeln",
-  "meta.homeDesc": "27 PDF-Werkzeuge im Browser: PDF zusammenfügen, komprimieren, unterschreiben, in Word umwandeln & mehr. 20 Aufgaben pro Tag gratis – Ihre Dateien verlassen nie Ihr Gerät.",
+  "meta.homeTitle": "PDF Tools kostenlos: zusammenfügen, komprimieren | PDF Simpler",
+  "meta.homeDesc": "27 kostenlose PDF-Tools im Browser: PDF zusammenfügen, komprimieren, unterschreiben, in Word umwandeln. Ihre Dateien verlassen nie Ihr Gerät.",
   "meta.pricingTitle": "Preise – PDF Simpler Pro ab 5,99 € | PDF Simpler",
   "meta.pricingDesc": "Kostenlos mit 20 Aufgaben pro Tag oder unbegrenzt mit PDF Simpler Pro. Monatlich kündbar, Preise inkl. MwSt.",
   "meta.toolDescSuffix": "Kostenlos online im Browser – Ihre Dateien werden nicht hochgeladen.",

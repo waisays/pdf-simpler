@@ -21,9 +21,13 @@ App.ready.then(async () => {
   const T = (k, v) => t(`tool.${tool.id}.${k}`, v);
 
   // ── Page header / SEO ──
-  document.title = `${T('name')} – ${t('meta.toolTitleSuffix')}`;
-  const md = document.querySelector('meta[name=description]');
-  if (md) md.content = T('desc');
+  // Server-rendered tool pages (body[data-tool]) already carry the keyword title and description from
+  // server/seo.js – keep them, because Google indexes the rendered page. Only the bare tool.html fills them in.
+  if (!document.body.dataset.tool) {
+    document.title = `${T('name')} – ${t('meta.toolTitleSuffix')}`;
+    const md = document.querySelector('meta[name=description]');
+    if (md) md.content = T('desc');
+  }
   // The server already renders icon, title and lead text; only fill them in when missing or different
   // (rewriting identical text would count as a new paint and delay LCP).
   const setText = (sel, v) => { const n = $(sel); if (n.textContent !== v) n.textContent = v; };
