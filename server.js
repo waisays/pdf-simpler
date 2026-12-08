@@ -18,6 +18,7 @@ const billing = require('./server/billing');
 const account = require('./server/account');
 const cancel = require('./server/cancel');
 const seo = require('./server/seo');
+const agents = require('./server/agents');
 
 const app = express();
 const PUBLIC = path.join(__dirname, 'frontend');
@@ -94,6 +95,7 @@ api.use('/cancel', cancel.router);
 api.use((req, res) => res.status(404).json({ error: 'not_found' }));
 app.use('/api', api);
 
+agents.mount(app); // Markdown for agents, Link headers, /mcp and the MCP server card
 seo.mount(app); // clean tool URLs, per-language meta, robots.txt, sitemap.xml
 app.use('/vendor', express.static(path.join(PUBLIC, 'vendor'), { maxAge: '30d', immutable: true }));
 app.use(express.static(PUBLIC, {

@@ -31,6 +31,7 @@ vm.runInContext(fs.readFileSync(path.join(PUBLIC, 'js', 'icons.js'), 'utf8'), ic
 const Icons = iconSandbox.window.Icons;
 const CONTENT = require('./seo-content');
 const GUIDES = require('./guides');
+const org = require('./org');
 
 function t(lang, key, vars) {
   let s = (dicts[lang] || {})[key];
@@ -92,8 +93,50 @@ function render(name, { lang, pathName, title, desc, jsonLd = [], body, langs = 
   ].filter(Boolean).join('\n  ');
   h = h.replace('</head>', `  ${head}\n</head>`);
   if (body) h = body(h);
+  h = h.replace('<footer id="site-footer" class="site-footer"></footer>', staticFooter(lang));
+  if (!h.includes('/js/webmcp.js')) h = h.replace('</body>', '  <script src="/js/webmcp.js" defer></script>\n</body>');
   if (config.production) h = h.replace(/(src|href)="(\/(?:js|css)\/[^"?]+\.(?:js|css))"/g, `$1="$2?v=${ASSET_V}"`);
   return h;
+}
+
+/** Full Organization node: contact details from server/org.js so agents need not guess. */
+function organization() {
+  const o = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${base()}/#organization`,
+    name: org.name,
+    url: `${base()}/`,
+    logo: `${base()}/og.png`,
+    email: org.email,
+    telephone: org.telephone || undefined,
+    address: { '@type': 'PostalAddress', ...org.address },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: org.email,
+      telephone: org.telephone || undefined,
+      url: `${base()}/kontakt`,
+      availableLanguage: ['de', 'en'],
+    },
+    sameAs: org.sameAs.length ? org.sameAs : undefined,
+  };
+  return JSON.parse(JSON.stringify(o)); // drops the undefined fields
+}
+
+/** Plain-HTML footer links so crawlers and agents see them without JavaScript (app.js replaces it in the browser). */
+function staticFooter(lang) {
+  const q = lang && lang !== 'de' ? `?lang=${lang}` : '';
+  const links = [
+    ['/ueber-uns', t(lang, 'footer.aboutUs')],
+    ['/kontakt', t(lang, 'footer.contact')],
+    ['/impressum.html', t(lang, 'footer.imprint')],
+    ['/agb.html', t(lang, 'footer.terms')],
+    ['/datenschutz.html', t(lang, 'footer.privacy')],
+    ['/pricing.html', t(lang, 'nav.pricing')],
+  ].map(([href, label]) => `<a href="${href}${q}">${esc(label)}</a>`).join(' · ');
+  const tel = org.telephone ? ` · <a href="tel:${org.telephone.replace(/[^+\d]/g, '')}">${esc(org.telephone)}</a>` : '';
+  return `<footer id="site-footer" class="site-footer"><nav class="container footer-static" aria-label="${esc(t(lang, 'footer.legal'))}">${links} · <a href="mailto:${org.email}">${org.email}</a>${tel}</nav></footer>`;
 }
 
 const send = (res, html) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(html); };
@@ -112,7 +155,7 @@ function home(req, res) {
     desc: t(lang, 'meta.homeDesc'),
     jsonLd: [
       { '@context': 'https://schema.org', '@type': 'WebSite', name: 'PDF Simpler', url: `${base()}/`, inLanguage: lang },
-      { '@context': 'https://schema.org', '@type': 'Organization', name: 'PDF Simpler', url: `${base()}/`, logo: `${base()}/og.png` },
+      organization(),
       faq(lang, [1, 2, 3, 4, 5, 6]),
     ],
     // Server-render the tool grid so every tool link is crawlable without JavaScript (home.js re-renders it).
@@ -268,7 +311,7 @@ function guide(req, res, next) {
 }
 
 // ── AI assistants (llms.txt) and IndexNow ──
-function llms(req, res) {
+function llmsText() {
   const lines = [
     '# PDF Simpler',
     '',
@@ -285,9 +328,13 @@ function llms(req, res) {
     '- Price: free plan 20 tasks / rolling 24 h with a free account; Pro unlimited, monthly or yearly, cancel any time.',
     `- Pricing page: ${base()}/pricing.html`,
     '- Operator based in Germany; GDPR (DSGVO) compliant.',
+    `- Contact: ${org.email} · ${base()}/kontakt · About: ${base()}/ueber-uns`,
     '',
   ];
-  res.type('text/plain; charset=utf-8').send(lines.join('\n'));
+  return lines.join('\n');
+}
+function llms(req, res) {
+  res.type('text/plain; charset=utf-8').send(llmsText());
 }
 
 // Public IndexNow key (not a secret – search engines fetch it from /<key>.txt to verify ownership).
@@ -308,14 +355,16 @@ function legacyTool(req, res) {
 
 function robots(req, res) {
   res.type('text/plain').send([
+    '# Content Signals (https://contentsignals.org): search and AI answers yes, model training no.',
     'User-agent: *',
+    'Content-Signal: search=yes, ai-input=yes, ai-train=no',
     'Allow: /',
     'Disallow: /api/',
     'Disallow: /account',
     'Disallow: /admin',
     '',
     '# AI assistants and answer engines are welcome',
-    ...['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'Bingbot'].flatMap((b) => [`User-agent: ${b}`, 'Allow: /', 'Disallow: /api/', '']),
+    ...['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'Bingbot'].flatMap((b) => [`User-agent: ${b}`, 'Content-Signal: search=yes, ai-input=yes, ai-train=no', 'Allow: /', 'Disallow: /api/', '']),
     `Sitemap: ${base()}/sitemap.xml`,
     '',
   ].join('\n'));
@@ -327,6 +376,7 @@ function sitemap(req, res) {
   const alt = (p) => [...LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${xml(urlFor(p, l))}"/>`),
     `<xhtml:link rel="alternate" hreflang="x-default" href="${xml(urlFor(p, 'de'))}"/>`].join('');
   const urls = pages.flatMap((p) => LANGS.map((l) => `<url><loc>${xml(urlFor(p, l))}</loc><lastmod>${today}</lastmod>${alt(p)}<priority>${p === '/' ? '1.0' : l === 'de' ? '0.8' : '0.6'}</priority></url>`));
+  ['/ueber-uns', '/kontakt'].forEach((p) => urls.push(`<url><loc>${base()}${p}</loc><lastmod>${today}</lastmod><priority>0.4</priority></url>`));
   urls.push(`<url><loc>${base()}/ratgeber</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
   GUIDES.GUIDES.forEach((g) => urls.push(`<url><loc>${base()}/ratgeber/${g.slug}</loc><lastmod>${g.date}</lastmod><priority>0.7</priority></url>`));
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
@@ -342,8 +392,11 @@ function mount(app) {
   app.get('/', home);
   app.get('/index.html', (req, res) => res.redirect(301, `/${req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : ''}`));
   app.get(['/tool.html', '/tool'], legacyTool);
+  app.get(['/about', '/about-us', '/ueber-uns.html'], (req, res) => res.redirect(301, '/ueber-uns'));
+  app.get(['/contact', '/kontakt.html'], (req, res) => res.redirect(301, '/kontakt'));
+  app.get('/terms', (req, res) => res.redirect(301, '/agb.html'));
   app.get(['/pricing.html', '/pricing'], pricing);
   app.get('/:slug', tool);
 }
 
-module.exports = { mount, Tools, t, ASSET_V, INDEXNOW_KEY, allUrls };
+module.exports = { mount, Tools, t, ASSET_V, INDEXNOW_KEY, allUrls, llmsText, organization };

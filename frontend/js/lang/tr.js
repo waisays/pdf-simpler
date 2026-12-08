@@ -298,3 +298,4 @@ I18N.add('tr', {
 
 I18N.add('tr', { 'seo.howEasy': 'hızlı ve kolay' });
 I18N.add('tr', { 'footer.guides': 'Rehber (Almanca)' });
+I18N.add('tr', { 'footer.aboutUs': "Hakkımızda", 'footer.contact': "İletişim" });

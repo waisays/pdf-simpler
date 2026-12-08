@@ -298,3 +298,4 @@ I18N.add('pl', {
 
 I18N.add('pl', { 'seo.howEasy': 'szybko i łatwo' });
 I18N.add('pl', { 'footer.guides': 'Poradniki (niem.)' });
+I18N.add('pl', { 'footer.aboutUs': "O nas", 'footer.contact': "Kontakt" });

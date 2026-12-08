@@ -299,3 +299,4 @@ I18N.add('ar', {
 
 I18N.add('ar', { 'seo.howEasy': 'بسرعة وسهولة' });
 I18N.add('ar', { 'footer.guides': 'أدلة (بالألمانية)' });
+I18N.add('ar', { 'footer.aboutUs': "من نحن", 'footer.contact': "اتصل بنا" });

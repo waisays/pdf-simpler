@@ -321,3 +321,4 @@ I18N.add('de', {
 
 I18N.add('de', { 'seo.howEasy': 'so einfach geht’s' });
 I18N.add('de', { 'footer.guides': 'Ratgeber' });
+I18N.add('de', { 'footer.aboutUs': "Über uns", 'footer.contact': "Kontakt" });

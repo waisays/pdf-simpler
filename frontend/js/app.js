@@ -112,6 +112,8 @@
       col(t('cat.convert_from'), ['pdf-to-word', 'pdf-to-jpg', 'pdf-to-png', 'pdf-to-text']),
       col(t('cat.convert_to'), ['word-to-pdf', 'jpg-to-pdf', 'text-to-pdf', 'ocr-pdf']),
       el('div', { class: 'footer-col' }, el('p', { class: 'col-h', text: t('footer.legal') }),
+        el('a', { href: link('/ueber-uns'), text: t('footer.aboutUs') }),
+        el('a', { href: link('/kontakt'), text: t('footer.contact') }),
         el('a', { href: link('/impressum.html'), text: t('footer.imprint') }),
         el('a', { href: link('/datenschutz.html'), text: t('footer.privacy') }),
         el('a', { href: link('/agb.html'), text: t('footer.terms') }),
