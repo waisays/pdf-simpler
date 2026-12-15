@@ -43,6 +43,7 @@ app.use(helmet({
     },
   },
   crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: { policy: 'same-site' }, // sub-domain apps read the account API
 }));
 app.use(compression());
 
@@ -65,6 +66,24 @@ app.get('/healthz', async (req, res) => {
 app.post('/api/stripe/webhook', express.raw({ type: 'application/json', limit: '1mb' }), billing.webhook);
 
 const api = express.Router();
+// CORS only for our own sub-domain apps (config.corsOrigins). Same-site, so the session cookie
+// (SameSite=Lax) is sent; the CSRF header check below still applies to every state-changing call.
+const corsOrigins = new Set(config.corsOrigins);
+api.use((req, res, next) => {
+  const origin = req.get('Origin');
+  if (!origin || !corsOrigins.has(origin)) return next();
+  res.set({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true' });
+  res.vary('Origin');
+  if (req.method === 'OPTIONS') {
+    res.set({
+      'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Requested-With',
+      'Access-Control-Max-Age': '600',
+    });
+    return res.status(204).end();
+  }
+  next();
+});
 api.use(express.json({ limit: '100kb' }));
 // Coarse per-IP ceiling for the whole API (stops scripted floods; generous because mobile networks share one IP between many people).
 api.use(rateLimit({ windowMs: 60 * 1000, limit: 600, standardHeaders: true, legacyHeaders: false, message: { error: 'too_many_requests' } }));

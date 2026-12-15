@@ -47,6 +47,10 @@ const config = {
   },
 
   adminEmails: (env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+
+  // Our own sub-domain apps may use the account API (sign-up / login) with the session cookie.
+  corsOrigins: (env.CORS_ORIGINS || 'https://lebenslauf.pdfsimpler.com,https://rechnung.pdfsimpler.com')
+    .split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean),
 };
 
 config.dbConfigured = !!(config.db.url || (config.db.user && config.db.database));
