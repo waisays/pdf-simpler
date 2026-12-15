@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node server.js",
+    "build": "echo \"No build step: static frontend served by server.js\"",
     "test": "node tests/run-e2e.js",
     "indexnow": "node scripts/indexnow.js"
   },
