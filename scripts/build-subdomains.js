@@ -42,6 +42,8 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : SITES)
     fs.writeFileSync(file, html);
   }
   fs.rmSync(partials, { recursive: true, force: true });
+  // Markdown version of the homepage for agents (served for Accept: text/markdown)
+  if (fs.existsSync(path.join(out, 'llms.txt')) && !fs.existsSync(path.join(out, 'index.md'))) fs.copyFileSync(path.join(out, 'llms.txt'), path.join(out, 'index.md'));
   // sitemap.xml from the pages (404 and noindex pages left out)
   const today = new Date().toISOString().slice(0, 10);
   const urls = walk(out).filter((f) => f.endsWith('.html') && !/noindex/.test(fs.readFileSync(f, 'utf8').slice(0, 3000)))

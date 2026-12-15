@@ -53,3 +53,4 @@
 .more > summary { list-style: none; }
 .more > summary::-webkit-details-marker { display: none; }
 #page-count { white-space: nowrap; }
+.preview-head { flex-wrap: wrap; }
