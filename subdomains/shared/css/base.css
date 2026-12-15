@@ -31,6 +31,7 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -.01em; }
 .site-nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: .95rem; }
 .site-nav a { color: var(--ink); text-decoration: none; }
 .site-nav a:hover { color: var(--brand); }
+@media (max-width: 640px) { .site-nav { gap: 14px; font-size: .9rem; flex-wrap: nowrap; } .site-nav a:first-child, .site-nav a:last-child { display: none; } .brand small { display: none; } }
 .site-footer { background: #111; color: #cfd3da; margin-top: 64px; padding: 36px 0 28px; font-size: .92rem; }
 .site-footer a { color: #fff; }
 .site-footer .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 24px; }
@@ -125,6 +126,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .content table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); font-size: .93rem; }
 .content th, .content td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .content th { background: #f3f4f6; }
+@media (max-width: 640px) { .content table { display: block; overflow-x: auto; font-size: .86rem; } .content th, .content td { padding: 8px; overflow-wrap: anywhere; } }
 .steps3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
 .steps3 .card { padding: 16px; }
 .steps3 h3 { margin: 4px 0 6px; }

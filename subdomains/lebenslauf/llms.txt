@@ -1,0 +1,20 @@
+# PDF Simpler Lebenslauf
+
+> Free German CV (Lebenslauf) and cover letter builder at lebenslauf.pdfsimpler.com. Three templates (Modern, Klassisch, Kompakt), cover letter laid out to DIN 5008 (form B), optional cover sheet, and a complete application file (Bewerbungsmappe) with certificates merged into one PDF. Output is PDF/A with embedded fonts and real, searchable text. Runs entirely in the browser; no account, no watermark, nothing is uploaded. Part of PDF Simpler (https://pdfsimpler.com/). German language.
+
+## App
+
+- [Lebenslauf erstellen](https://lebenslauf.pdfsimpler.com/): CV form with photo (cropped 3:4), work experience, education, training, languages with CEFR levels (A1–C2, native), skills with 5-step rating, driving licence, volunteering, interests, place/date and drawn or uploaded signature. Live PDF preview; downloads CV, cover letter, cover sheet or one merged application PDF (PDF, JPG and PNG attachments, warning above 5 MB). JSON backup and restore.
+
+## Guides (Ratgeber)
+
+- [Lebenslauf richtig aufbauen](https://lebenslauf.pdfsimpler.com/ratgeber/lebenslauf-aufbau): structure of a German CV, dates, gaps, achievements, photo and personal data under the AGG, length, checklist.
+- [Anschreiben nach DIN 5008](https://lebenslauf.pdfsimpler.com/ratgeber/anschreiben-din-5008): margins, address field, date, subject, salutation, closing, attachments; how to write the text.
+- [Bewerbungsmappe als PDF](https://lebenslauf.pdfsimpler.com/ratgeber/bewerbungsmappe-pdf): order of documents, file size, file name, e-mail text.
+- [Sprachkenntnisse im Lebenslauf](https://lebenslauf.pdfsimpler.com/ratgeber/sprachkenntnisse-lebenslauf): CEFR levels A1–C2 explained.
+
+## About
+
+- [PDF Simpler](https://pdfsimpler.com/): 27 free PDF tools in the browser.
+- [Rechnung schreiben](https://rechnung.pdfsimpler.com/): invoice generator with ZUGFeRD and XRechnung.
+- [Kontakt](https://pdfsimpler.com/kontakt), [Impressum](https://pdfsimpler.com/impressum.html), [Datenschutz](https://lebenslauf.pdfsimpler.com/datenschutz)

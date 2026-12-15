@@ -1,0 +1,55 @@
+/* PDF Simpler Lebenslauf – page-specific styles (on top of base.css) */
+.templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.tpl { display: grid; gap: 6px; justify-items: center; cursor: pointer; margin: 0; font-weight: 600; }
+.tpl input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tpl-img { width: 100%; max-width: 130px; aspect-ratio: 210 / 297; border: 2px solid var(--line); border-radius: 8px; background: #fff; position: relative; overflow: hidden; }
+.tpl:has(input:checked) .tpl-img { border-color: var(--ink); box-shadow: 0 0 0 3px var(--gold); }
+.tpl:has(input:focus-visible) .tpl-img { outline: 3px solid var(--gold); outline-offset: 2px; }
+.tpl-img::before, .tpl-img::after { content: ""; position: absolute; }
+.tpl-modern::before { left: 0; top: 0; bottom: 0; width: 34%; background: var(--accent, #0f4c5c); }
+.tpl-modern::after { left: 42%; right: 10%; top: 10%; height: 70%; background: repeating-linear-gradient(180deg, #cfd4db 0 3px, transparent 3px 11px); }
+.tpl-klassisch::before { left: 12%; right: 12%; top: 8%; height: 5px; background: var(--accent, #0f4c5c); }
+.tpl-klassisch::after { left: 12%; right: 12%; top: 18%; height: 70%; background: repeating-linear-gradient(180deg, #cfd4db 0 3px, transparent 3px 11px); }
+.tpl-kompakt::before { left: 0; right: 0; top: 0; height: 18%; background: var(--accent, #0f4c5c); }
+.tpl-kompakt::after { left: 8%; right: 8%; top: 25%; height: 66%; background: repeating-linear-gradient(180deg, #cfd4db 0 2px, transparent 2px 7px); }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.swatches label { margin: 0; cursor: pointer; }
+.swatches input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.swatches span { display: block; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #cfd4db; }
+.swatches label:has(input:checked) span { box-shadow: 0 0 0 3px var(--ink); }
+.swatches label:has(input:focus-visible) span { outline: 3px solid var(--gold); outline-offset: 3px; }
+.photo-row { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: start; margin-bottom: 12px; }
+.photo-box { width: 96px; height: 128px; border-radius: 10px; border: 1px dashed #cfd4db; background: #f3f4f6 center / cover no-repeat; display: grid; place-items: center; color: var(--muted); font-size: .78rem; text-align: center; overflow: hidden; }
+.photo-box img { width: 100%; height: 100%; object-fit: cover; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; margin: 0; }
+.check input { width: auto; margin: 0; accent-color: var(--brand); }
+.sub { font-size: .95rem; margin: 4px 0 8px; }
+.list { display: grid; gap: 10px; margin-bottom: 8px; }
+.list .item .f12 { grid-column: span 12; } .list .item .f6 { grid-column: span 6; } .list .item .f4 { grid-column: span 4; } .list .item .f8 { grid-column: span 8; } .list .item .f3 { grid-column: span 3; }
+.list .item label { font-size: .78rem; }
+.list .item .tools { display: flex; gap: 4px; }
+.list .item.inline { grid-template-columns: 1fr 1fr auto; align-items: end; padding: 8px; }
+.list .item.inline > div { grid-column: auto; }
+.current { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 500; margin-top: 4px; }
+.current input { width: auto; }
+@media (max-width: 640px) {
+  .list .item .f6, .list .item .f4, .list .item .f8 { grid-column: span 12; }
+  .list .item .f3 { grid-column: span 6; }
+  .list .item.inline { grid-template-columns: 1fr 1fr; }
+  .list .item.inline .tools { grid-column: span 2; justify-content: flex-end; }
+}
+.dots { display: flex; gap: 4px; align-items: center; height: 40px; }
+.dots button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; padding: 0; cursor: pointer; }
+.dots button.on { background: var(--ink); }
+.sig canvas { width: 100%; max-width: 420px; aspect-ratio: 10 / 3; height: auto; border: 1px dashed #b9bfc8; border-radius: 10px; background: #fff; touch-action: none; display: block; margin-bottom: 8px; cursor: crosshair; }
+.attachments { margin: 10px 0; padding-left: 22px; display: grid; gap: 6px; }
+.attachments li { font-size: .9rem; }
+.attachments li > div { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.attachments li span.meta { color: var(--muted); font-size: .8rem; }
+.doc-tabs { display: flex; gap: 4px; background: #f1f2f4; border-radius: 10px; padding: 3px; }
+.doc-tabs button { border: 0; background: transparent; font: inherit; font-size: .88rem; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer; color: var(--muted); }
+.doc-tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.downloads .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.more > summary { list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+#page-count { white-space: nowrap; }
