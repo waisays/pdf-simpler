@@ -322,3 +322,4 @@ I18N.add('en', {
 I18N.add('en', { 'seo.howEasy': 'quick and easy' });
 I18N.add('en', { 'footer.guides': 'Guides (German)' });
 I18N.add('en', { 'footer.aboutUs': "About us", 'footer.contact': "Contact" });
+I18N.add('en', { 'footer.apps': "More apps", 'footer.appInvoice': "Invoice generator (German e-invoice)", 'footer.appCv': "CV & application builder (German)" });

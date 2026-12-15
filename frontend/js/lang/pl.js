@@ -299,3 +299,4 @@ I18N.add('pl', {
 I18N.add('pl', { 'seo.howEasy': 'szybko i łatwo' });
 I18N.add('pl', { 'footer.guides': 'Poradniki (niem.)' });
 I18N.add('pl', { 'footer.aboutUs': "O nas", 'footer.contact': "Kontakt" });
+I18N.add('pl', { 'footer.apps': "Więcej aplikacji", 'footer.appInvoice': "Generator faktur (niem.)", 'footer.appCv': "CV i aplikacja (niem.)" });

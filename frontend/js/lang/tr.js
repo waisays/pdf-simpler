@@ -299,3 +299,4 @@ I18N.add('tr', {
 I18N.add('tr', { 'seo.howEasy': 'hızlı ve kolay' });
 I18N.add('tr', { 'footer.guides': 'Rehber (Almanca)' });
 I18N.add('tr', { 'footer.aboutUs': "Hakkımızda", 'footer.contact': "İletişim" });
+I18N.add('tr', { 'footer.apps': "Diğer uygulamalar", 'footer.appInvoice': "Fatura oluşturucu (Almanca)", 'footer.appCv': "Özgeçmiş ve başvuru (Almanca)" });

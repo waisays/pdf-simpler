@@ -252,6 +252,7 @@ label.inline select { width: auto; }
 .footer-col a:not(.logo) { color: var(--muted); text-decoration: none; font-size: .92rem; }
 .footer-col a:hover { color: var(--brand); }
 .footer-col p { color: var(--muted); font-size: .9rem; margin: 0; }
+.footer-col .footer-apps-h { margin-top: 10px; }
 .badge-line { font-weight: 600; color: var(--ok) !important; }
 .footer-lang { margin-top: 8px; }
 .footer-bottom { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px; color: var(--muted); font-size: .85rem; text-align: center; }
