@@ -1,0 +1,20 @@
+# PDF Simpler Rechnung
+
+> Free invoice generator for Germany at rechnung.pdfsimpler.com. Creates invoices with all mandatory details of § 14 UStG and downloads them as ZUGFeRD 2 / Factur-X PDF/A-3 (profile EN 16931) or XRechnung 3.0 (UN/CEFACT CII). Runs entirely in the browser; no account, nothing is uploaded. Part of PDF Simpler (https://pdfsimpler.com/). German language.
+
+## App
+
+- [Rechnung erstellen](https://rechnung.pdfsimpler.com/): the invoice form with live checks, PDF preview, ZUGFeRD and XRechnung download, GiroCode (EPC QR) for SEPA transfers. Tax modes: standard VAT (19 % / 7 %), small business (§ 19 UStG), reverse charge (§ 13b UStG), intra-EU supply, export. Supports service period, cash discount (Skonto), down payments, credit notes (type 381), saved customers and invoice numbering.
+
+## Guides (Ratgeber)
+
+- [Pflichtangaben einer Rechnung](https://rechnung.pdfsimpler.com/ratgeber/pflichtangaben-rechnung): mandatory invoice details under § 14 UStG, small-amount invoices up to 250 €, retention, corrections.
+- [E-Rechnungspflicht 2025–2028](https://rechnung.pdfsimpler.com/ratgeber/e-rechnung-pflicht): German e-invoicing mandate, deadlines, exceptions, accepted formats.
+- [XRechnung oder ZUGFeRD](https://rechnung.pdfsimpler.com/ratgeber/xrechnung-zugferd-unterschied): difference between the formats, ZUGFeRD profiles, Leitweg-ID.
+- [Rechnung als Kleinunternehmer](https://rechnung.pdfsimpler.com/ratgeber/kleinunternehmer-rechnung): invoices under § 19 UStG, thresholds since 2025.
+
+## About
+
+- [PDF Simpler](https://pdfsimpler.com/): 27 free PDF tools in the browser.
+- [Lebenslauf erstellen](https://lebenslauf.pdfsimpler.com/): German CV and cover letter builder.
+- [Kontakt](https://pdfsimpler.com/kontakt), [Impressum](https://pdfsimpler.com/impressum.html), [Datenschutz](https://rechnung.pdfsimpler.com/datenschutz)
