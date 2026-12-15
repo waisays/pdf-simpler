@@ -40,7 +40,12 @@
       <div class="container">
         <div class="tools-head">
           <h2 data-i18n="home.toolsTitle">Alle Werkzeuge</h2>
-          <input type="search" id="tool-search" class="search" data-i18n-placeholder="home.search" placeholder="Werkzeug suchen …">
+          <form id="tool-search-form" class="tool-search-form" role="search" action="/" method="get"
+                toolname="search_pdf_tools"
+                tooldescription="Search the PDF Simpler tools (merge, split, compress, sign, convert, OCR …) by keyword. Lists the matching tools on this page; files are processed in the browser and never uploaded.">
+            <input type="search" id="tool-search" name="q" class="search" data-i18n-placeholder="home.search" placeholder="Werkzeug suchen …"
+                   aria-label="Werkzeug suchen" toolparamdescription="Keyword, e.g. merge, compress, jpg, sign, OCR, zusammenfügen">
+          </form>
         </div>
         <div class="tabs" id="tabs" role="tablist"></div>
         <div class="tool-grid" id="tool-grid"></div>

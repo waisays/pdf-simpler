@@ -107,6 +107,7 @@ img, canvas { max-width: 100%; }
 /* ── Tools grid ── */
 .tools { padding: 40px 0 24px; }
 .tools-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.tool-search-form { display: contents; }
 .tools h2, .features h2, .how h2, .faq h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -.02em; }
 .features h2, .how h2, .faq h2 { text-align: center; margin-bottom: 28px; }
 .search { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 10px 14px; font: inherit; min-width: min(320px, 100%); }

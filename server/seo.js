@@ -150,11 +150,12 @@ function organization() {
 function staticFooter(lang) {
   const q = lang && lang !== 'de' ? `?lang=${lang}` : '';
   const links = [
-    ['/ueber-uns', t(lang, 'footer.aboutUs')],
-    ['/kontakt', t(lang, 'footer.contact')],
+    // English alias paths (301 to the German pages) so agents recognise about / contact / terms / privacy.
+    ['/about', t(lang, 'footer.aboutUs')],
+    ['/contact', t(lang, 'footer.contact')],
     ['/impressum.html', t(lang, 'footer.imprint')],
-    ['/agb.html', t(lang, 'footer.terms')],
-    ['/datenschutz.html', t(lang, 'footer.privacy')],
+    ['/terms', t(lang, 'footer.terms')],
+    ['/privacy', t(lang, 'footer.privacy')],
     ['/pricing.html', t(lang, 'nav.pricing')],
   ].map(([href, label]) => `<a href="${href}${q}">${esc(label)}</a>`).join(' · ');
   const tel = org.telephone ? ` · <a href="tel:${org.telephone.replace(/[^+\d]/g, '')}">${esc(org.telephone)}</a>` : '';
@@ -419,9 +420,13 @@ function mount(app) {
   app.get('/', home);
   app.get('/index.html', (req, res) => res.redirect(301, `/${req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : ''}`));
   app.get(['/tool.html', '/tool'], legacyTool);
-  app.get(['/about', '/about-us', '/ueber-uns.html'], (req, res) => res.redirect(301, '/ueber-uns'));
-  app.get(['/contact', '/kontakt.html'], (req, res) => res.redirect(301, '/kontakt'));
-  app.get('/terms', (req, res) => res.redirect(301, '/agb.html'));
+  // Aliases keep the query string (e.g. ?lang=en) on the way to the German URL.
+  const alias = (to) => (req, res) => { const i = req.originalUrl.indexOf('?'); res.redirect(301, to + (i >= 0 ? req.originalUrl.slice(i) : '')); };
+  app.get(['/about', '/about-us', '/ueber-uns.html'], alias('/ueber-uns'));
+  app.get(['/contact', '/kontakt.html'], alias('/kontakt'));
+  app.get(['/terms', '/agb'], alias('/agb.html'));
+  app.get(['/privacy', '/datenschutz'], alias('/datenschutz.html'));
+  app.get(['/legal', '/impressum'], alias('/impressum.html'));
   app.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon.svg'));
   app.get(['/pricing.html', '/pricing'], pricing);
   app.get('/:slug', tool);

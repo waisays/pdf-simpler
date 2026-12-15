@@ -34,6 +34,17 @@ App.ready.then(() => {
     tabs.append(b);
   });
   search.addEventListener('input', render);
+  // The search box is also a declarative WebMCP tool (form toolname): filter in place instead of reloading.
+  const form = $('#tool-search-form');
+  if (form) form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    render();
+    grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const n = grid.querySelectorAll('.tool-card').length;
+    if (e.respondWith) e.respondWith(Promise.resolve(`${n} tool(s) match "${search.value}". They are listed on the page.`));
+  });
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0) search.value = q0;
   render();
 
   // Hero dropzone: pick a file, then suggest matching tools.
