@@ -10,3 +10,4 @@ coverage/
 tmp/
 !.env.example
 dist/
+__pycache__/
