@@ -388,3 +388,4 @@ I18N.add('tr', {
   "ed.type.image": "Resim",
   "err.allPagesDeleted": "En az bir sayfa kalmalıdır.",
 });
+I18N.add('tr', { 'ed.editedNote': "Orijinal metin PDF’den kaldırılır ve sizin metninizle değiştirilir – alttaki çizgiler ve kutular korunur." });

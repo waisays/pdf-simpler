@@ -411,3 +411,4 @@ I18N.add('de', {
   "ed.type.image": "Bild",
   "err.allPagesDeleted": "Mindestens eine Seite muss erhalten bleiben.",
 });
+I18N.add('de', { 'ed.editedNote': "Der Originaltext wird aus dem PDF entfernt und durch Ihren Text ersetzt – Linien und Kästchen darunter bleiben erhalten." });

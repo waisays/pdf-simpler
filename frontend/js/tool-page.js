@@ -427,6 +427,7 @@ App.ready.then(async () => {
     if (edKey !== entry.key || !document.body.contains(stage)) return; // navigated away meanwhile
     canvas.className = 'ed-canvas';
     edCanvas = canvas;
+    cleanSig = `${entry.key}|${entry.rot}|[]`;
     const overlay = el('div', { class: 'ed-overlay', id: 'placer-overlay' });
     const pageEl = el('div', { class: 'ed-page', id: 'ed-page', 'data-mode': edMode }, canvas, overlay);
     stage.replaceChildren(pageEl);
@@ -589,7 +590,7 @@ App.ready.then(async () => {
     const it = state.items[state.sel];
     if (!it) return;
     const c = shifted(it, 0.02, 0.02);
-    delete c.bg;
+    delete c.bg; delete c.hide; delete c.hideFound;
     addItem(c);
   }
 
@@ -621,18 +622,36 @@ App.ready.then(async () => {
     textCache.set(entry.src, res);
     return res;
   }
+  // Groups pdf.js text items into editable lines. Whitespace items are ignored (some PDFs report
+  // absurd widths for them); single characters at a regular pitch form a "comb" run (one per box).
   function lineRuns(items) {
-    const hz = items.filter((x) => x.str && Math.abs(x.transform[1]) < 1e-3 && Math.abs(x.transform[2]) < 1e-3 && x.transform[0] > 0);
+    const hz = items.filter((x) => x.str && x.str.trim() && Math.abs(x.transform[1]) < 1e-3 && Math.abs(x.transform[2]) < 1e-3 && x.transform[0] > 0);
     hz.sort((a, b) => (b.transform[5] - a.transform[5]) || (a.transform[4] - b.transform[4]));
     const runs = [];
     for (const x of hz) {
       const s = Math.abs(x.transform[3]) || x.height || 10;
       const e = x.transform[4], f = x.transform[5];
-      const r = runs.find((q) => Math.abs(q.f - f) < 0.3 * q.s && Math.abs(q.s - s) < 0.2 * q.s && e >= q.end - 0.5 * q.s && e - q.end < 2 * q.s);
+      const short = x.str.trim().length === 1;
+      const r = runs.find((q) => {
+        if (Math.abs(q.f - f) >= 0.3 * q.s || Math.abs(q.s - s) >= 0.2 * q.s || e < q.end - 0.5 * q.s) return false;
+        const gap = e - q.end;
+        if (short && q.lastShort && q.comb !== false && gap < 3 * q.s && (q.pitch == null || Math.abs(e - q.lastE - q.pitch) < 0.3 * q.pitch) && (q.pitch != null || gap > 0.3 * q.s)) return true;
+        return gap < 1.0 * q.s && !q.comb;
+      });
       if (r) {
-        if (e - r.end > 0.2 * s && !/\s$/.test(r.str) && !/^\s/.test(x.str)) r.str += ' ';
-        r.str += x.str; r.end = Math.max(r.end, e + x.width);
-      } else runs.push({ e0: e, f, s, end: e + x.width, str: x.str, font: x.fontName });
+        const gap = e - r.end;
+        if (short && r.lastShort && r.comb !== false && (r.comb || gap > 0.3 * r.s) && gap < 3 * r.s) {
+          if (r.pitch == null) r.pitch = e - r.lastE;
+          r.comb = true;
+          r.str += x.str.trim();
+        } else {
+          if (gap > 0.2 * s && !/\s$/.test(r.str) && !/^\s/.test(x.str)) r.str += ' ';
+          r.str += x.str;
+          r.comb = false;
+        }
+        r.end = Math.max(r.end, e + x.width);
+        r.lastE = e; r.lastShort = short;
+      } else runs.push({ e0: e, f, s, end: e + x.width, str: x.str, font: x.fontName, lastE: e, lastShort: short, pitch: null, comb: null });
     }
     return runs.filter((r) => r.str.trim());
   }
@@ -652,14 +671,21 @@ App.ready.then(async () => {
     }
     if (!best) { toast(t('ed.noTextHere')); return; }
     const W = vp.width, H = vp.height, pad = 1;
-    const bg = { x: r4((best.rx0 - pad) / W), y: r4((best.ry0 - pad) / H), w: r4((best.rx1 - best.rx0 + 2 * pad) / W), h: r4((best.ry1 - best.ry0 + 2 * pad) / H) };
-    const existing = state.items.findIndex((it) => it.page === edKey && it.bg && Math.abs(it.bg.x - bg.x) < 0.002 && Math.abs(it.bg.y - bg.y) < 0.002);
+    const hide = { x: r4((best.rx0 - pad) / W), y: r4((best.ry0 - pad) / H), w: r4((best.rx1 - best.rx0 + 2 * pad) / W), h: r4((best.ry1 - best.ry0 + 2 * pad) / H) };
+    const existing = state.items.findIndex((it) => it.page === edKey && it.hide && Math.abs(it.hide.x - hide.x) < 0.002 && Math.abs(it.hide.y - hide.y) < 0.002);
     if (existing >= 0) { state.sel = existing; drawItems(); renderOptions(); beginInlineEdit(existing); return; }
     let bold = false;
     try { if (pt.page.commonObjs.has(best.r.font)) bold = /bold|black|heavy|semibold|demi/i.test(pt.page.commonObjs.get(best.r.font).name || ''); } catch (e) { /* unknown font */ }
     const base = vp.convertToViewportPoint(best.r.e0, best.r.f);
     const size = Math.round(best.r.s * 10) / 10;
-    addItem({ type: 'text', page: edKey, x: r4(best.rx0 / W), y: r4((base[1] - 0.8 * size) / H), size, color: '#000000', bold, text: best.r.str.replace(/\s+$/, ''), bg });
+    // comb / letter-spaced text (e.g. one digit per box): keep the original character pitch
+    const chars = best.r.str.replace(/\s+/g, '');
+    const avg = chars.length > 1 ? (best.r.end - best.r.e0) / chars.length : 0;
+    const pitch = best.r.comb ? Math.round(best.r.pitch * 100) / 100 : (!/\s/.test(best.r.str.trim()) && avg > 1.3 * best.r.s ? Math.round(avg * 100) / 100 : 0);
+    const it = { type: 'text', page: edKey, x: r4(best.rx0 / W), y: r4((base[1] - 0.8 * size) / H), size, color: '#000000', autoColor: true, bold, text: pitch ? chars : best.r.str.replace(/\s+$/, ''), hide };
+    if (pitch) it.pitch = pitch;
+    else { it.orig = it.text; it.origW = Math.round((best.r.end - best.r.e0) * 100) / 100; }
+    addItem(it);
     beginInlineEdit(state.items.length - 1);
   }
 
@@ -712,6 +738,7 @@ App.ready.then(async () => {
       if (BOX_TYPES.has(it.type)) Object.assign(it, rotBox(it));
       else { [it.x, it.y] = pt([it.x, it.y]); }
       if (it.bg) it.bg = Object.assign(it.bg, rotBox(it.bg));
+      if (it.hide) it.hide = Object.assign(it.hide, rotBox(it.hide));
     });
     entry.rot = (entry.rot + 90) % 360;
     state.sel = -1; record(); renderWork();
@@ -754,6 +781,40 @@ App.ready.then(async () => {
     const w = wFrac, h = w * (bmp.height / bmp.width) * (edCanvas.width / edCanvas.height);
     addItem({ type: 'image', page: edKey, img: id, x: r4((1 - w) / 2), y: r4(Math.max(0, (1 - h) / 2)), w: r4(w), h: r4(Math.min(h, 1)) });
     setMode('select');
+  }
+
+  // Edited lines keep the original line length (like Acrobat): the replacement font is squeezed.
+  let measureCtx = null;
+  function squeezeOf(it) {
+    if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+    measureCtx.font = `${it.bold ? 700 : 400} 100px "DejaVu Sans", Verdana, sans-serif`;
+    const w = (measureCtx.measureText(it.orig).width / 100) * it.size;
+    return w > 0 ? Math.max(0.6, Math.min(1, it.origW / w)) : 1;
+  }
+
+  // ── page preview without the original text of edited lines ──
+  let cleanSig = '';
+  const toHex = (c) => '#' + c.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
+  async function refreshCanvas() {
+    const entry = liveEntry();
+    if (!entry || entry.src == null || !edCanvas) return;
+    const list = state.items.filter((it) => it.page === entry.key && it.type === 'text' && it.hide);
+    const sig = `${entry.key}|${entry.rot}|${JSON.stringify(list.map((it) => it.hide))}`;
+    if (sig === cleanSig) return;
+    cleanSig = sig;
+    const target = edCanvas;
+    let fresh;
+    try {
+      if (!list.length) fresh = await Engine.renderPage(await ensurePdf(), entry.src + 1, RS, entry.rot);
+      else {
+        const r = await Engine.ops.renderWithoutText(state.files[0], entry.src, entry.rot, list.map((it) => it.hide), RS);
+        fresh = r.canvas;
+        list.forEach((it, k) => { it.hideFound = r.found[k]; if (it.autoColor && r.colors[k]) it.color = toHex(r.colors[k]); });
+      }
+    } catch (e) { return; }
+    if (sig !== cleanSig || target !== edCanvas) return;
+    target.getContext('2d').drawImage(fresh, 0, 0, target.width, target.height);
+    drawItems();
   }
 
   // ── drawing the overlay ──
@@ -804,8 +865,11 @@ App.ready.then(async () => {
       }
       if (it.type === 'text') {
         if (it.bg) ov.append(el('div', { class: 'ed-bg', style: `${box(it.bg)};background:${it.bg.color || '#fff'}` }));
-        ov.append(el('div', { class: cls + (it.text ? '' : ' empty') + (it.bg ? ' edited' : ''), 'data-i': i,
-          style: `${pos(it.x, it.y)};font-size:${it.size * k}px;color:${it.color};font-weight:${it.bold ? 700 : 400}`, text: it.text || t('ed.typeHere') }));
+        if (it.hide && it.hideFound === false) ov.append(el('div', { class: 'ed-bg', style: `${box(it.hide)};background:#fff` }));
+        let spacing = it.pitch ? `;letter-spacing:${Math.max(0, (it.pitch - it.size * 0.636) * k)}px` : '';
+        if (it.origW && it.orig) spacing += `;transform:scaleX(${squeezeOf(it)});transform-origin:0 0`;
+        ov.append(el('div', { class: cls + (it.text ? '' : ' empty') + (it.hide ? ' edited' : ''), 'data-i': i,
+          style: `${pos(it.x, it.y)};font-size:${it.size * k}px;color:${it.color};font-weight:${it.bold ? 700 : 400}${spacing}`, text: it.text || t('ed.typeHere') }));
         return;
       }
       if (it.type === 'note') {
@@ -833,6 +897,7 @@ App.ready.then(async () => {
       if (h.key !== edKey) return;
       ov.append(el('div', { class: 'ed-hit' + (j === searchPos ? ' cur' : ''), style: `left:${h.x * 100}%;top:${h.y * 100}%;width:${h.w * 100}%;height:${h.h * 100}%` }));
     });
+    refreshCanvas();
     // draft while dragging
     if (draft) {
       if (draft.kind === 'ink') {
@@ -892,7 +957,7 @@ App.ready.then(async () => {
       const field = (label, control) => el('div', { class: 'field' }, el('label', { for: control.id, text: label }), control);
       const color = (key, id) => {
         const c = el('input', { id, type: 'color', value: it[key] || '#000000' });
-        c.addEventListener('input', () => { it[key] = c.value; if (key === 'color' && it.type === 'text' && !it.bg) style.color = c.value; if (key === 'color' && (it.type === 'ink' || SVG_TYPES.has(it.type) || it.type === 'rect' || it.type === 'ellipse')) style.stroke = c.value; redraw(); });
+        c.addEventListener('input', () => { it[key] = c.value; if (key === 'color') delete it.autoColor; if (key === 'color' && it.type === 'text' && !it.bg) style.color = c.value; if (key === 'color' && (it.type === 'ink' || SVG_TYPES.has(it.type) || it.type === 'rect' || it.type === 'ellipse')) style.stroke = c.value; redraw(); });
         c.addEventListener('change', record);
         return c;
       };
@@ -917,7 +982,7 @@ App.ready.then(async () => {
           field(t('opt.fontSize'), num('size', 'ed-size', 4, 144, 0.5, (v) => { style.size = v; })),
           field(t('opt.color'), color('color', 'ed-color')),
           el('label', { class: 'ed-check' }, bold, ' ', t('opt.bold'))));
-        if (it.bg) box.append(el('p', { class: 'hint', text: t('ed.editedNote') }));
+        if (it.hide) box.append(el('p', { class: 'hint', text: t('ed.editedNote') }));
       } else if (SVG_TYPES.has(it.type) || it.type === 'rect' || it.type === 'ellipse') {
         box.append(el('div', { class: 'ed-row' },
           field(t('opt.color'), color('color', 'ed-color')),

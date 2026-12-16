@@ -388,3 +388,4 @@ I18N.add('fr', {
   "ed.type.image": "Image",
   "err.allPagesDeleted": "Il doit rester au moins une page.",
 });
+I18N.add('fr', { 'ed.editedNote': "Le texte d’origine est retiré du PDF et remplacé par le vôtre – les lignes et cases en dessous restent intactes." });

@@ -521,6 +521,246 @@
     return { files: [{ blob: pdfBlob(await savePdf(doc)), name: `${baseName(file.name)}_${t('file.edited')}.pdf` }] };
   };
 
+  // ── Editing existing text like Acrobat: the original glyphs are removed from the page's content
+  //    stream (lines, boxes and comb marks around them stay untouched), then the new text is drawn. ──
+  const mulM = (m, n) => [m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3], m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3], m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5]];
+  const ptM = (m) => [m[4], m[5]];
+
+  /** Tokenises a content stream (latin1 string). Yields operand / operator tokens with offsets. */
+  function* csTokens(s) {
+    const n = s.length;
+    let i = 0;
+    const ws = (c) => c === 32 || c === 10 || c === 13 || c === 9 || c === 12 || c === 0;
+    const delim = (c) => c === 40 || c === 41 || c === 60 || c === 62 || c === 91 || c === 93 || c === 123 || c === 125 || c === 47 || c === 37;
+    while (i < n) {
+      const c = s.charCodeAt(i);
+      if (ws(c)) { i++; continue; }
+      if (c === 37) { while (i < n && s[i] !== '\n' && s[i] !== '\r') i++; continue; } // comment
+      const start = i;
+      if (c === 40) { // literal string
+        let depth = 0, out = '';
+        i++;
+        for (; i < n; i++) {
+          const ch = s[i];
+          if (ch === '\\') {
+            const nx = s[++i];
+            const map = { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', '(': '(', ')': ')', '\\': '\\' };
+            if (nx in map) out += map[nx];
+            else if (/[0-7]/.test(nx)) { let o = nx; while (o.length < 3 && /[0-7]/.test(s[i + 1])) o += s[++i]; out += String.fromCharCode(parseInt(o, 8) & 255); }
+            else if (nx === '\r') { if (s[i + 1] === '\n') i++; }
+            else if (nx !== '\n') out += nx;
+          } else if (ch === '(') { depth++; out += ch; }
+          else if (ch === ')') { if (depth === 0) { i++; break; } depth--; out += ch; }
+          else out += ch;
+        }
+        yield { t: 'str', v: out, start, end: i };
+        continue;
+      }
+      if (c === 60 && s[i + 1] === '<') { i += 2; yield { t: 'dictOpen', start, end: i }; continue; }
+      if (c === 62 && s[i + 1] === '>') { i += 2; yield { t: 'dictClose', start, end: i }; continue; }
+      if (c === 60) { // hex string
+        const j = s.indexOf('>', i);
+        let hex = s.slice(i + 1, j < 0 ? n : j).replace(/[^0-9a-fA-F]/g, '');
+        if (hex.length % 2) hex += '0';
+        let out = '';
+        for (let k = 0; k < hex.length; k += 2) out += String.fromCharCode(parseInt(hex.slice(k, k + 2), 16));
+        i = j < 0 ? n : j + 1;
+        yield { t: 'str', v: out, start, end: i };
+        continue;
+      }
+      if (c === 91) { i++; yield { t: 'arrOpen', start, end: i }; continue; }
+      if (c === 93) { i++; yield { t: 'arrClose', start, end: i }; continue; }
+      if (c === 123 || c === 125) { i++; continue; }
+      if (c === 47) { i++; while (i < n && !ws(s.charCodeAt(i)) && !delim(s.charCodeAt(i))) i++; yield { t: 'name', v: s.slice(start, i), start, end: i }; continue; }
+      while (i < n && !ws(s.charCodeAt(i)) && !delim(s.charCodeAt(i))) i++;
+      if (i === start) { i++; continue; }
+      const word = s.slice(start, i);
+      if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(word)) { yield { t: 'num', v: parseFloat(word), start, end: i }; continue; }
+      if (word === 'true' || word === 'false' || word === 'null') { yield { t: 'val', v: word, start, end: i }; continue; }
+      if (word === 'ID') { // inline image data: skip to EI
+        const m = /\sEI(?=[\s]|$)/g;
+        m.lastIndex = i;
+        const r = m.exec(s);
+        i = r ? r.index + r[0].length : n;
+        yield { t: 'op', v: 'EI', start, end: i };
+        continue;
+      }
+      yield { t: 'op', v: word, start, end: i };
+    }
+  }
+
+  /** Width tables of the page's fonts (glyph space, 1/1000 em). exact=false when the PDF has none. */
+  function fontMetrics(pg, name) {
+    const { PDFName, PDFDict, PDFArray, PDFNumber } = PDFLib;
+    const num = (o) => (o instanceof PDFNumber ? o.asNumber() : null);
+    try {
+      const res = pg.node.Resources();
+      const fonts = res && res.lookupMaybe(PDFName.of('Font'), PDFDict);
+      const fd = fonts && fonts.lookupMaybe(PDFName.of(name.slice(1)), PDFDict);
+      if (!fd) return { bytes: 1, w: () => 500, exact: false };
+      const sub = fd.lookupMaybe(PDFName.of('Subtype'), PDFName);
+      if (sub && sub.asString() === '/Type0') {
+        const desc = fd.lookup(PDFName.of('DescendantFonts'), PDFArray).lookup(0, PDFDict);
+        const dw = num(desc.lookupMaybe(PDFName.of('DW'), PDFNumber)) || 1000;
+        const map = new Map();
+        const W = desc.lookupMaybe(PDFName.of('W'), PDFArray);
+        if (W) {
+          const a = W.asArray().map((x) => W.context.lookup(x));
+          for (let k = 0; k < a.length;) {
+            const c0 = num(a[k]);
+            if (a[k + 1] instanceof PDFArray) { a[k + 1].asArray().forEach((x, j) => map.set(c0 + j, num(a[k + 1].context.lookup(x)) || 0)); k += 2; }
+            else { const c1 = num(a[k + 1]), w = num(a[k + 2]); for (let c = c0; c <= c1 && c - c0 < 65536; c++) map.set(c, w); k += 3; }
+          }
+        }
+        return { bytes: 2, w: (code) => (map.has(code) ? map.get(code) : dw), exact: true };
+      }
+      if (sub && sub.asString() === '/Type3') return { bytes: 1, w: () => 500, exact: false };
+      const widths = fd.lookupMaybe(PDFName.of('Widths'), PDFArray);
+      if (!widths) {
+        const base = (fd.lookupMaybe(PDFName.of('BaseFont'), PDFName) || { asString: () => '' }).asString();
+        return { bytes: 1, w: () => (/Courier/i.test(base) ? 600 : 500), exact: false };
+      }
+      const first = num(fd.lookupMaybe(PDFName.of('FirstChar'), PDFNumber)) || 0;
+      const fdesc = fd.lookupMaybe(PDFName.of('FontDescriptor'), PDFDict);
+      const missing = (fdesc && num(fdesc.lookupMaybe(PDFName.of('MissingWidth'), PDFNumber))) || 0;
+      const arr = widths.asArray().map((x) => num(widths.context.lookup(x)) || 0);
+      return { bytes: 1, w: (code) => (code >= first && code - first < arr.length ? arr[code - first] : missing), exact: true };
+    } catch (e) {
+      return { bytes: 1, w: () => 500, exact: false };
+    }
+  }
+
+  function pageContent(pg) {
+    const { PDFArray, PDFRawStream } = PDFLib;
+    const c = pg.node.Contents();
+    if (!c) return '';
+    const list = c instanceof PDFArray ? c.asArray().map((r) => pg.doc.context.lookup(r)) : [c];
+    const parts = list.map((st) => {
+      let bytes;
+      if (st instanceof PDFRawStream) bytes = PDFLib.decodePDFRawStream(st).decode();
+      else if (st && st.getUnencodedContents) bytes = st.getUnencodedContents();
+      else bytes = new Uint8Array(0);
+      let out = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) out += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return out;
+    });
+    return parts.join('\n');
+  }
+
+  /**
+   * Removes the text drawn inside the given rectangles (PDF user space) from a page.
+   * Returns, per rectangle, how many text operations were removed and the text colour found.
+   */
+  function removeTextInRects(pg, rects) {
+    const src = pageContent(pg);
+    const result = rects.map(() => ({ count: 0, color: null }));
+    if (!src) return result;
+    const edits = [];
+    const stack = [];
+    let gs = { ctm: [1, 0, 0, 1, 0, 0], fill: null };
+    let ts = { font: null, size: 0, tc: 0, tw: 0, th: 1, tl: 0, tr: 0 };
+    let tm = [1, 0, 0, 1, 0, 0], tlm = [1, 0, 0, 1, 0, 0];
+    const metrics = {};
+    let operands = [];
+    let arr = null;
+    let opStart = -1;
+    const inside = (r, p, pad) => p[0] >= r.x0 - pad && p[0] <= r.x1 + pad && p[1] >= r.y0 - pad && p[1] <= r.y1 + pad;
+    const show = (op, items, start, end, pre) => {
+      const fm = ts.font ? (metrics[ts.font] || (metrics[ts.font] = fontMetrics(pg, ts.font))) : { bytes: 1, w: () => 500, exact: false };
+      const trm0 = mulM(tm, gs.ctm);
+      const p0 = ptM(trm0);
+      let adv = 0; // text space units
+      for (const it of items) {
+        if (typeof it === 'number') { adv += (-it / 1000) * ts.size * ts.th; continue; }
+        for (let k = 0; k + fm.bytes <= it.length; k += fm.bytes) {
+          const code = fm.bytes === 2 ? (it.charCodeAt(k) << 8) | it.charCodeAt(k + 1) : it.charCodeAt(k);
+          const sp = fm.bytes === 1 && code === 32 ? ts.tw : 0;
+          adv += ((fm.w(code) / 1000) * ts.size + ts.tc + sp) * ts.th;
+        }
+      }
+      tm = mulM([1, 0, 0, 1, adv, 0], tm);
+      const p1 = ptM(mulM(tm, gs.ctm));
+      const scale = Math.hypot(trm0[2], trm0[3]) || 1;
+      const pad = Math.max(1, ts.size * scale * 0.35);
+      rects.forEach((r, ri) => {
+        if (!inside(r, p0, pad) || !inside(r, p1, pad)) return;
+        result[ri].count++;
+        if (!result[ri].color && gs.fill) result[ri].color = gs.fill;
+        let rep;
+        if (fm.exact && ts.size && ts.th) rep = `[${(-(adv / (ts.size * ts.th)) * 1000).toFixed(3)}] TJ`;
+        else rep = `3 Tr ${s(start, end)} ${ts.tr} Tr`;
+        edits.push({ start, end, text: (pre || '') + rep });
+      });
+    };
+    const s = (a, b) => src.slice(a, b);
+    for (const tk of csTokens(src)) {
+      if (opStart < 0) opStart = tk.start;
+      if (tk.t === 'arrOpen') { arr = []; continue; }
+      if (tk.t === 'arrClose') { operands.push(arr || []); arr = null; continue; }
+      if (tk.t !== 'op') {
+        if (arr) arr.push(tk.t === 'num' ? tk.v : tk.t === 'str' ? tk.v : null);
+        else operands.push(tk.t === 'num' || tk.t === 'str' || tk.t === 'name' ? tk.v : null);
+        continue;
+      }
+      const o = operands;
+      const start = opStart, end = tk.end;
+      operands = []; opStart = -1; arr = null;
+      switch (tk.v) {
+        case 'q': stack.push({ gs: { ...gs }, ts: { ...ts } }); break;
+        case 'Q': { const p = stack.pop(); if (p) { gs = p.gs; ts = Object.assign(ts, { font: p.ts.font, size: p.ts.size, tc: p.ts.tc, tw: p.ts.tw, th: p.ts.th, tl: p.ts.tl, tr: p.ts.tr }); } break; }
+        case 'cm': if (o.length >= 6) gs.ctm = mulM(o.slice(-6), gs.ctm); break;
+        case 'rg': if (o.length >= 3) gs.fill = o.slice(-3); break;
+        case 'g': if (o.length >= 1) gs.fill = [o[o.length - 1], o[o.length - 1], o[o.length - 1]]; break;
+        case 'k': if (o.length >= 4) { const [c, m, y, kk] = o.slice(-4); gs.fill = [(1 - c) * (1 - kk), (1 - m) * (1 - kk), (1 - y) * (1 - kk)]; } break;
+        case 'BT': tm = [1, 0, 0, 1, 0, 0]; tlm = [1, 0, 0, 1, 0, 0]; break;
+        case 'Tf': ts.font = o[o.length - 2]; ts.size = o[o.length - 1] || 0; break;
+        case 'Tc': ts.tc = o[0] || 0; break;
+        case 'Tw': ts.tw = o[0] || 0; break;
+        case 'Tz': ts.th = (o[0] == null ? 100 : o[0]) / 100; break;
+        case 'TL': ts.tl = o[0] || 0; break;
+        case 'Tr': ts.tr = o[0] || 0; break;
+        case 'Td': tlm = mulM([1, 0, 0, 1, o[0] || 0, o[1] || 0], tlm); tm = tlm.slice(); break;
+        case 'TD': ts.tl = -(o[1] || 0); tlm = mulM([1, 0, 0, 1, o[0] || 0, o[1] || 0], tlm); tm = tlm.slice(); break;
+        case 'Tm': if (o.length >= 6) { tlm = o.slice(-6); tm = tlm.slice(); } break;
+        case 'T*': tlm = mulM([1, 0, 0, 1, 0, -ts.tl], tlm); tm = tlm.slice(); break;
+        case 'Tj': if (typeof o[0] === 'string') show('Tj', [o[0]], start, end); break;
+        case 'TJ': if (Array.isArray(o[0])) show('TJ', o[0].filter((x) => x != null), start, end); break;
+        case "'": tlm = mulM([1, 0, 0, 1, 0, -ts.tl], tlm); tm = tlm.slice(); if (typeof o[0] === 'string') show("'", [o[0]], start, end, 'T* '); break;
+        case '"': ts.tw = o[0] || 0; ts.tc = o[1] || 0; tlm = mulM([1, 0, 0, 1, 0, -ts.tl], tlm); tm = tlm.slice(); if (typeof o[2] === 'string') show('"', [o[2]], start, end, `${ts.tw} Tw ${ts.tc} Tc T* `); break;
+        default: break;
+      }
+    }
+    if (!edits.length) return result;
+    // apply edits (non-overlapping, in order)
+    edits.sort((a, b) => a.start - b.start);
+    let out = '', pos = 0;
+    for (const e of edits) { if (e.start < pos) continue; out += src.slice(pos, e.start) + e.text; pos = e.end; }
+    out += src.slice(pos);
+    const bytes = new Uint8Array(out.length);
+    for (let i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255;
+    const ctx = pg.doc.context;
+    pg.node.set(PDFLib.PDFName.of('Contents'), ctx.register(ctx.flateStream(bytes)));
+    return result;
+  }
+
+  /** Rectangles (page fractions as displayed) → user space boxes for removeTextInRects. */
+  function fracRectToUser(pg, r) {
+    const a = fracToPdf(pg, r.x, r.y), b = fracToPdf(pg, r.x + r.w, r.y + r.h);
+    return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) };
+  }
+
+  /** Editor preview: renders a page with the given text areas removed. */
+  ops.renderWithoutText = async (file, src, rot, rects, scale) => {
+    const doc = await loadPdf(file);
+    const keep = doc.getPage(src);
+    for (let i = doc.getPageCount() - 1; i >= 0; i--) if (i !== src) doc.removePage(i);
+    if (rot) keep.setRotation(degrees((keep.getRotation().angle + rot) % 360));
+    const res = removeTextInRects(keep, rects.map((r) => fracRectToUser(keep, r)));
+    const pjs = await openPdfjs(new Blob([await doc.save({ useObjectStreams: false })], { type: 'application/pdf' }));
+    const canvas = await renderPage(pjs, 1, scale, 0);
+    return { canvas, found: res.map((r) => r.count > 0), colors: res.map((r) => r.color) };
+  };
+
   // ── PDF editor (Acrobat-style): text, edited text, marks, drawing, shapes, highlight, white-out,
   //    real redaction, images / signatures, sticky notes, form fields and page tools ──
   /** Lists the fillable form fields of a PDF (AcroForm) with their positions, for the editor. */
@@ -637,7 +877,17 @@
         canvas.width = canvas.height = 0;
       }
     }
-    // 4. draw the items
+    // 4. edited text: remove the original glyphs (like Acrobat), keeping lines and boxes around them
+    const hidden = new Map();
+    for (const en of entries) {
+      if (en.del) continue;
+      const list = items.filter((it) => it.type === 'text' && it.hide && it.page === en.key);
+      if (!list.length) continue;
+      let res;
+      try { res = removeTextInRects(en.pg, list.map((it) => fracRectToUser(en.pg, it.hide))); } catch (e) { res = list.map(() => ({ count: 0, color: null })); }
+      list.forEach((it, k) => hidden.set(it, res[k]));
+    }
+    // 5. draw the items
     const byKey = new Map(entries.map((en) => [en.key, en]));
     const fonts = {};
     const fontFor = async (bold) => (fonts[bold ? 'b' : 'r'] || (fonts[bold ? 'b' : 'r'] = await embedUnicodeFont(doc, bold)));
@@ -662,7 +912,7 @@
         const a = P(x, y), b = P(x + w, y + h);
         return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y) };
       };
-      const color = hexToRgb(it.color || '#111111');
+      let color = hexToRgb(it.color || '#111111');
       const lw = Math.max(0.25, Math.min(40, Number(it.width) || 2));
       switch (it.type) {
         case 'cover':
@@ -719,22 +969,38 @@
         }
         case 'text': {
           if (it.bg) pg.drawRectangle({ ...rectOf(it.bg.x, it.bg.y, it.bg.w, it.bg.h), color: hexToRgb(it.bg.color || '#ffffff'), borderWidth: 0 });
+          if (it.hide) {
+            const h = hidden.get(it);
+            if (!h || !h.count) pg.drawRectangle({ ...rectOf(it.hide.x, it.hide.y, it.hide.w, it.hide.h), color: rgb(1, 1, 1), borderWidth: 0 }); // fallback: cover
+            else if (it.autoColor && h.color) color = rgb(...h.color.map((v) => Math.max(0, Math.min(1, v))));
+          }
           if (!String(it.text || '').trim()) break;
           const font = await fontFor(!!it.bold);
           const size = Math.max(4, Math.min(144, Number(it.size) || 12));
           const safe = (str) => Array.from(str).map((ch) => { try { font.encodeText(ch); return ch; } catch (_) { return '?'; } }).join('');
           const { x, y } = P(it.x, it.y);
           const rad = (rot * Math.PI) / 180;
+          const pitch = Number(it.pitch) || 0; // comb text: one character per cell, as in the original
+          // edited line: squeeze the replacement font so the original line length is kept
+          let squeeze = 100;
+          if (!pitch && it.orig && it.origW) {
+            const w = font.widthOfTextAtSize(safe(String(it.orig)), size);
+            if (w > 0) squeeze = Math.max(60, Math.min(100, (it.origW / w) * 100));
+          }
+          if (squeeze < 99.5) pg.pushOperators(PDFLib.pushGraphicsState(), PDFLib.setCharacterSqueeze(squeeze));
           String(it.text).split(/\r?\n/).forEach((line, k) => {
             const off = size * 0.8 + k * size * 1.25; // first baseline just below the top-left corner
-            pg.drawText(safe(line), { x: x + off * Math.sin(rad), y: y - off * Math.cos(rad), size, font, color, rotate: degrees(rot) });
+            const bx = x + off * Math.sin(rad), by = y - off * Math.cos(rad);
+            if (pitch) Array.from(safe(line)).forEach((ch, j) => pg.drawText(ch, { x: bx + j * pitch * Math.cos(rad), y: by + j * pitch * Math.sin(rad), size, font, color, rotate: degrees(rot) }));
+            else pg.drawText(safe(line), { x: bx, y: by, size, font, color, rotate: degrees(rot) });
           });
+          if (squeeze < 99.5) pg.pushOperators(PDFLib.popGraphicsState());
           break;
         }
         default: break;
       }
     }
-    // 5. remove deleted pages
+    // 6. remove deleted pages
     for (const en of entries.filter((e) => e.del)) {
       const at = doc.getPages().indexOf(en.pg);
       if (at >= 0) doc.removePage(at);
