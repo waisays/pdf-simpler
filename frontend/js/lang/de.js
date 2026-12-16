@@ -289,13 +289,6 @@ I18N.add('de', {
 
 // ── Sign-up required for every task ──
 I18N.add('de', {
-  "footer.about": "PDF-Werkzeuge für alle – schnell, sicher und direkt im Browser. Mit kostenlosem Konto starten.",
-  "home.eyebrow": "Kostenloses Konto · 20 Aufgaben pro Tag · Dateien bleiben bei Ihnen",
-  "trust.noSignup": "Kostenloses Konto in 30 Sekunden",
-  "why.free.d": "Mit einem kostenlosen Konto erledigen Sie bis zu 20 Aufgaben pro 24 Stunden – ohne Wasserzeichen. Für unbegrenzte Nutzung gibt es Pro.",
-  "faq.1.a": "Ja. Mit einem kostenlosen Konto nutzen Sie alle Werkzeuge – bis zu 20 Aufgaben innerhalb von 24 Stunden, ohne Wasserzeichen. Die Registrierung dauert 30 Sekunden. Wer mehr braucht, kann jederzeit auf Pro upgraden (monatlich kündbar).",
-  "pricing.freeDesc": "Für gelegentliche Aufgaben – mit kostenlosem Konto.",
-  "cta.text": "Kostenloses Konto in 30 Sekunden – Ihre Dateien bleiben auf Ihrem Gerät.",
   "auth.registerLead": "Mit Ihrem kostenlosen Konto erledigen Sie 20 Aufgaben pro Tag – und können jederzeit auf Pro upgraden.",
   "signup.title": "Kostenlos registrieren & weitermachen",
   "signup.text": "Mit einem kostenlosen Konto erledigen Sie {limit} Aufgaben pro Tag. Ihre Datei bleibt geladen – es geht direkt weiter.",

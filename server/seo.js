@@ -343,7 +343,7 @@ function llmsText() {
   const lines = [
     '# PDF Simpler',
     '',
-    `> PDF Simpler (${base()}) is a German-first online PDF toolkit with ${Tools.TOOLS.length} tools. All processing happens locally in the user's browser – files are never uploaded to a server. A free account gives 20 tasks per 24 hours; Pro (Stripe) is unlimited. Available in German, English, French, Spanish, Italian, Turkish, Polish and Arabic (add ?lang=en etc.).`,
+    `> PDF Simpler (${base()}) is a German-first online PDF toolkit with ${Tools.TOOLS.length} tools. All processing happens locally in the user's browser – files are never uploaded to a server. The free plan gives 20 tasks per 24 hours without an account; Pro (Stripe) is unlimited. Available in German, English, French, Spanish, Italian, Turkish, Polish and Arabic (add ?lang=en etc.).`,
     '',
     '## Tools',
     ...Tools.TOOLS.map((x) => `- [${t('de', `tool.${x.id}.name`)} / ${t('en', `tool.${x.id}.name`)}](${base()}/${x.slug}): ${t('en', `tool.${x.id}.desc`)}`),
@@ -357,7 +357,7 @@ function llmsText() {
     '',
     '## Facts',
     '- Privacy: files are processed client-side (pdf-lib, pdf.js, tesseract.js in the browser); no file upload or storage.',
-    '- Price: free plan 20 tasks / rolling 24 h with a free account; Pro unlimited, monthly or yearly, cancel any time.',
+    '- Price: free plan 20 tasks / rolling 24 h, no account needed; Pro unlimited, monthly or yearly, cancel any time.',
     `- Pricing page: ${base()}/pricing.html`,
     '- Operator based in Germany; GDPR (DSGVO) compliant.',
     `- Contact: ${org.email} · ${base()}/kontakt · About: ${base()}/ueber-uns`,

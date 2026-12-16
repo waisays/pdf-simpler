@@ -289,13 +289,6 @@ I18N.add('en', {
 
 // ── Sign-up required for every task ──
 I18N.add('en', {
-  "footer.about": "PDF tools for everyone – fast, secure and right in your browser. Start with a free account.",
-  "home.eyebrow": "Free account · 20 tasks a day · your files stay with you",
-  "trust.noSignup": "Free account in 30 seconds",
-  "why.free.d": "With a free account you can do up to 20 tasks every 24 hours – no watermarks. Go Pro for unlimited use.",
-  "faq.1.a": "Yes. With a free account you can use every tool – up to 20 tasks within 24 hours, no watermarks. Signing up takes 30 seconds. If you need more, upgrade to Pro at any time (cancel monthly).",
-  "pricing.freeDesc": "For occasional tasks – with a free account.",
-  "cta.text": "Free account in 30 seconds – your files stay on your device.",
   "auth.registerLead": "Your free account gives you 20 tasks a day – upgrade to Pro any time.",
   "signup.title": "Sign up free & continue",
   "signup.text": "A free account gives you {limit} tasks a day. Your file stays loaded – you'll continue right away.",

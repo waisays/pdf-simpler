@@ -22,7 +22,7 @@ PDF Simpler ist ein SaaS: Die PDF-Verarbeitung läuft im Browser, der Node-Serve
 | `STRIPE_WEBHOOK_SECRET` | für Zahlungen | `whsec_…` (Webhook-URL: `https://pdfsimpler.com/api/stripe/webhook`, Ereignisse `checkout.session.completed`, `customer.subscription.*`) |
 | `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `MAIL_FROM` | für E-Mails | Hostinger-Postfach, z. B. `smtp.hostinger.com`, `465` |
 | `FREE_DAILY_LIMIT` / `FREE_WINDOW_HOURS` | nein | Standard `20` / `24` |
-| `REQUIRE_SIGNUP` | nein | Standard: Konto ist für jede Aufgabe nötig. `0` = Gäste dürfen das Gratis-Kontingent ohne Konto nutzen |
+| `REQUIRE_SIGNUP` | nein | Standard: Gäste nutzen das Gratis-Kontingent ohne Konto. `1` = Konto für jede Aufgabe nötig (dann auch die Werbetexte in `frontend/js/lang/*.js` und `frontend/index.html` anpassen) |
 | `GOOGLE_SITE_VERIFICATION` | nein | Code aus der Google Search Console (Methode „HTML-Tag“), wird als Meta-Tag ausgegeben |
 | `BING_SITE_VERIFICATION` | nein | Code aus Bing Webmaster Tools (Meta-Tag `msvalidate.01`) |
 | `INDEXNOW_KEY` | nein | Eigener IndexNow-Schlüssel (sonst der feste Schlüssel aus server/seo.js); nach jedem Deploy `npm run indexnow` |

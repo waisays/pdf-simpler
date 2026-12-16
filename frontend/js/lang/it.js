@@ -266,13 +266,6 @@ I18N.add('it', {
 
 // ── Sign-up required for every task ──
 I18N.add('it', {
-  "footer.about": "Strumenti PDF per tutti: veloci, sicuri e direttamente nel browser. Inizia con un account gratuito.",
-  "home.eyebrow": "Account gratuito · 20 attività al giorno · i file restano a te",
-  "trust.noSignup": "Account gratuito in 30 secondi",
-  "why.free.d": "Con un account gratuito svolgi fino a 20 attività ogni 24 ore, senza filigrana. Passa a Pro per l'uso illimitato.",
-  "faq.1.a": "Sì. Con un account gratuito usi tutti gli strumenti: fino a 20 attività in 24 ore, senza filigrana. La registrazione richiede 30 secondi. Se ti serve di più, passa a Pro quando vuoi (disdetta mensile).",
-  "pricing.freeDesc": "Per attività occasionali, con account gratuito.",
-  "cta.text": "Account gratuito in 30 secondi: i tuoi file restano sul tuo dispositivo.",
   "auth.registerLead": "Il tuo account gratuito ti dà 20 attività al giorno; passa a Pro quando vuoi.",
   "signup.title": "Registrati gratis e continua",
   "signup.text": "Un account gratuito ti dà {limit} attività al giorno. Il file resta caricato e continui subito.",

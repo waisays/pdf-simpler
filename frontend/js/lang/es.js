@@ -266,13 +266,6 @@ I18N.add('es', {
 
 // ── Sign-up required for every task ──
 I18N.add('es', {
-  "footer.about": "Herramientas PDF para todos: rápidas, seguras y en tu navegador. Empieza con una cuenta gratuita.",
-  "home.eyebrow": "Cuenta gratuita · 20 tareas al día · tus archivos se quedan contigo",
-  "trust.noSignup": "Cuenta gratuita en 30 segundos",
-  "why.free.d": "Con una cuenta gratuita haces hasta 20 tareas cada 24 horas, sin marcas de agua. Pásate a Pro para uso ilimitado.",
-  "faq.1.a": "Sí. Con una cuenta gratuita usas todas las herramientas: hasta 20 tareas en 24 horas, sin marcas de agua. Registrarse lleva 30 segundos. Si necesitas más, pásate a Pro cuando quieras (cancelable mensualmente).",
-  "pricing.freeDesc": "Para tareas ocasionales, con cuenta gratuita.",
-  "cta.text": "Cuenta gratuita en 30 segundos: tus archivos se quedan en tu dispositivo.",
   "auth.registerLead": "Tu cuenta gratuita te da 20 tareas al día; pásate a Pro cuando quieras.",
   "signup.title": "Regístrate gratis y continúa",
   "signup.text": "Una cuenta gratuita te da {limit} tareas al día. Tu archivo sigue cargado y continúas al instante.",

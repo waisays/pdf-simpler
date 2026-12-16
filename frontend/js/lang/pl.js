@@ -266,13 +266,6 @@ I18N.add('pl', {
 
 // ── Sign-up required for every task ──
 I18N.add('pl', {
-  "footer.about": "Narzędzia PDF dla każdego – szybkie, bezpieczne i w przeglądarce. Zacznij z darmowym kontem.",
-  "home.eyebrow": "Darmowe konto · 20 zadań dziennie · pliki zostają u Ciebie",
-  "trust.noSignup": "Darmowe konto w 30 sekund",
-  "why.free.d": "Z darmowym kontem wykonasz do 20 zadań na 24 godziny, bez znaku wodnego. Przejdź na Pro, aby korzystać bez limitu.",
-  "faq.1.a": "Tak. Z darmowym kontem korzystasz ze wszystkich narzędzi – do 20 zadań w ciągu 24 godzin, bez znaku wodnego. Rejestracja trwa 30 sekund. Potrzebujesz więcej? Przejdź na Pro w dowolnym momencie (wypowiedzenie co miesiąc).",
-  "pricing.freeDesc": "Do okazjonalnych zadań – z darmowym kontem.",
-  "cta.text": "Darmowe konto w 30 sekund – Twoje pliki zostają na Twoim urządzeniu.",
   "auth.registerLead": "Darmowe konto daje 20 zadań dziennie – w każdej chwili przejdź na Pro.",
   "signup.title": "Zarejestruj się za darmo i kontynuuj",
   "signup.text": "Darmowe konto daje {limit} zadań dziennie. Twój plik zostaje wczytany – kontynuujesz od razu.",

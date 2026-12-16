@@ -266,13 +266,6 @@ I18N.add('tr', {
 
 // ── Sign-up required for every task ──
 I18N.add('tr', {
-  "footer.about": "Herkes için PDF araçları – hızlı, güvenli ve doğrudan tarayıcınızda. Ücretsiz hesapla başlayın.",
-  "home.eyebrow": "Ücretsiz hesap · günde 20 işlem · dosyalarınız sizde kalır",
-  "trust.noSignup": "30 saniyede ücretsiz hesap",
-  "why.free.d": "Ücretsiz hesapla 24 saatte 20 işleme kadar yapabilirsiniz, filigran yok. Sınırsız kullanım için Pro'ya geçin.",
-  "faq.1.a": "Evet. Ücretsiz hesapla tüm araçları kullanırsınız – 24 saatte 20 işleme kadar, filigransız. Kayıt 30 saniye sürer. Daha fazlasına ihtiyacınız olursa istediğiniz zaman Pro'ya geçebilirsiniz (aylık iptal).",
-  "pricing.freeDesc": "Ara sıra yapılan işler için – ücretsiz hesapla.",
-  "cta.text": "30 saniyede ücretsiz hesap – dosyalarınız cihazınızda kalır.",
   "auth.registerLead": "Ücretsiz hesabınızla günde 20 işlem yaparsınız – istediğiniz zaman Pro'ya geçin.",
   "signup.title": "Ücretsiz kaydol ve devam et",
   "signup.text": "Ücretsiz hesapla günde {limit} işlem yaparsınız. Dosyanız yüklü kalır – hemen devam edersiniz.",

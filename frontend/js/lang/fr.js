@@ -266,13 +266,6 @@ I18N.add('fr', {
 
 // ── Sign-up required for every task ──
 I18N.add('fr', {
-  "footer.about": "Des outils PDF pour tous – rapides, sûrs et directement dans votre navigateur. Commencez avec un compte gratuit.",
-  "home.eyebrow": "Compte gratuit · 20 tâches par jour · vos fichiers restent chez vous",
-  "trust.noSignup": "Compte gratuit en 30 secondes",
-  "why.free.d": "Avec un compte gratuit, réalisez jusqu'à 20 tâches toutes les 24 heures, sans filigrane. Passez à Pro pour un usage illimité.",
-  "faq.1.a": "Oui. Avec un compte gratuit, vous utilisez tous les outils – jusqu'à 20 tâches en 24 heures, sans filigrane. L'inscription prend 30 secondes. Besoin de plus ? Passez à Pro à tout moment (résiliable chaque mois).",
-  "pricing.freeDesc": "Pour des tâches occasionnelles – avec un compte gratuit.",
-  "cta.text": "Compte gratuit en 30 secondes – vos fichiers restent sur votre appareil.",
   "auth.registerLead": "Votre compte gratuit vous donne 20 tâches par jour – passez à Pro quand vous voulez.",
   "signup.title": "Inscription gratuite et continuer",
   "signup.text": "Un compte gratuit vous donne {limit} tâches par jour. Votre fichier reste chargé – vous continuez immédiatement.",
