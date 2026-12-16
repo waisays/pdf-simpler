@@ -521,33 +521,62 @@
     return { files: [{ blob: pdfBlob(await savePdf(doc)), name: `${baseName(file.name)}_${t('file.edited')}.pdf` }] };
   };
 
-  // ── PDF editor: free text, date, tick / cross, cover-up boxes and form fields ──
-  /** Lists the fillable form fields of a PDF (AcroForm), for the editor's form panel. */
+  // ── PDF editor (Acrobat-style): text, edited text, marks, drawing, shapes, highlight, white-out,
+  //    real redaction, images / signatures, sticky notes, form fields and page tools ──
+  /** Lists the fillable form fields of a PDF (AcroForm) with their positions, for the editor. */
   ops.readForm = async (file) => {
     let doc;
     try { doc = await loadPdf(file); } catch (e) { return { __form: [] }; }
+    const pages = doc.getPages();
+    const refNo = (r) => (r && r.objectNumber != null ? r.objectNumber : -1);
+    const pageOf = (w) => {
+      const p = w.P && w.P();
+      if (p) { const i = pages.findIndex((pg) => refNo(pg.ref) === refNo(p)); if (i >= 0) return i; }
+      const ref = doc.context.getObjectRef(w.dict);
+      if (!ref) return -1;
+      return pages.findIndex((pg) => { const a = pg.node.Annots(); return !!a && a.asArray().some((x) => refNo(x) === ref.objectNumber); });
+    };
     const out = [];
     let fields = [];
     try { fields = doc.getForm().getFields(); } catch (e) { fields = []; }
     for (const f of fields.slice(0, 300)) {
       const name = f.getName();
       try {
-        if (f instanceof PDFLib.PDFTextField) out.push({ name, type: 'text', value: f.getText() || '', multiline: f.isMultiline(), readOnly: f.isReadOnly() });
-        else if (f instanceof PDFLib.PDFCheckBox) out.push({ name, type: 'check', value: f.isChecked(), readOnly: f.isReadOnly() });
-        else if (f instanceof PDFLib.PDFDropdown) out.push({ name, type: 'choice', value: (f.getSelected() || [])[0] || '', options: f.getOptions(), readOnly: f.isReadOnly() });
-        else if (f instanceof PDFLib.PDFOptionList) out.push({ name, type: 'choice', value: (f.getSelected() || [])[0] || '', options: f.getOptions(), readOnly: f.isReadOnly() });
-        else if (f instanceof PDFLib.PDFRadioGroup) out.push({ name, type: 'choice', value: f.getSelected() || '', options: f.getOptions(), readOnly: f.isReadOnly() });
+        let o = null;
+        if (f instanceof PDFLib.PDFTextField) {
+          const max = f.getMaxLength();
+          o = { name, type: 'text', value: f.getText() || '', multiline: f.isMultiline(), max: max || 0, comb: !!(max && f.isCombed()) };
+        } else if (f instanceof PDFLib.PDFCheckBox) o = { name, type: 'check', value: f.isChecked() };
+        else if (f instanceof PDFLib.PDFRadioGroup) o = { name, type: 'radio', value: f.getSelected() || '', options: f.getOptions() };
+        else if (f instanceof PDFLib.PDFDropdown || f instanceof PDFLib.PDFOptionList) o = { name, type: 'choice', value: (f.getSelected() || [])[0] || '', options: f.getOptions() };
+        if (!o || f.isReadOnly()) continue;
+        // widget rectangles as page fractions (top-left origin), only for upright pages
+        o.widgets = [];
+        f.acroField.getWidgets().forEach((w, k) => {
+          const pi = pageOf(w);
+          if (pi < 0 || pages[pi].getRotation().angle % 360) return;
+          const box = pages[pi].getCropBox();
+          const r = w.getRectangle();
+          o.widgets.push({ page: pi, k, x: (r.x - box.x) / box.width, y: 1 - (r.y + r.height - box.y) / box.height, w: r.width / box.width, h: r.height / box.height, hPt: r.height });
+        });
+        out.push(o);
       } catch (e) { /* skip broken field */ }
     }
-    return { __form: out.filter((f) => !f.readOnly) };
+    return { __form: out };
   };
 
   ops.editPdf = async ([file], o) => {
-    const items = (o.__items || []).filter((it) => it.type === 'cover' || String(it.text || '').trim());
+    const items = (o.__items || []).filter((it) => {
+      if (it.type === 'text') return String(it.text || '').trim() || it.bg;
+      if (it.type === 'note') return String(it.text || '').trim();
+      return true;
+    });
     const changes = (o.__form || []).filter((f) => f.changed);
-    if (!items.length && !changes.length) throw new UserError('err.nothingToEdit');
+    const pagesIn = o.__pages || null;
+    const pageChanged = !!pagesIn && pagesIn.some((p) => p.del || p.rot || p.src == null);
+    if (!items.length && !changes.length && !pageChanged) throw new UserError('err.nothingToEdit');
     const doc = await loadPdf(file);
-    // form fields first, so new text lands on top of them
+    // 1. form fields first, so new content lands on top of them
     if (changes.length) {
       const form = doc.getForm();
       const font = await embedUnicodeFont(doc, false);
@@ -555,36 +584,160 @@
         let f;
         try { f = form.getField(c.name); } catch (e) { continue; }
         try {
-          if (f instanceof PDFLib.PDFTextField) { const max = f.getMaxLength(); f.setText(max ? String(c.value).slice(0, max) : String(c.value)); }
+          if (f instanceof PDFLib.PDFTextField) {
+            const max = f.getMaxLength();
+            f.setText(max ? String(c.value).slice(0, max) : String(c.value));
+            // "auto" (0 Tf) or oversized fonts overflow small or combed boxes: pick a size that fits the box
+            const da = (f.acroField.getDefaultAppearance && f.acroField.getDefaultAppearance()) || '';
+            const m = /([\d.]+)\s+Tf/.exec(da);
+            const w = f.acroField.getWidgets()[0];
+            const h = w ? w.getRectangle().height : 14;
+            if (!m || Number(m[1]) === 0 || (!f.isMultiline() && Number(m[1]) > h * 0.8)) {
+              try { f.setFontSize(Math.max(6, Math.min(12, f.isMultiline() ? 10 : h * 0.62))); } catch (e) { /* keep auto */ }
+            }
+          }
           else if (f instanceof PDFLib.PDFCheckBox) { if (c.value) f.check(); else f.uncheck(); }
-          else if (f instanceof PDFLib.PDFDropdown || f instanceof PDFLib.PDFOptionList || f instanceof PDFLib.PDFRadioGroup) { if (c.value) f.select(c.value); }
+          else if (f instanceof PDFLib.PDFRadioGroup) { if (c.value) f.select(c.value); else f.clear(); }
+          else if (f instanceof PDFLib.PDFDropdown || f instanceof PDFLib.PDFOptionList) { if (c.value) f.select(c.value); else f.clear(); }
         } catch (e) { /* value not allowed for this field – leave it */ }
       }
       try { form.updateFieldAppearances(font); } catch (e) { /* keep the viewer's own appearance */ }
       if (o.flatten === 'yes') { try { form.flatten(); } catch (e) { /* some forms cannot be flattened */ } }
     }
+    // 2. page list: original pages (maybe rotated / deleted) plus inserted blank pages
+    const orig = doc.getPages();
+    const entries = pagesIn ? pagesIn.map((p) => ({ ...p })) : orig.map((_, i) => ({ key: i, src: i, rot: 0, del: false }));
+    if (!entries.some((en) => !en.del)) throw new UserError('err.allPagesDeleted');
+    let idx = 0;
+    for (const en of entries) {
+      if (en.src == null) en.pg = doc.insertPage(idx, [en.w || 595.28, en.h || 841.89]);
+      else en.pg = orig[en.src];
+      idx++;
+    }
+    for (const en of entries) if (en.rot) en.pg.setRotation(degrees((en.pg.getRotation().angle + en.rot) % 360));
+    // 3. real redaction: pages with blacked-out areas are rasterised, so the text underneath is gone
+    const redactKeys = new Set(items.filter((it) => it.type === 'redact').map((it) => it.page));
+    if (redactKeys.size) {
+      const pjs = await openPdfjs(file);
+      const S = 2.5;
+      for (const en of entries) {
+        if (!redactKeys.has(en.key) || en.src == null || en.del) continue;
+        const canvas = await renderPage(pjs, en.src + 1, S, en.rot);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#000';
+        items.filter((it) => it.type === 'redact' && it.page === en.key)
+          .forEach((it) => ctx.fillRect(it.x * canvas.width, it.y * canvas.height, it.w * canvas.width, it.h * canvas.height));
+        const jpg = await doc.embedJpg(await blobBytes(await canvasToBlob(canvas, 'image/jpeg', 0.9)));
+        const W = canvas.width / S, H = canvas.height / S;
+        const at = doc.getPages().indexOf(en.pg);
+        const np = doc.insertPage(at, [W, H]);
+        np.drawImage(jpg, { x: 0, y: 0, width: W, height: H });
+        doc.removePage(at + 1);
+        en.pg = np;
+        canvas.width = canvas.height = 0;
+      }
+    }
+    // 4. draw the items
+    const byKey = new Map(entries.map((en) => [en.key, en]));
     const fonts = {};
     const fontFor = async (bold) => (fonts[bold ? 'b' : 'r'] || (fonts[bold ? 'b' : 'r'] = await embedUnicodeFont(doc, bold)));
-    const pages = doc.getPages();
+    const images = {};
+    const imageFor = async (id) => {
+      if (images[id]) return images[id];
+      const src = (o.__images || {})[id];
+      if (!src) return null;
+      return (images[id] = src.type === 'jpg' ? await doc.embedJpg(src.bytes) : await doc.embedPng(src.bytes));
+    };
+    const { BlendMode, LineCapStyle, PDFHexString } = PDFLib;
     for (const it of items) {
-      const pg = pages[it.page];
-      if (!pg) continue;
-      const color = hexToRgb(it.color || (it.type === 'cover' ? '#ffffff' : '#111111'));
-      if (it.type === 'cover') {
-        const a = fracToPdf(pg, it.x, it.y);
-        const b = fracToPdf(pg, it.x + it.w, it.y + it.h);
-        pg.drawRectangle({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y), color, borderWidth: 0 });
-        continue;
+      const en = byKey.get(it.page);
+      if (!en || en.del) continue;
+      const pg = en.pg;
+      const P = (x, y) => fracToPdf(pg, x, y);
+      const box = pg.getCropBox();
+      const rot = ((pg.getRotation().angle % 360) + 360) % 360;
+      const dispW = rot % 180 ? box.height : box.width;
+      const dispH = rot % 180 ? box.width : box.height;
+      const rectOf = (x, y, w, h) => {
+        const a = P(x, y), b = P(x + w, y + h);
+        return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y) };
+      };
+      const color = hexToRgb(it.color || '#111111');
+      const lw = Math.max(0.25, Math.min(40, Number(it.width) || 2));
+      switch (it.type) {
+        case 'cover':
+        case 'redact':
+          pg.drawRectangle({ ...rectOf(it.x, it.y, it.w, it.h), color: hexToRgb(it.type === 'redact' ? '#000000' : it.color || '#ffffff'), borderWidth: 0 });
+          break;
+        case 'highlight':
+          pg.drawRectangle({ ...rectOf(it.x, it.y, it.w, it.h), color: hexToRgb(it.color || '#ffeb3b'), opacity: 0.4, blendMode: BlendMode.Multiply, borderWidth: 0 });
+          break;
+        case 'rect':
+          pg.drawRectangle({ ...rectOf(it.x, it.y, it.w, it.h), borderColor: color, borderWidth: lw, ...(it.fill ? { color: hexToRgb(it.fill) } : {}) });
+          break;
+        case 'ellipse': {
+          const c = P(it.x + it.w / 2, it.y + it.h / 2);
+          const rx = (it.w * dispW) / 2, ry = (it.h * dispH) / 2;
+          pg.drawEllipse({ x: c.x, y: c.y, xScale: rot % 180 ? ry : rx, yScale: rot % 180 ? rx : ry, borderColor: color, borderWidth: lw, ...(it.fill ? { color: hexToRgb(it.fill) } : {}) });
+          break;
+        }
+        case 'line':
+        case 'arrow': {
+          const a = P(it.x1, it.y1), b = P(it.x2, it.y2);
+          pg.drawLine({ start: { x: a.x, y: a.y }, end: { x: b.x, y: b.y }, thickness: lw, color, lineCap: LineCapStyle.Round });
+          if (it.type === 'arrow') {
+            const ang = Math.atan2(b.y - a.y, b.x - a.x);
+            const len = Math.max(8, lw * 4);
+            [Math.PI * 0.85, -Math.PI * 0.85].forEach((d) => pg.drawLine({ start: { x: b.x, y: b.y }, end: { x: b.x + len * Math.cos(ang + d), y: b.y + len * Math.sin(ang + d) }, thickness: lw, color, lineCap: LineCapStyle.Round }));
+          }
+          break;
+        }
+        case 'ink': {
+          const pts = (it.pts || []).map(([x, y]) => P(x, y));
+          if (pts.length < 2) break;
+          const d = pts.map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(2)} ${(-q.y).toFixed(2)}`).join(' ');
+          pg.drawSvgPath(d, { x: 0, y: 0, borderColor: color, borderWidth: lw, borderLineCap: LineCapStyle.Round });
+          break;
+        }
+        case 'image': {
+          const img = await imageFor(it.img);
+          if (!img) break;
+          const org = P(it.x, it.y + it.h); // bottom-left corner as displayed
+          pg.drawImage(img, { x: org.x, y: org.y, width: it.w * dispW, height: it.h * dispH, rotate: degrees(rot) });
+          break;
+        }
+        case 'note': {
+          const a = P(it.x, it.y);
+          const c = hexToRgb(it.color || '#ffcc00');
+          const annot = doc.context.obj({
+            Type: 'Annot', Subtype: 'Text', Rect: [a.x, a.y - 20, a.x + 20, a.y], Contents: PDFHexString.fromText(String(it.text)),
+            T: PDFHexString.fromText('PDF Simpler'), Name: 'Comment', C: [c.red, c.green, c.blue], F: 4, Open: false,
+            M: PDFHexString.fromText(new Date().toISOString()),
+          });
+          pg.node.addAnnot(doc.context.register(annot));
+          break;
+        }
+        case 'text': {
+          if (it.bg) pg.drawRectangle({ ...rectOf(it.bg.x, it.bg.y, it.bg.w, it.bg.h), color: hexToRgb(it.bg.color || '#ffffff'), borderWidth: 0 });
+          if (!String(it.text || '').trim()) break;
+          const font = await fontFor(!!it.bold);
+          const size = Math.max(4, Math.min(144, Number(it.size) || 12));
+          const safe = (str) => Array.from(str).map((ch) => { try { font.encodeText(ch); return ch; } catch (_) { return '?'; } }).join('');
+          const { x, y } = P(it.x, it.y);
+          const rad = (rot * Math.PI) / 180;
+          String(it.text).split(/\r?\n/).forEach((line, k) => {
+            const off = size * 0.8 + k * size * 1.25; // first baseline just below the top-left corner
+            pg.drawText(safe(line), { x: x + off * Math.sin(rad), y: y - off * Math.cos(rad), size, font, color, rotate: degrees(rot) });
+          });
+          break;
+        }
+        default: break;
       }
-      const font = await fontFor(!!it.bold);
-      const size = Math.max(4, Math.min(144, Number(it.size) || 12));
-      const safe = (str) => Array.from(str).map((ch) => { try { font.encodeText(ch); return ch; } catch (_) { return '?'; } }).join('');
-      const { x, y, rot } = fracToPdf(pg, it.x, it.y);
-      const rad = (rot * Math.PI) / 180;
-      String(it.text).split(/\r?\n/).forEach((line, k) => {
-        const off = size * 0.8 + k * size * 1.25; // first baseline just below the top-left corner
-        pg.drawText(safe(line), { x: x + off * Math.sin(rad), y: y - off * Math.cos(rad), size, font, color, rotate: degrees(rot) });
-      });
+    }
+    // 5. remove deleted pages
+    for (const en of entries.filter((e) => e.del)) {
+      const at = doc.getPages().indexOf(en.pg);
+      if (at >= 0) doc.removePage(at);
     }
     return { files: [{ blob: pdfBlob(await savePdf(doc)), name: `${baseName(file.name)}_${t('file.edited')}.pdf` }] };
   };

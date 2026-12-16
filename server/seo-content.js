@@ -140,11 +140,13 @@ module.exports = {
   },
   'edit-pdf': {
     de: { kw: 'PDF bearbeiten', title: 'PDF bearbeiten & Formular ausfüllen – kostenlos online',
-      intro: 'Bearbeiten Sie PDFs direkt im Browser: Text, Datum, Häkchen ✓ oder Kreuz ✗ an jede Stelle setzen, Bereiche weiß abdecken und PDF-Formulare (z. B. Anträge, Nachweise, Verträge) Feld für Feld ausfüllen. ' + PRIV_DE,
+      intro: 'Der kostenlose PDF-Editor wie im Acrobat – direkt im Browser: vorhandenen Text ändern, Text, Datum, Häkchen ✓ oder Kreuz ✗ einfügen, frei zeichnen, markieren, Rechtecke, Pfeile, Bilder und Unterschrift einfügen, Kommentare anheften, Inhalte endgültig schwärzen, PDF-Formulare (auch Kästchenfelder) direkt auf der Seite ausfüllen sowie Seiten drehen, einfügen und löschen. ' + PRIV_DE,
       faq: [
         ['Wie bearbeite ich ein PDF kostenlos?', 'PDF öffnen, Werkzeug wählen (Text, Datum, Häkchen, Abdecken) und auf die gewünschte Stelle klicken. Elemente lassen sich verschieben, Größe und Farbe sind frei wählbar. Danach „PDF speichern“.'],
         ['Kann ich PDF-Formulare ausfüllen?', 'Ja. Ausfüllbare Felder werden automatisch erkannt und rechts als Liste angezeigt. Bei Formularen ohne Felder setzen Sie Text einfach per Klick auf die Linien.'],
         ['Kann ich ein Datum oder Häkchen einfügen?', 'Ja, das Werkzeug „Datum“ setzt das heutige Datum (TT.MM.JJJJ), „Häkchen“ und „Kreuz“ markieren Kästchen.'],
+        ['Kann ich vorhandenen Text im PDF ändern?', 'Ja. Wählen Sie „Text bearbeiten“ und klicken Sie auf eine Textzeile – der Originaltext wird abgedeckt und durch Ihren Text in gleicher Größe ersetzt.'],
+        ['Wird beim Schwärzen der Text wirklich entfernt?', 'Ja. Seiten mit Schwärzungen werden beim Speichern als Bild neu erzeugt, der geschwärzte Inhalt ist danach nicht mehr im PDF enthalten.'],
         ['Werden meine Dateien hochgeladen?', 'Nein, die Bearbeitung läuft vollständig in Ihrem Browser.'],
       ] },
     en: { kw: 'Edit PDF', title: 'Edit PDF & fill PDF forms – free online editor',

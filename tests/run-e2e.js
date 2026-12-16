@@ -52,6 +52,13 @@ async function makeFixtures(page) {
 }
 
 const F = {};
+const tool = (p, m) => p.click(`.ed-tool[data-mode="${m}"]`);
+async function clickFrac(p, x, y) { const b = await p.locator('.ed-canvas').boundingBox(); await p.mouse.click(b.x + x * b.width, b.y + y * b.height); }
+async function dragFrac(p, x0, y0, x1, y1) {
+  const b = await p.locator('.ed-canvas').boundingBox();
+  await p.mouse.move(b.x + x0 * b.width, b.y + y0 * b.height); await p.mouse.down();
+  await p.mouse.move(b.x + x1 * b.width, b.y + y1 * b.height, { steps: 6 }); await p.mouse.up();
+}
 const file = (name, mimeType, key) => ({ name, mimeType, buffer: F[key] });
 
 const CASES = [
@@ -77,25 +84,44 @@ const CASES = [
     await p.click('.placer-canvas', { position: { x: 100, y: 100 } });
   }, expect: { pdfPages: 3 } },
   { id: 'edit-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => {
-    await p.waitForSelector('.placer-canvas');
-    await p.click('.placer-canvas', { position: { x: 80, y: 120 } });
+    await p.setViewportSize({ width: 1280, height: 1800 });
+    await p.waitForSelector('.ed-canvas');
+    await tool(p, 'text'); await clickFrac(p, 0.15, 0.3);
     await p.fill('#ed-text', 'Müller ✓ Größe');
-    await p.click('.ed-tool[data-mode="date"]');
-    await p.click('.placer-canvas', { position: { x: 80, y: 200 } });
-    await p.click('.ed-tool[data-mode="check"]');
-    await p.click('.placer-canvas', { position: { x: 300, y: 200 } });
-    await p.click('.ed-tool[data-mode="cover"]');
-    await p.setViewportSize({ width: 1280, height: 1600 });
-    const box = await p.locator('.placer-canvas').boundingBox();
-    await p.mouse.move(box.x + 50, box.y + 300); await p.mouse.down(); await p.mouse.move(box.x + 200, box.y + 340, { steps: 4 }); await p.mouse.up();
-    const n = await p.locator('.ed-item').count();
+    await tool(p, 'date'); await clickFrac(p, 0.15, 0.4);
+    await tool(p, 'check'); await clickFrac(p, 0.5, 0.4);
+    await tool(p, 'cover'); await dragFrac(p, 0.1, 0.5, 0.4, 0.55);
+    await tool(p, 'ink'); await dragFrac(p, 0.1, 0.6, 0.5, 0.7);
+    await tool(p, 'rect'); await dragFrac(p, 0.55, 0.6, 0.8, 0.7);
+    await tool(p, 'ellipse'); await dragFrac(p, 0.55, 0.75, 0.8, 0.85);
+    await tool(p, 'arrow'); await dragFrac(p, 0.1, 0.8, 0.4, 0.9);
+    await tool(p, 'highlight'); await dragFrac(p, 0.08, 0.08, 0.9, 0.12);
+    await tool(p, 'note'); await clickFrac(p, 0.9, 0.2); await p.fill('#ed-text', 'Bitte prüfen');
+    const n = await p.locator('#placer-overlay [data-i]').count();
+    if (n !== 10) throw new Error('expected 10 editor items, got ' + n);
+    await p.click('#ed-undo'); await p.click('#ed-redo');
+    await p.click('.ed-pagebar button[title="Leere Seite einfügen"]');
+    await p.waitForFunction(() => /Seite 2 von 4/.test(document.querySelector('.ed-pageno').textContent));
+    await p.waitForSelector('.ed-canvas');
+    await tool(p, 'text'); await clickFrac(p, 0.2, 0.2); await p.fill('#ed-text', 'Neue Seite');
     await p.setViewportSize({ width: 1280, height: 720 });
-    if (n !== 4) throw new Error('expected 4 editor items, got ' + n);
-  }, expect: { pdfPages: 3, pdfText: 'Müller' } },
+  }, expect: { pdfPages: 4, pdfText: 'Müller' } },
+  { id: 'edit-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => {
+    await p.setViewportSize({ width: 1280, height: 1800 });
+    await p.waitForSelector('.ed-canvas');
+    await tool(p, 'edittext'); await clickFrac(p, 0.2, (842 - 768) / 842);
+    await p.waitForSelector('.ed-item.text.editing');
+    const txt = await p.textContent('.ed-item.text.editing');
+    if (!/Dokument A Seite 1/.test(txt)) throw new Error('edit text picked: ' + txt);
+    await p.keyboard.press('Control+A'); await p.keyboard.type('Neuer Titel');
+    await p.keyboard.press('Escape');
+    await tool(p, 'redact'); await dragFrac(p, 0.05, (842 - 716) / 842, 0.95, (842 - 694) / 842);
+    await p.setViewportSize({ width: 1280, height: 720 });
+  }, expect: { pdfPages: 3, pdfText: 'Neuer Titel', pdfTextNot: 'Absatz' } },
   { id: 'edit-pdf', files: () => [file('form.pdf', 'application/pdf', 'form')], before: async (p) => {
-    await p.waitForSelector('.ed-form');
-    await p.fill('#ed-f-0', 'Erika Mustermann');
-    await p.check('#ed-f-1');
+    await p.waitForSelector('#ed-w-0-0');
+    await p.fill('#ed-w-0-0', 'Erika Mustermann');
+    await p.check('#ed-w-1-0');
   }, expect: { pdfPages: 1, form: { Name: 'Erika Mustermann', Zustimmung: true } } },
   { id: 'watermark-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3 } },
   { id: 'page-numbers', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3 } },
@@ -161,7 +187,7 @@ async function run() {
               const d = exp.encrypted ? await PDFLib.PDFDocument.load(buf, { password: exp.encrypted }) : await PDFLib.PDFDocument.load(buf);
               out.pages = d.getPageCount();
               if (exp.form) { out.form = {}; for (const f of d.getForm().getFields()) out.form[f.getName()] = f.getText ? f.getText() : f.isChecked ? f.isChecked() : null; }
-              if (exp.pdfText) { const doc = await Engine.openPdfjs(new Blob([buf])); const tc = await (await doc.getPage(1)).getTextContent(); out.pdfText = tc.items.map((i) => i.str).join(' '); }
+              if (exp.pdfText || exp.pdfTextNot) { const doc = await Engine.openPdfjs(new Blob([buf])); const tc = await (await doc.getPage(1)).getTextContent(); out.pdfText = tc.items.map((i) => i.str).join(' '); }
             } catch (e) { out.pdfError = String(e.message || e); }
             if (exp.encrypted) { try { await PDFLib.PDFDocument.load(buf); out.openWithoutPw = true; } catch (e) { out.openWithoutPw = false; } }
           }
@@ -172,6 +198,7 @@ async function run() {
       const e = c.expect;
       if (e.pdfPages != null && info.pages !== e.pdfPages) throw new Error(`expected ${e.pdfPages} pages, got ${info.pages} ${info.pdfError || ''}`);
       if (e.form) for (const [k, v] of Object.entries(e.form)) if (!info.form || info.form[k] !== v) throw new Error(`form ${k}: ${JSON.stringify(info.form)}`);
+      if (e.pdfTextNot && (info.pdfText || '').includes(e.pdfTextNot)) throw new Error(`pdf text should not contain "${e.pdfTextNot}"`);
       if (e.pdfText && !(info.pdfText || '').includes(e.pdfText)) throw new Error(`pdf text missing "${e.pdfText}": ${(info.pdfText || info.pdfError || '').slice(0, 80)}`);
       if (e.files != null && info.files !== e.files) throw new Error(`expected ${e.files} files, got ${info.files}`);
       if (e.text && !info.text.includes(e.text)) throw new Error(`text missing "${e.text}": ${info.text.slice(0, 80)}`);
