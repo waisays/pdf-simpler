@@ -49,8 +49,13 @@ router.post('/checkout', requireUser, async (req, res, next) => {
           unit_amount: interval === 'year' ? config.priceYearly : config.priceMonthly,
           recurring: { interval },
           product_data: { name: interval === 'year' ? 'PDF Simpler Pro (jährlich)' : 'PDF Simpler Pro (monatlich)' },
+          tax_behavior: 'inclusive',
         },
+        ...(config.stripe.taxRateId ? { tax_rates: [config.stripe.taxRateId] } : {}),
       }],
+      // Business customers can enter their VAT ID; it is printed on their invoice.
+      tax_id_collection: { enabled: true },
+      customer_update: { name: 'auto', address: 'auto' },
       allow_promotion_codes: true,
       billing_address_collection: 'auto',
       locale: ['de', 'en', 'fr', 'es', 'it', 'pl', 'tr'].includes(req.user.lang) ? req.user.lang : 'auto',
