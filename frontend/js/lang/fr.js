@@ -293,3 +293,34 @@ I18N.add('fr', { 'seo.howEasy': 'simple et rapide' });
 I18N.add('fr', { 'footer.guides': 'Guides (allemand)' });
 I18N.add('fr', { 'footer.aboutUs': "À propos", 'footer.contact': "Contact" });
 I18N.add('fr', { 'footer.apps': "Autres applis", 'footer.appInvoice': "Générateur de factures (allemand)", 'footer.appCv': "CV et candidature (allemand)" });
+
+// ── PDF editor ──
+I18N.add('fr', {
+  "tool.edit-pdf.name": "Modifier un PDF",
+  "tool.edit-pdf.desc": "Ajoutez texte, date, coches ✓ et masquage partout – et remplissez les formulaires PDF.",
+  "tool.edit-pdf.action": "Enregistrer le PDF",
+  "tool.edit-pdf.step": "Choisissez un outil et cliquez à l’endroit voulu.",
+  "opt.flatten": "Aplatir le formulaire (non modifiable)",
+  "help.flatten": "Les champs remplis sont intégrés au contenu de la page.",
+  "ed.tools": "Outils",
+  "ed.typeHere": "Saisir du texte …",
+  "ed.selected": "Élément sélectionné",
+  "ed.coverBox": "Masquage",
+  "ed.coverNote": "Masque visuellement la zone ; le texte d’origine reste dans le PDF.",
+  "ed.delete": "Supprimer",
+  "ed.selectHint": "Cliquez sur un élément pour le modifier.",
+  "ed.startHint": "Choisissez un outil puis cliquez dans le document.",
+  "ed.count": "{n} élément(s) ajouté(s)",
+  "ed.formFields": "Champs de formulaire ({n})",
+  "err.nothingToEdit": "Ajoutez d’abord un texte, une date ou une coche – ou remplissez un champ.",
+  "ed.text": "Texte",
+  "ed.hint.text": "Cliquez sur la page pour ajouter du texte. Les éléments se déplacent.",
+  "ed.date": "Date",
+  "ed.hint.date": "Cliquez là où la date du jour doit apparaître.",
+  "ed.check": "Coche",
+  "ed.hint.check": "Cliquez sur une case pour ajouter une coche ✓.",
+  "ed.cross": "Croix",
+  "ed.hint.cross": "Cliquez sur une case pour ajouter une croix ✗.",
+  "ed.cover": "Masquer",
+  "ed.hint.cover": "Tracez un rectangle pour masquer en blanc.",
+});

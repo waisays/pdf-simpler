@@ -138,6 +138,23 @@ module.exports = {
         ['Can I sign with my finger on a phone?', 'Yes, the signature pad works on touch screens.'],
       ] },
   },
+  'edit-pdf': {
+    de: { kw: 'PDF bearbeiten', title: 'PDF bearbeiten & Formular ausfüllen – kostenlos online',
+      intro: 'Bearbeiten Sie PDFs direkt im Browser: Text, Datum, Häkchen ✓ oder Kreuz ✗ an jede Stelle setzen, Bereiche weiß abdecken und PDF-Formulare (z. B. Anträge, Nachweise, Verträge) Feld für Feld ausfüllen. ' + PRIV_DE,
+      faq: [
+        ['Wie bearbeite ich ein PDF kostenlos?', 'PDF öffnen, Werkzeug wählen (Text, Datum, Häkchen, Abdecken) und auf die gewünschte Stelle klicken. Elemente lassen sich verschieben, Größe und Farbe sind frei wählbar. Danach „PDF speichern“.'],
+        ['Kann ich PDF-Formulare ausfüllen?', 'Ja. Ausfüllbare Felder werden automatisch erkannt und rechts als Liste angezeigt. Bei Formularen ohne Felder setzen Sie Text einfach per Klick auf die Linien.'],
+        ['Kann ich ein Datum oder Häkchen einfügen?', 'Ja, das Werkzeug „Datum“ setzt das heutige Datum (TT.MM.JJJJ), „Häkchen“ und „Kreuz“ markieren Kästchen.'],
+        ['Werden meine Dateien hochgeladen?', 'Nein, die Bearbeitung läuft vollständig in Ihrem Browser.'],
+      ] },
+    en: { kw: 'Edit PDF', title: 'Edit PDF & fill PDF forms – free online editor',
+      intro: 'Edit PDFs in your browser: place text, dates, ticks ✓ or crosses ✗ anywhere, white-out areas and fill in PDF forms field by field. ' + PRIV_EN,
+      faq: [
+        ['How do I edit a PDF for free?', 'Open the PDF, pick a tool (text, date, tick, white-out) and click the spot. Items can be dragged; size and colour are adjustable. Then click “Save PDF”.'],
+        ['Can I fill in PDF forms?', 'Yes. Fillable fields are detected automatically and listed in the side panel. For forms without fields, just click on the lines to type.'],
+        ['Are my files uploaded?', 'No, editing runs entirely in your browser.'],
+      ] },
+  },
   'add-text': {
     de: { kw: 'Text in PDF einfügen', title: 'Text in PDF einfügen – PDF beschriften & ausfüllen, kostenlos',
       intro: 'Formular ohne Eingabefelder? Schreiben Sie Text an jede beliebige Stelle Ihres PDFs – mit frei wählbarer Größe, Farbe und Fettdruck, auch mit Umlauten und Sonderzeichen. ' + PRIV_DE,

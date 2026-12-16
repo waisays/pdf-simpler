@@ -293,3 +293,34 @@ I18N.add('es', { 'seo.howEasy': 'rápido y fácil' });
 I18N.add('es', { 'footer.guides': 'Guías (alemán)' });
 I18N.add('es', { 'footer.aboutUs': "Sobre nosotros", 'footer.contact': "Contacto" });
 I18N.add('es', { 'footer.apps': "Más apps", 'footer.appInvoice': "Generador de facturas (alemán)", 'footer.appCv': "CV y solicitud (alemán)" });
+
+// ── PDF editor ──
+I18N.add('es', {
+  "tool.edit-pdf.name": "Editar PDF",
+  "tool.edit-pdf.desc": "Añade texto, fechas, marcas ✓ y tapado en cualquier lugar, y rellena formularios PDF.",
+  "tool.edit-pdf.action": "Guardar PDF",
+  "tool.edit-pdf.step": "Elige una herramienta y haz clic en el documento.",
+  "opt.flatten": "Aplanar formulario (ya no editable)",
+  "help.flatten": "Los campos rellenados se integran en la página.",
+  "ed.tools": "Herramientas",
+  "ed.typeHere": "Escribe texto …",
+  "ed.selected": "Elemento seleccionado",
+  "ed.coverBox": "Tapado",
+  "ed.coverNote": "Tapa la zona visualmente; el texto original sigue en el PDF.",
+  "ed.delete": "Eliminar",
+  "ed.selectHint": "Haz clic en un elemento para editarlo.",
+  "ed.startHint": "Elige una herramienta y haz clic en el documento.",
+  "ed.count": "{n} elemento(s) añadido(s)",
+  "ed.formFields": "Campos de formulario ({n})",
+  "err.nothingToEdit": "Añade primero un texto, una fecha o una marca, o rellena un campo.",
+  "ed.text": "Texto",
+  "ed.hint.text": "Haz clic en la página para añadir texto. Los elementos se pueden mover.",
+  "ed.date": "Fecha",
+  "ed.hint.date": "Haz clic donde debe ir la fecha de hoy.",
+  "ed.check": "Marca",
+  "ed.hint.check": "Haz clic en una casilla para marcarla ✓.",
+  "ed.cross": "Cruz",
+  "ed.hint.cross": "Haz clic en una casilla para poner una cruz ✗.",
+  "ed.cover": "Tapar",
+  "ed.hint.cover": "Arrastra un rectángulo para tapar en blanco.",
+});

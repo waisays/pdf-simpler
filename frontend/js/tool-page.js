@@ -43,6 +43,8 @@ App.ready.then(async () => {
     place: null,     // {page, x, y}
     signature: null, // Uint8Array png
     pdf: null,       // pdf.js doc for previews
+    items: [],       // editor: [{type:'text'|'cover', page, x, y, w, h, text, size, color, bold}]
+    sel: -1,         // editor: selected item
   };
   (tool.options || []).forEach((o) => {
     state.values[o.key] = o.i18nDefault && I18N.has(o.i18nDefault) ? t(o.i18nDefault) : o.default;
@@ -77,7 +79,7 @@ App.ready.then(async () => {
     if (ok.length < list.length) toast(t('err.wrongType'), 'error');
     if (!ok.length) return;
     state.files = tool.multiple ? state.files.concat(ok) : [ok[0]];
-    state.place = null; state.grid = null;
+    state.place = null; state.grid = null; state.items = []; state.sel = -1; state.pdf = null;
     if (tool.prefill && Engine.ops[tool.prefill]) Object.assign(state.values, await Engine.ops[tool.prefill](state.files[0]));
     await renderWork();
   }
@@ -88,6 +90,7 @@ App.ready.then(async () => {
     const main = $('#work-main');
     main.innerHTML = '';
     if (tool.pageGrid) await renderPageGrid(main);
+    else if (tool.editor) await renderEditor(main);
     else if (tool.placer) await renderPlacer(main);
     else renderFileList(main);
     renderOptions();
@@ -127,6 +130,7 @@ App.ready.then(async () => {
 
   // ── Options ──
   function visible(o) {
+    if (o.key === 'flatten' && tool.editor && !(state.values.__form || []).length) return false;
     if (!o.showIf) return true;
     return Object.entries(o.showIf).every(([k, v]) => (Array.isArray(v) ? v.includes(state.values[k]) : state.values[k] === v));
   }
@@ -163,6 +167,7 @@ App.ready.then(async () => {
       control.addEventListener(o.type === 'select' ? 'change' : 'input', sync);
       box.append(el('div', { class: 'field' }, label, control, o.help ? el('small', { class: 'help', text: t(o.help) }) : null));
     });
+    if (tool.editor) box.append(editorPanel());
     if (tool.placer === 'signature') {
       box.append(el('button', { class: 'btn btn-ghost full', onclick: openSignaturePad, text: state.signature ? '✍️ ' + t('sign.change') : '✍️ ' + t('sign.create') }));
     }
@@ -296,6 +301,189 @@ App.ready.then(async () => {
     if (tool.placer === 'signature' && !state.signature) openSignaturePad();
   }
 
+  // ── Editor (text, date, tick / cross, cover-up, form fields) ──
+  let edMode = 'text';
+  const ED_MODES = [['text', 'T'], ['date', '📅'], ['check', '✓'], ['cross', '✗'], ['cover', '▭']];
+  const today = () => new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const ptSize = () => ({ w: placerCanvas.width / 1.5, h: placerCanvas.height / 1.5 });
+
+  async function renderEditor(main) {
+    let pdf;
+    try { pdf = await ensurePdf(); } catch (e) { return fail(e); }
+    const n = pdf.numPages;
+    placerPage = Math.min(placerPage, n - 1);
+    const go = (d) => { placerPage += d; state.sel = -1; renderWork(); };
+    const toolbar = el('div', { class: 'ed-toolbar', role: 'toolbar', 'aria-label': t('ed.tools') },
+      ...ED_MODES.map(([m, ic]) => el('button', { type: 'button', class: 'ed-tool' + (edMode === m ? ' active' : ''), 'data-mode': m, 'aria-pressed': String(edMode === m),
+        onclick: () => { edMode = m; main.querySelectorAll('.ed-tool').forEach((b) => { const on = b.dataset.mode === m; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); }); hint.textContent = t('ed.hint.' + m); } },
+      el('span', { class: 'ed-ic', 'aria-hidden': 'true', text: ic }), el('span', { text: t('ed.' + m) }))));
+    const hint = el('p', { class: 'hint ed-hint', text: t('ed.hint.' + edMode) });
+    const nav = el('div', { class: 'placer-nav' },
+      el('button', { class: 'icon-btn', disabled: placerPage === 0, 'aria-label': t('ui.prevPage'), onclick: () => go(-1) }, '◀'),
+      el('span', { text: t('ui.pageOf', { n: placerPage + 1, total: n }) }),
+      el('button', { class: 'icon-btn', disabled: placerPage >= n - 1, 'aria-label': t('ui.nextPage'), onclick: () => go(1) }, '▶'));
+    const stage = el('div', { class: 'placer-stage ed-stage' }, el('div', { class: 'spinner' }));
+    main.append(toolbar, hint, nav, stage);
+    const canvas = await Engine.renderPage(pdf, placerPage + 1, 1.5);
+    canvas.className = 'placer-canvas';
+    placerCanvas = canvas;
+    const overlay = el('div', { class: 'placer-overlay', id: 'placer-overlay' });
+    stage.replaceChildren(canvas, overlay);
+
+    const frac = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) };
+    };
+    let drag = null;
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const p = frac(e);
+      const hit = e.target.closest('.ed-item');
+      stage.setPointerCapture(e.pointerId);
+      if (hit) {
+        const i = Number(hit.dataset.i);
+        const it = state.items[i];
+        state.sel = i;
+        drag = { kind: 'move', i, dx: p.x - it.x, dy: p.y - it.y, moved: false };
+        drawItems(); renderOptions();
+        return;
+      }
+      if (edMode === 'cover') { drag = { kind: 'cover', x0: p.x, y0: p.y }; return; }
+      const sz = ptSize();
+      const mark = edMode === 'check' || edMode === 'cross';
+      const size = mark ? 16 : 12;
+      const it = { type: 'text', page: placerPage, x: p.x, y: p.y, size, color: mark ? '#0a7d2c' : '#111111', bold: false,
+        text: edMode === 'date' ? today() : edMode === 'check' ? '✓' : edMode === 'cross' ? '✗' : '' };
+      if (edMode === 'cross') it.color = '#c00000';
+      if (mark) { it.x = Math.max(0, p.x - (0.32 * size) / sz.w); it.y = Math.max(0, p.y - (0.6 * size) / sz.h); }
+      else it.y = Math.max(0, p.y - (0.6 * size) / sz.h);
+      state.items.push(it);
+      state.sel = state.items.length - 1;
+      drawItems(); renderOptions();
+      if (edMode === 'text') { const ta = $('#ed-text'); if (ta) ta.focus(); }
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const p = frac(e);
+      if (drag.kind === 'move') {
+        const it = state.items[drag.i];
+        it.x = Math.max(0, Math.min(1 - (it.w || 0), p.x - drag.dx));
+        it.y = Math.max(0, Math.min(1 - (it.h || 0), p.y - drag.dy));
+        drag.moved = true;
+        drawItems();
+      } else {
+        drag.x1 = p.x; drag.y1 = p.y;
+        drawItems(drag);
+      }
+    });
+    const end = () => {
+      if (drag && drag.kind === 'cover' && drag.x1 != null) {
+        const x = Math.min(drag.x0, drag.x1), y = Math.min(drag.y0, drag.y1), w = Math.abs(drag.x1 - drag.x0), h = Math.abs(drag.y1 - drag.y0);
+        if (w > 0.004 && h > 0.003) {
+          state.items.push({ type: 'cover', page: placerPage, x, y, w, h, color: '#ffffff' });
+          state.sel = state.items.length - 1;
+          renderOptions();
+        }
+      }
+      drag = null;
+      drawItems();
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+    drawItems();
+  }
+
+  function drawItems(draft) {
+    const ov = $('#placer-overlay');
+    if (!ov || !placerCanvas) return;
+    ov.innerHTML = '';
+    const W = placerCanvas.getBoundingClientRect().width || placerCanvas.width;
+    const ptToPx = W / (placerCanvas.width / 1.5);
+    state.items.forEach((it, i) => {
+      if (it.page !== placerPage) return;
+      const style = `left:${it.x * 100}%;top:${it.y * 100}%`;
+      const cls = 'ed-item' + (i === state.sel ? ' sel' : '');
+      if (it.type === 'cover') {
+        ov.append(el('div', { class: cls + ' cover', 'data-i': i, style: `${style};width:${it.w * 100}%;height:${it.h * 100}%;background:${it.color}` }));
+      } else {
+        ov.append(el('div', { class: cls + ' txt' + (it.text ? '' : ' empty'), 'data-i': i,
+          style: `${style};font-size:${it.size * ptToPx}px;color:${it.color};font-weight:${it.bold ? 700 : 400}`, text: it.text || t('ed.typeHere') }));
+      }
+    });
+    if (draft && draft.x1 != null) {
+      ov.append(el('div', { class: 'ed-item cover draft', style: `left:${Math.min(draft.x0, draft.x1) * 100}%;top:${Math.min(draft.y0, draft.y1) * 100}%;width:${Math.abs(draft.x1 - draft.x0) * 100}%;height:${Math.abs(draft.y1 - draft.y0) * 100}%` }));
+    }
+  }
+
+  function editorPanel() {
+    const wrap = el('div', { class: 'ed-panel' });
+    const it = state.items[state.sel];
+    if (it) {
+      const del = () => { state.items.splice(state.sel, 1); state.sel = -1; drawItems(); renderOptions(); };
+      const box = el('div', { class: 'ed-props' }, el('h3', { text: t(it.type === 'cover' ? 'ed.coverBox' : 'ed.selected') }));
+      if (it.type !== 'cover') {
+        const ta = el('textarea', { id: 'ed-text', rows: 2, placeholder: t('ed.typeHere') });
+        ta.value = it.text;
+        ta.addEventListener('input', () => { it.text = ta.value; drawItems(); });
+        const size = el('input', { id: 'ed-size', type: 'number', min: 4, max: 144, value: it.size });
+        size.addEventListener('input', () => { it.size = Math.max(4, Math.min(144, Number(size.value) || 12)); drawItems(); });
+        const bold = el('input', { id: 'ed-bold', type: 'checkbox' });
+        bold.checked = !!it.bold;
+        bold.addEventListener('change', () => { it.bold = bold.checked; drawItems(); });
+        box.append(el('div', { class: 'field' }, el('label', { for: 'ed-text', text: t('opt.text') }), ta),
+          el('div', { class: 'ed-row' },
+            el('div', { class: 'field' }, el('label', { for: 'ed-size', text: t('opt.fontSize') }), size),
+            el('div', { class: 'field' }, el('label', { for: 'ed-color', text: t('opt.color') }), colorInput(it)),
+            el('label', { class: 'ed-check' }, bold, ' ', t('opt.bold'))));
+      } else {
+        box.append(el('div', { class: 'field' }, el('label', { for: 'ed-color', text: t('opt.color') }), colorInput(it)),
+          el('p', { class: 'hint', text: t('ed.coverNote') }));
+      }
+      box.append(el('button', { type: 'button', class: 'btn btn-ghost', id: 'ed-delete', onclick: del, text: '🗑 ' + t('ed.delete') }));
+      wrap.append(box);
+    } else {
+      wrap.append(el('p', { class: 'hint', text: state.items.length ? t('ed.selectHint') : t('ed.startHint') }));
+    }
+    if (state.items.length) wrap.append(el('p', { class: 'hint', text: t('ed.count', { n: state.items.length }) }));
+    const form = state.values.__form || [];
+    if (form.length) {
+      const list = el('div', { class: 'ed-form' });
+      form.forEach((f, i) => {
+        const id = `ed-f-${i}`;
+        let c;
+        if (f.type === 'check') {
+          c = el('input', { id, type: 'checkbox' }); c.checked = !!f.value;
+          c.addEventListener('change', () => { f.value = c.checked; f.changed = true; });
+          list.append(el('label', { class: 'ed-check', for: id }, c, ' ', f.name));
+          return;
+        }
+        if (f.type === 'choice') {
+          c = el('select', { id }, el('option', { value: '', text: '–' }), ...f.options.map((x) => el('option', { value: x, selected: x === f.value, text: x })));
+          c.addEventListener('change', () => { f.value = c.value; f.changed = true; });
+        } else {
+          c = f.multiline ? el('textarea', { id, rows: 3 }) : el('input', { id, type: 'text' });
+          c.value = f.value;
+          c.addEventListener('input', () => { f.value = c.value; f.changed = true; });
+        }
+        list.append(el('div', { class: 'field' }, el('label', { for: id, text: f.name }), c));
+      });
+      wrap.append(el('details', { class: 'ed-form-box', open: true }, el('summary', { text: t('ed.formFields', { n: form.length }) }), list));
+    }
+    return wrap;
+  }
+  function colorInput(it) {
+    const c = el('input', { id: 'ed-color', type: 'color', value: it.color });
+    c.addEventListener('input', () => { it.color = c.value; drawItems(); });
+    return c;
+  }
+  document.addEventListener('keydown', (e) => {
+    if (!tool.editor || state.sel < 0 || !['Delete', 'Backspace'].includes(e.key)) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    e.preventDefault();
+    state.items.splice(state.sel, 1); state.sel = -1; drawItems(); renderOptions();
+  });
+  window.addEventListener('resize', () => { if (tool.editor) drawItems(); });
+
   let sigUrl = null;
   function updateOverlay() {
     const ov = $('#placer-overlay');
@@ -408,6 +596,7 @@ App.ready.then(async () => {
     if (tool.pageGrid === 'organize') opts.__pages = state.grid;
     if (tool.pageGrid === 'select') opts.__selected = [...(state.grid || [])];
     if (tool.placer) { opts.__place = state.place; opts.__signature = state.signature; }
+    if (tool.editor) opts.__items = state.items.map((it) => ({ ...it }));
 
     show('progress');
     const bar = $('#progress-bar');

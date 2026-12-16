@@ -37,11 +37,17 @@ async function makeFixtures(page) {
     const encDoc = await pdf(1, 'Geheim');
     encDoc.encrypt({ userPassword: 'test1234', ownerPassword: 'test1234' });
     const enc = await encDoc.save();
+    const fd = await PDFDocument.create();
+    const fp = fd.addPage([595, 842]);
+    const ff = fd.getForm();
+    const tf = ff.createTextField('Name'); tf.addToPage(fp, { x: 60, y: 700, width: 250, height: 24 });
+    const cb = ff.createCheckBox('Zustimmung'); cb.addToPage(fp, { x: 60, y: 650, width: 16, height: 16 });
+    const form = await fd.save();
     const c = document.createElement('canvas'); c.width = 900; c.height = 300;
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 900, 300); x.fillStyle = '#000'; x.font = 'bold 64px Arial'; x.fillText('Hallo Welt 2026', 40, 170);
     const png = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/png'))).arrayBuffer());
     const jpg = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9))).arrayBuffer());
-    return { a: b64(a), b: b64(b), enc: b64(enc), png: b64(png), jpg: b64(jpg) };
+    return { a: b64(a), b: b64(b), enc: b64(enc), png: b64(png), jpg: b64(jpg), form: b64(form) };
   });
 }
 
@@ -70,6 +76,27 @@ const CASES = [
     await p.fill('#opt-text', 'Müller GmbH – Größe ✓ Привет');
     await p.click('.placer-canvas', { position: { x: 100, y: 100 } });
   }, expect: { pdfPages: 3 } },
+  { id: 'edit-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => {
+    await p.waitForSelector('.placer-canvas');
+    await p.click('.placer-canvas', { position: { x: 80, y: 120 } });
+    await p.fill('#ed-text', 'Müller ✓ Größe');
+    await p.click('.ed-tool[data-mode="date"]');
+    await p.click('.placer-canvas', { position: { x: 80, y: 200 } });
+    await p.click('.ed-tool[data-mode="check"]');
+    await p.click('.placer-canvas', { position: { x: 300, y: 200 } });
+    await p.click('.ed-tool[data-mode="cover"]');
+    await p.setViewportSize({ width: 1280, height: 1600 });
+    const box = await p.locator('.placer-canvas').boundingBox();
+    await p.mouse.move(box.x + 50, box.y + 300); await p.mouse.down(); await p.mouse.move(box.x + 200, box.y + 340, { steps: 4 }); await p.mouse.up();
+    const n = await p.locator('.ed-item').count();
+    await p.setViewportSize({ width: 1280, height: 720 });
+    if (n !== 4) throw new Error('expected 4 editor items, got ' + n);
+  }, expect: { pdfPages: 3, pdfText: 'Müller' } },
+  { id: 'edit-pdf', files: () => [file('form.pdf', 'application/pdf', 'form')], before: async (p) => {
+    await p.waitForSelector('.ed-form');
+    await p.fill('#ed-f-0', 'Erika Mustermann');
+    await p.check('#ed-f-1');
+  }, expect: { pdfPages: 1, form: { Name: 'Erika Mustermann', Zustimmung: true } } },
   { id: 'watermark-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3 } },
   { id: 'page-numbers', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3 } },
   { id: 'crop-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3 } },
@@ -133,6 +160,8 @@ async function run() {
             try {
               const d = exp.encrypted ? await PDFLib.PDFDocument.load(buf, { password: exp.encrypted }) : await PDFLib.PDFDocument.load(buf);
               out.pages = d.getPageCount();
+              if (exp.form) { out.form = {}; for (const f of d.getForm().getFields()) out.form[f.getName()] = f.getText ? f.getText() : f.isChecked ? f.isChecked() : null; }
+              if (exp.pdfText) { const doc = await Engine.openPdfjs(new Blob([buf])); const tc = await (await doc.getPage(1)).getTextContent(); out.pdfText = tc.items.map((i) => i.str).join(' '); }
             } catch (e) { out.pdfError = String(e.message || e); }
             if (exp.encrypted) { try { await PDFLib.PDFDocument.load(buf); out.openWithoutPw = true; } catch (e) { out.openWithoutPw = false; } }
           }
@@ -142,6 +171,8 @@ async function run() {
       }, c.expect);
       const e = c.expect;
       if (e.pdfPages != null && info.pages !== e.pdfPages) throw new Error(`expected ${e.pdfPages} pages, got ${info.pages} ${info.pdfError || ''}`);
+      if (e.form) for (const [k, v] of Object.entries(e.form)) if (!info.form || info.form[k] !== v) throw new Error(`form ${k}: ${JSON.stringify(info.form)}`);
+      if (e.pdfText && !(info.pdfText || '').includes(e.pdfText)) throw new Error(`pdf text missing "${e.pdfText}": ${(info.pdfText || info.pdfError || '').slice(0, 80)}`);
       if (e.files != null && info.files !== e.files) throw new Error(`expected ${e.files} files, got ${info.files}`);
       if (e.text && !info.text.includes(e.text)) throw new Error(`text missing "${e.text}": ${info.text.slice(0, 80)}`);
       if (e.minBytes && !(info.bytes >= e.minBytes)) throw new Error(`output too small: ${info.bytes}`);

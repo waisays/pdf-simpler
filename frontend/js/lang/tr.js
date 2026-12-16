@@ -293,3 +293,34 @@ I18N.add('tr', { 'seo.howEasy': 'hızlı ve kolay' });
 I18N.add('tr', { 'footer.guides': 'Rehber (Almanca)' });
 I18N.add('tr', { 'footer.aboutUs': "Hakkımızda", 'footer.contact': "İletişim" });
 I18N.add('tr', { 'footer.apps': "Diğer uygulamalar", 'footer.appInvoice': "Fatura oluşturucu (Almanca)", 'footer.appCv': "Özgeçmiş ve başvuru (Almanca)" });
+
+// ── PDF editor ──
+I18N.add('tr', {
+  "tool.edit-pdf.name": "PDF düzenle",
+  "tool.edit-pdf.desc": "Her yere metin, tarih, onay ✓ ve beyaz örtü ekleyin – PDF formlarını doğrudan doldurun.",
+  "tool.edit-pdf.action": "PDF’yi kaydet",
+  "tool.edit-pdf.step": "Bir araç seçin ve belgede yere tıklayın.",
+  "opt.flatten": "Formu düzleştir (artık düzenlenemez)",
+  "help.flatten": "Doldurulan alanlar sayfa içeriğine işlenir.",
+  "ed.tools": "Araçlar",
+  "ed.typeHere": "Metin yazın …",
+  "ed.selected": "Seçili öğe",
+  "ed.coverBox": "Örtü",
+  "ed.coverNote": "Alanı görsel olarak örter; orijinal metin PDF’de kalır.",
+  "ed.delete": "Sil",
+  "ed.selectHint": "Düzenlemek için bir öğeye tıklayın.",
+  "ed.startHint": "Yukarıdan bir araç seçip belgeye tıklayın.",
+  "ed.count": "{n} öğe eklendi",
+  "ed.formFields": "Form alanları ({n})",
+  "err.nothingToEdit": "Önce metin, tarih veya onay ekleyin – ya da bir form alanını doldurun.",
+  "ed.text": "Metin",
+  "ed.hint.text": "Metin eklemek için sayfaya tıklayın. Öğeler taşınabilir.",
+  "ed.date": "Tarih",
+  "ed.hint.date": "Bugünün tarihinin geleceği yere tıklayın.",
+  "ed.check": "Onay",
+  "ed.hint.check": "Onay ✓ için bir kutuya tıklayın.",
+  "ed.cross": "Çarpı",
+  "ed.hint.cross": "Çarpı ✗ için bir kutuya tıklayın.",
+  "ed.cover": "Örtü",
+  "ed.hint.cover": "Beyazla örtmek için bir dikdörtgen çizin.",
+});

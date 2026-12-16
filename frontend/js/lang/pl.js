@@ -293,3 +293,34 @@ I18N.add('pl', { 'seo.howEasy': 'szybko i łatwo' });
 I18N.add('pl', { 'footer.guides': 'Poradniki (niem.)' });
 I18N.add('pl', { 'footer.aboutUs': "O nas", 'footer.contact': "Kontakt" });
 I18N.add('pl', { 'footer.apps': "Więcej aplikacji", 'footer.appInvoice': "Generator faktur (niem.)", 'footer.appCv': "CV i aplikacja (niem.)" });
+
+// ── PDF editor ──
+I18N.add('pl', {
+  "tool.edit-pdf.name": "Edytuj PDF",
+  "tool.edit-pdf.desc": "Dodawaj tekst, daty, znaczniki ✓ i zakrycia w dowolnym miejscu oraz wypełniaj formularze PDF.",
+  "tool.edit-pdf.action": "Zapisz PDF",
+  "tool.edit-pdf.step": "Wybierz narzędzie i kliknij miejsce w dokumencie.",
+  "opt.flatten": "Spłaszcz formularz (bez dalszej edycji)",
+  "help.flatten": "Wypełnione pola zostaną włączone do treści strony.",
+  "ed.tools": "Narzędzia",
+  "ed.typeHere": "Wpisz tekst …",
+  "ed.selected": "Wybrany element",
+  "ed.coverBox": "Zakrycie",
+  "ed.coverNote": "Zakrywa obszar wizualnie; oryginalny tekst pozostaje w PDF.",
+  "ed.delete": "Usuń",
+  "ed.selectHint": "Kliknij element, aby go edytować.",
+  "ed.startHint": "Wybierz narzędzie powyżej i kliknij w dokument.",
+  "ed.count": "Dodano elementów: {n}",
+  "ed.formFields": "Pola formularza ({n})",
+  "err.nothingToEdit": "Najpierw dodaj tekst, datę lub ptaszek – albo wypełnij pole formularza.",
+  "ed.text": "Tekst",
+  "ed.hint.text": "Kliknij stronę, aby dodać tekst. Elementy można przesuwać.",
+  "ed.date": "Data",
+  "ed.hint.date": "Kliknij tam, gdzie ma być dzisiejsza data.",
+  "ed.check": "Ptaszek",
+  "ed.hint.check": "Kliknij pole, aby wstawić ptaszek ✓.",
+  "ed.cross": "Krzyżyk",
+  "ed.hint.cross": "Kliknij pole, aby wstawić krzyżyk ✗.",
+  "ed.cover": "Zakryj",
+  "ed.hint.cover": "Przeciągnij prostokąt, aby zakryć na biało.",
+});

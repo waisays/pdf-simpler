@@ -521,6 +521,74 @@
     return { files: [{ blob: pdfBlob(await savePdf(doc)), name: `${baseName(file.name)}_${t('file.edited')}.pdf` }] };
   };
 
+  // ── PDF editor: free text, date, tick / cross, cover-up boxes and form fields ──
+  /** Lists the fillable form fields of a PDF (AcroForm), for the editor's form panel. */
+  ops.readForm = async (file) => {
+    let doc;
+    try { doc = await loadPdf(file); } catch (e) { return { __form: [] }; }
+    const out = [];
+    let fields = [];
+    try { fields = doc.getForm().getFields(); } catch (e) { fields = []; }
+    for (const f of fields.slice(0, 300)) {
+      const name = f.getName();
+      try {
+        if (f instanceof PDFLib.PDFTextField) out.push({ name, type: 'text', value: f.getText() || '', multiline: f.isMultiline(), readOnly: f.isReadOnly() });
+        else if (f instanceof PDFLib.PDFCheckBox) out.push({ name, type: 'check', value: f.isChecked(), readOnly: f.isReadOnly() });
+        else if (f instanceof PDFLib.PDFDropdown) out.push({ name, type: 'choice', value: (f.getSelected() || [])[0] || '', options: f.getOptions(), readOnly: f.isReadOnly() });
+        else if (f instanceof PDFLib.PDFOptionList) out.push({ name, type: 'choice', value: (f.getSelected() || [])[0] || '', options: f.getOptions(), readOnly: f.isReadOnly() });
+        else if (f instanceof PDFLib.PDFRadioGroup) out.push({ name, type: 'choice', value: f.getSelected() || '', options: f.getOptions(), readOnly: f.isReadOnly() });
+      } catch (e) { /* skip broken field */ }
+    }
+    return { __form: out.filter((f) => !f.readOnly) };
+  };
+
+  ops.editPdf = async ([file], o) => {
+    const items = (o.__items || []).filter((it) => it.type === 'cover' || String(it.text || '').trim());
+    const changes = (o.__form || []).filter((f) => f.changed);
+    if (!items.length && !changes.length) throw new UserError('err.nothingToEdit');
+    const doc = await loadPdf(file);
+    // form fields first, so new text lands on top of them
+    if (changes.length) {
+      const form = doc.getForm();
+      const font = await embedUnicodeFont(doc, false);
+      for (const c of changes) {
+        let f;
+        try { f = form.getField(c.name); } catch (e) { continue; }
+        try {
+          if (f instanceof PDFLib.PDFTextField) { const max = f.getMaxLength(); f.setText(max ? String(c.value).slice(0, max) : String(c.value)); }
+          else if (f instanceof PDFLib.PDFCheckBox) { if (c.value) f.check(); else f.uncheck(); }
+          else if (f instanceof PDFLib.PDFDropdown || f instanceof PDFLib.PDFOptionList || f instanceof PDFLib.PDFRadioGroup) { if (c.value) f.select(c.value); }
+        } catch (e) { /* value not allowed for this field – leave it */ }
+      }
+      try { form.updateFieldAppearances(font); } catch (e) { /* keep the viewer's own appearance */ }
+      if (o.flatten === 'yes') { try { form.flatten(); } catch (e) { /* some forms cannot be flattened */ } }
+    }
+    const fonts = {};
+    const fontFor = async (bold) => (fonts[bold ? 'b' : 'r'] || (fonts[bold ? 'b' : 'r'] = await embedUnicodeFont(doc, bold)));
+    const pages = doc.getPages();
+    for (const it of items) {
+      const pg = pages[it.page];
+      if (!pg) continue;
+      const color = hexToRgb(it.color || (it.type === 'cover' ? '#ffffff' : '#111111'));
+      if (it.type === 'cover') {
+        const a = fracToPdf(pg, it.x, it.y);
+        const b = fracToPdf(pg, it.x + it.w, it.y + it.h);
+        pg.drawRectangle({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y), color, borderWidth: 0 });
+        continue;
+      }
+      const font = await fontFor(!!it.bold);
+      const size = Math.max(4, Math.min(144, Number(it.size) || 12));
+      const safe = (str) => Array.from(str).map((ch) => { try { font.encodeText(ch); return ch; } catch (_) { return '?'; } }).join('');
+      const { x, y, rot } = fracToPdf(pg, it.x, it.y);
+      const rad = (rot * Math.PI) / 180;
+      String(it.text).split(/\r?\n/).forEach((line, k) => {
+        const off = size * 0.8 + k * size * 1.25; // first baseline just below the top-left corner
+        pg.drawText(safe(line), { x: x + off * Math.sin(rad), y: y - off * Math.cos(rad), size, font, color, rotate: degrees(rot) });
+      });
+    }
+    return { files: [{ blob: pdfBlob(await savePdf(doc)), name: `${baseName(file.name)}_${t('file.edited')}.pdf` }] };
+  };
+
   ops.protect = async ([file], o) => {
     if (!o.password || o.password.length < 4) throw new UserError('err.passwordShort');
     if (o.password !== o.password2) throw new UserError('err.passwordMismatch');

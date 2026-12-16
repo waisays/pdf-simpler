@@ -293,3 +293,34 @@ I18N.add('it', { 'seo.howEasy': 'facile e veloce' });
 I18N.add('it', { 'footer.guides': 'Guide (tedesco)' });
 I18N.add('it', { 'footer.aboutUs': "Chi siamo", 'footer.contact': "Contatti" });
 I18N.add('it', { 'footer.apps': "Altre app", 'footer.appInvoice': "Generatore di fatture (tedesco)", 'footer.appCv': "CV e candidatura (tedesco)" });
+
+// ── PDF editor ──
+I18N.add('it', {
+  "tool.edit-pdf.name": "Modifica PDF",
+  "tool.edit-pdf.desc": "Aggiungi testo, date, spunte ✓ e coprenti ovunque e compila i moduli PDF.",
+  "tool.edit-pdf.action": "Salva PDF",
+  "tool.edit-pdf.step": "Scegli uno strumento e clicca nel documento.",
+  "opt.flatten": "Appiattisci modulo (non più modificabile)",
+  "help.flatten": "I campi compilati vengono uniti al contenuto della pagina.",
+  "ed.tools": "Strumenti",
+  "ed.typeHere": "Scrivi testo …",
+  "ed.selected": "Elemento selezionato",
+  "ed.coverBox": "Copertura",
+  "ed.coverNote": "Copre l’area visivamente; il testo originale resta nel PDF.",
+  "ed.delete": "Elimina",
+  "ed.selectHint": "Clicca un elemento per modificarlo.",
+  "ed.startHint": "Scegli uno strumento e clicca nel documento.",
+  "ed.count": "{n} elemento/i aggiunto/i",
+  "ed.formFields": "Campi modulo ({n})",
+  "err.nothingToEdit": "Aggiungi prima un testo, una data o una spunta, oppure compila un campo.",
+  "ed.text": "Testo",
+  "ed.hint.text": "Clicca sulla pagina per aggiungere testo. Gli elementi si possono spostare.",
+  "ed.date": "Data",
+  "ed.hint.date": "Clicca dove va la data di oggi.",
+  "ed.check": "Spunta",
+  "ed.hint.check": "Clicca su una casella per una spunta ✓.",
+  "ed.cross": "Croce",
+  "ed.hint.cross": "Clicca su una casella per una croce ✗.",
+  "ed.cover": "Copri",
+  "ed.hint.cover": "Trascina un rettangolo per coprire di bianco.",
+});

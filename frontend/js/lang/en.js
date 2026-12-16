@@ -316,3 +316,34 @@ I18N.add('en', { 'seo.howEasy': 'quick and easy' });
 I18N.add('en', { 'footer.guides': 'Guides (German)' });
 I18N.add('en', { 'footer.aboutUs': "About us", 'footer.contact': "Contact" });
 I18N.add('en', { 'footer.apps': "More apps", 'footer.appInvoice': "Invoice generator (German e-invoice)", 'footer.appCv': "CV & application builder (German)" });
+
+// ── PDF editor ──
+I18N.add('en', {
+  "tool.edit-pdf.name": "Edit PDF",
+  "tool.edit-pdf.desc": "Add text, dates, ticks ✓ and white-out anywhere – and fill in PDF forms directly.",
+  "tool.edit-pdf.action": "Save PDF",
+  "tool.edit-pdf.step": "Pick a tool and click the spot in the document.",
+  "opt.flatten": "Flatten form (no longer editable)",
+  "help.flatten": "Filled-in fields are merged into the page content.",
+  "ed.tools": "Tools",
+  "ed.typeHere": "Type text …",
+  "ed.selected": "Selected item",
+  "ed.coverBox": "White-out",
+  "ed.coverNote": "Covers the area visually; the original text stays in the PDF.",
+  "ed.delete": "Delete",
+  "ed.selectHint": "Click an item to edit it.",
+  "ed.startHint": "Pick a tool above and click into the document.",
+  "ed.count": "{n} item(s) added",
+  "ed.formFields": "Form fields ({n})",
+  "err.nothingToEdit": "Add text, a date or a tick first – or fill in a form field.",
+  "ed.text": "Text",
+  "ed.hint.text": "Click the page to add text. Items can be dragged.",
+  "ed.date": "Date",
+  "ed.hint.date": "Click where today’s date should go.",
+  "ed.check": "Tick",
+  "ed.hint.check": "Click a box to add a tick ✓.",
+  "ed.cross": "Cross",
+  "ed.hint.cross": "Click a box to add a cross ✗.",
+  "ed.cover": "White-out",
+  "ed.hint.cover": "Drag a rectangle to cover content in white.",
+});

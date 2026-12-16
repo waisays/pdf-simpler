@@ -316,3 +316,34 @@ I18N.add('de', { 'seo.howEasy': 'so einfach geht’s' });
 I18N.add('de', { 'footer.guides': 'Ratgeber' });
 I18N.add('de', { 'footer.aboutUs': "Über uns", 'footer.contact': "Kontakt" });
 I18N.add('de', { 'footer.apps': "Weitere Apps", 'footer.appInvoice': "Rechnung schreiben (E-Rechnung)", 'footer.appCv': "Lebenslauf & Bewerbung erstellen" });
+
+// ── PDF editor ──
+I18N.add('de', {
+  "tool.edit-pdf.name": "PDF bearbeiten",
+  "tool.edit-pdf.desc": "Text, Datum, Häkchen ✓ und Abdeckung überall einfügen – und PDF-Formulare direkt ausfüllen.",
+  "tool.edit-pdf.action": "PDF speichern",
+  "tool.edit-pdf.step": "Werkzeug wählen und auf die Stelle im Dokument klicken.",
+  "opt.flatten": "Formular fixieren (nicht mehr änderbar)",
+  "help.flatten": "Ausgefüllte Felder werden in den Seiteninhalt übernommen.",
+  "ed.tools": "Werkzeuge",
+  "ed.typeHere": "Text eingeben …",
+  "ed.selected": "Ausgewähltes Element",
+  "ed.coverBox": "Abdeckung",
+  "ed.coverNote": "Deckt den Bereich optisch ab; der Originaltext bleibt im PDF erhalten.",
+  "ed.delete": "Löschen",
+  "ed.selectHint": "Klicken Sie ein Element an, um es zu bearbeiten.",
+  "ed.startHint": "Wählen Sie oben ein Werkzeug und klicken Sie in das Dokument.",
+  "ed.count": "{n} Element(e) hinzugefügt",
+  "ed.formFields": "Formularfelder ({n})",
+  "err.nothingToEdit": "Fügen Sie zuerst Text, ein Datum oder ein Häkchen hinzu – oder füllen Sie ein Formularfeld aus.",
+  "ed.text": "Text",
+  "ed.hint.text": "Klicken Sie auf die Seite, um Text einzufügen. Felder lassen sich verschieben.",
+  "ed.date": "Datum",
+  "ed.hint.date": "Klicken Sie dorthin, wo das heutige Datum stehen soll.",
+  "ed.check": "Häkchen",
+  "ed.hint.check": "Klicken Sie auf ein Kästchen, um ein Häkchen ✓ zu setzen.",
+  "ed.cross": "Kreuz",
+  "ed.hint.cross": "Klicken Sie auf ein Kästchen, um ein Kreuz ✗ zu setzen.",
+  "ed.cover": "Abdecken",
+  "ed.hint.cover": "Ziehen Sie ein Rechteck auf, um Inhalte weiß abzudecken.",
+});
