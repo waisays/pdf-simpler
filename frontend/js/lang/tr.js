@@ -213,7 +213,8 @@ I18N.add('tr', {
   "pricing.waiver": "PDF Simpler’ın hizmete cayma süresi dolmadan başlamasını açıkça talep ediyorum. Cayma durumunda orantılı bir tutar ödeyeceğimi biliyorum (<a href=\"/widerruf.html\" target=\"_blank\">cayma hakkı</a>).",
   "pricing.waiverRequired": "Lütfen hizmetin cayma süresi dolmadan başlamasını onaylayın.",
   "pricing.buy": "Ödeme yükümlülüğüyle sipariş ver",
-  "pricing.legal": "Fiyatlara KDV dahildir. Sipariş vererek <a href=\"/agb.html\">Koşulları</a> kabul edersiniz. Stripe ile güvenli ödeme.",
+  "pricing.legal": "Tüm fiyatlara, vergi dairesine ödediğimiz %19 Alman KDV’si dahildir; KDV faturanızda gösterilir. Sipariş vererek <a href=\"/agb.html\">Koşulları</a> kabul edersiniz. Stripe ile güvenli ödeme.",
+  "pricing.vatNote": "%19 KDV dahil",
   "pricing.perMonth": "/ ay",
   "pricing.billedMonthly": "Aylık faturalandırılır, aylık iptal edilebilir.",
   "pricing.billedYearly": "Yıllık {p} faturalandırılır.",
@@ -284,7 +285,7 @@ I18N.add('tr', {
   "meta.homeTitle": "Ücretsiz PDF araçları: birleştir, sıkıştır | PDF Simpler",
   "meta.homeDesc": "Tarayıcınızda 27 ücretsiz PDF aracı: birleştirme, sıkıştırma, imzalama, Word'e dönüştürme. Günde 20 işlem ücretsiz – dosyalarınız cihazınızda kalır.",
   "meta.pricingTitle": "Fiyatlar – PDF Simpler Pro 5,99 €'dan | PDF Simpler",
-  "meta.pricingDesc": "Günde 20 işlemle ücretsiz veya PDF Simpler Pro ile sınırsız. Aylık iptal, fiyatlara KDV dahil.",
+  "meta.pricingDesc": "Günde 20 işlemle ücretsiz veya PDF Simpler Pro ile sınırsız. Aylık iptal, fiyatlara %19 KDV dahil.",
   "meta.toolDescSuffix": "Tarayıcınızda ücretsiz – dosyalarınız asla yüklenmez.",
   "meta.toolsTitle": "Tüm PDF araçları"
 });

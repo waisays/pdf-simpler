@@ -24,7 +24,10 @@ const WEBHOOK_EVENTS = [
 // Signing secret of the endpoint this server created itself (when STRIPE_WEBHOOK_SECRET is not set).
 let storedWebhookSecret = '';
 const webhookSecret = () => config.stripe.webhookSecret || storedWebhookSecret;
-const status = { webhook: 'off', portal: 'off' };
+// German VAT (19 %, inclusive) put on every Pro invoice, unless STRIPE_TAX_RATE_ID names another rate.
+let autoTaxRateId = '';
+const taxRateId = () => config.stripe.taxRateId || autoTaxRateId;
+const status = { webhook: 'off', portal: 'off', vat: 'off' };
 
 const meta = async (k) => { const r = await db.query('SELECT v FROM app_meta WHERE k = ?', [k]); return r[0] ? r[0].v : ''; };
 const setMeta = (k, v) => db.query('INSERT INTO app_meta (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', [k, v]);
@@ -92,6 +95,31 @@ async function setup() {
       console.error('Stripe webhook setup failed:', e.message);
     }
   }
+  if (config.stripe.taxRateId) {
+    status.vat = 'env';
+  } else {
+    try {
+      const rates = await s.taxRates.list({ active: true, inclusive: true, limit: 100 });
+      let rate = rates.data.find((r) => Number(r.percentage) === 19 && (r.country === 'DE' || r.jurisdiction === 'DE'));
+      if (!rate) {
+        rate = await s.taxRates.create({
+          display_name: 'USt.',
+          description: 'Umsatzsteuer 19 % (Deutschland)',
+          percentage: 19,
+          inclusive: true,
+          country: 'DE',
+          jurisdiction: 'DE',
+          tax_type: 'vat',
+          metadata: { created_by: 'pdfsimpler-server' },
+        });
+      }
+      autoTaxRateId = rate.id;
+      status.vat = 'auto';
+    } catch (e) {
+      status.vat = 'error';
+      console.error('Stripe VAT rate setup failed:', e.message);
+    }
+  }
   try {
     const cfgs = await s.billingPortal.configurations.list({ is_default: true, limit: 1 });
     if (!cfgs.data.length) {
@@ -156,7 +184,7 @@ router.post('/checkout', requireUser, async (req, res, next) => {
           product_data: { name: interval === 'year' ? 'PDF Simpler Pro (jährlich)' : 'PDF Simpler Pro (monatlich)' },
           tax_behavior: 'inclusive',
         },
-        ...(config.stripe.taxRateId ? { tax_rates: [config.stripe.taxRateId] } : {}),
+        ...(taxRateId() ? { tax_rates: [taxRateId()] } : {}),
       }],
       // Business customers can enter their VAT ID; it is printed on their invoice.
       tax_id_collection: { enabled: true },

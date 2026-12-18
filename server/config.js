@@ -36,8 +36,8 @@ const config = {
   stripe: {
     secretKey: env.STRIPE_SECRET_KEY || '',
     webhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
-    // Optional: a Stripe tax rate (txr_…, e.g. "USt. 19 %", inclusive) shown on every Pro invoice.
-    // Prices stay gross (inkl. MwSt.); the rate only splits net and VAT on the invoice.
+    // Optional: a Stripe tax rate (txr_…). Without it the server finds or creates "USt. 19 %" (inclusive, DE).
+    // Prices stay gross (inkl. 19 % MwSt.); the rate only splits net and VAT on the invoice.
     taxRateId: env.STRIPE_TAX_RATE_ID || '',
   },
 

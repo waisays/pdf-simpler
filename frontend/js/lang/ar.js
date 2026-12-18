@@ -214,7 +214,8 @@ I18N.add('ar', {
   "pricing.waiver": "أطلب صراحةً أن يبدأ PDF Simpler بتقديم الخدمة قبل انتهاء مدة الانسحاب، وأعلم أنني سأدفع مبلغًا تناسبيًا عند الانسحاب (<a href=\"/widerruf.html\" target=\"_blank\">حق الانسحاب</a>).",
   "pricing.waiverRequired": "يرجى تأكيد بدء الخدمة قبل انتهاء مدة الانسحاب.",
   "pricing.buy": "اطلب مع الالتزام بالدفع",
-  "pricing.legal": "الأسعار شاملة الضريبة. بالطلب توافق على <a href=\"/agb.html\">الشروط</a>. دفع آمن عبر Stripe.",
+  "pricing.legal": "جميع الأسعار إجمالية وتشمل ضريبة القيمة المضافة الألمانية بنسبة 19٪ التي ندفعها لمصلحة الضرائب، وتظهر الضريبة في فاتورتك. بالطلب توافق على <a href=\"/agb.html\">الشروط</a>. دفع آمن عبر Stripe.",
+  "pricing.vatNote": "شامل ضريبة القيمة المضافة 19٪",
   "pricing.perMonth": "/ شهر",
   "pricing.billedMonthly": "فوترة شهرية، إلغاء شهري.",
   "pricing.billedYearly": "{p} تُفوتر سنويًا.",
@@ -285,7 +286,7 @@ I18N.add('ar', {
   "meta.homeTitle": "PDF Simpler – أدوات PDF مجانية عبر الإنترنت: دمج وضغط وتحويل",
   "meta.homeDesc": "27 أداة PDF في متصفحك: دمج وضغط وتوقيع ملفات PDF وتحويل PDF إلى Word والمزيد. 20 مهمة مجانية يوميًا – ملفاتك لا تغادر جهازك.",
   "meta.pricingTitle": "الأسعار – PDF Simpler Pro من 5,99 € | PDF Simpler",
-  "meta.pricingDesc": "مجانًا مع 20 مهمة يوميًا أو بلا حدود مع PDF Simpler Pro. إلغاء شهري، الأسعار شاملة الضريبة.",
+  "meta.pricingDesc": "مجانًا مع 20 مهمة يوميًا أو بلا حدود مع PDF Simpler Pro. إلغاء شهري، الأسعار شاملة ضريبة القيمة المضافة 19٪.",
   "meta.toolDescSuffix": "مجاني عبر الإنترنت في متصفحك – لا يتم رفع ملفاتك أبدًا.",
   "meta.toolsTitle": "كل أدوات PDF"
 });

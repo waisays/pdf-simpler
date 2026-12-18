@@ -213,7 +213,8 @@ I18N.add('fr', {
   "pricing.waiver": "Je demande expressément que PDF Simpler commence la prestation avant la fin du délai de rétractation. Je sais qu’en cas de rétractation je paie un montant au prorata (<a href=\"/widerruf.html\" target=\"_blank\">droit de rétractation</a>).",
   "pricing.waiverRequired": "Veuillez confirmer le début de la prestation avant la fin du délai de rétractation.",
   "pricing.buy": "Commander avec obligation de paiement",
-  "pricing.legal": "Prix TTC. En commandant, vous acceptez les <a href=\"/agb.html\">CGV</a>. Paiement sécurisé via Stripe.",
+  "pricing.legal": "Tous les prix sont TTC, TVA allemande de 19 % incluse, que nous reversons à l’administration fiscale ; la TVA figure sur votre facture. En commandant, vous acceptez les <a href=\"/agb.html\">CGV</a>. Paiement sécurisé via Stripe.",
+  "pricing.vatNote": "TVA 19 % incluse",
   "pricing.perMonth": "/ mois",
   "pricing.billedMonthly": "Facturation mensuelle, résiliable chaque mois.",
   "pricing.billedYearly": "{p} facturés annuellement.",
@@ -284,7 +285,7 @@ I18N.add('fr', {
   "meta.homeTitle": "Outils PDF gratuits : fusionner, compresser | PDF Simpler",
   "meta.homeDesc": "27 outils PDF gratuits dans votre navigateur : fusionner, compresser, signer, convertir en Word. Vos fichiers restent sur votre appareil.",
   "meta.pricingTitle": "Tarifs – PDF Simpler Pro dès 5,99 € | PDF Simpler",
-  "meta.pricingDesc": "Gratuit avec 20 tâches par jour ou illimité avec PDF Simpler Pro. Résiliable chaque mois, TVA incluse.",
+  "meta.pricingDesc": "Gratuit avec 20 tâches par jour ou illimité avec PDF Simpler Pro. Résiliable chaque mois, TVA 19 % incluse.",
   "meta.toolDescSuffix": "Gratuit en ligne dans votre navigateur – vos fichiers ne sont jamais envoyés.",
   "meta.toolsTitle": "Tous les outils PDF"
 });

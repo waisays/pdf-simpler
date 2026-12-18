@@ -213,7 +213,8 @@ I18N.add('it', {
   "pricing.waiver": "Chiedo espressamente che PDF Simpler inizi il servizio prima della scadenza del periodo di recesso. So che in caso di recesso pagherò un importo proporzionale (<a href=\"/widerruf.html\" target=\"_blank\">diritto di recesso</a>).",
   "pricing.waiverRequired": "Conferma che il servizio può iniziare prima della scadenza del periodo di recesso.",
   "pricing.buy": "Ordine con obbligo di pagamento",
-  "pricing.legal": "Prezzi IVA inclusa. Ordinando accetti le <a href=\"/agb.html\">Condizioni</a>. Pagamento sicuro con Stripe.",
+  "pricing.legal": "Tutti i prezzi includono l’IVA tedesca del 19%, che versiamo all’erario; l’IVA è indicata in fattura. Ordinando accetti le <a href=\"/agb.html\">Condizioni</a>. Pagamento sicuro con Stripe.",
+  "pricing.vatNote": "IVA 19% inclusa",
   "pricing.perMonth": "/ mese",
   "pricing.billedMonthly": "Fatturazione mensile, disdicibile ogni mese.",
   "pricing.billedYearly": "{p} fatturati annualmente.",
@@ -284,7 +285,7 @@ I18N.add('it', {
   "meta.homeTitle": "Strumenti PDF gratuiti: unire, comprimere | PDF Simpler",
   "meta.homeDesc": "27 strumenti PDF nel browser: unisci, comprimi, firma, converti PDF in Word e altro. 20 attività gratis al giorno; i file restano sul tuo dispositivo.",
   "meta.pricingTitle": "Prezzi – PDF Simpler Pro da 5,99 € | PDF Simpler",
-  "meta.pricingDesc": "Gratis con 20 attività al giorno o illimitato con PDF Simpler Pro. Disdetta mensile, IVA inclusa.",
+  "meta.pricingDesc": "Gratis con 20 attività al giorno o illimitato con PDF Simpler Pro. Disdetta mensile, IVA 19% inclusa.",
   "meta.toolDescSuffix": "Gratis online nel browser: i tuoi file non vengono mai caricati.",
   "meta.toolsTitle": "Tutti gli strumenti PDF"
 });

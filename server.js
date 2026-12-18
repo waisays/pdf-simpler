@@ -58,7 +58,7 @@ app.get('/healthz', async (req, res) => {
   if (config.dbConfigured) {
     try { await db.query('SELECT 1'); database = 'ok'; } catch (e) { database = 'error'; }
   }
-  res.json({ status: 'ok', database, payments: config.stripeConfigured, webhook: billing.status.webhook, portal: billing.status.portal, mail: config.mailConfigured });
+  res.json({ status: 'ok', database, payments: config.stripeConfigured, webhook: billing.status.webhook, portal: billing.status.portal, vat: billing.status.vat, mail: config.mailConfigured });
 });
 
 // Stripe needs the raw body to check its signature – before the JSON parser.

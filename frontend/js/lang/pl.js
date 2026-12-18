@@ -213,7 +213,8 @@ I18N.add('pl', {
   "pricing.waiver": "Wyraźnie żądam, aby PDF Simpler rozpoczął świadczenie usługi przed upływem terminu odstąpienia. Wiem, że w razie odstąpienia zapłacę kwotę proporcjonalną (<a href=\"/widerruf.html\" target=\"_blank\">prawo odstąpienia</a>).",
   "pricing.waiverRequired": "Potwierdź rozpoczęcie usługi przed upływem terminu odstąpienia.",
   "pricing.buy": "Zamawiam z obowiązkiem zapłaty",
-  "pricing.legal": "Ceny zawierają VAT. Zamawiając, akceptujesz <a href=\"/agb.html\">Regulamin</a>. Bezpieczna płatność przez Stripe.",
+  "pricing.legal": "Wszystkie ceny są cenami brutto i zawierają 19% niemieckiego VAT, który odprowadzamy do urzędu skarbowego; VAT jest wykazany na fakturze. Zamawiając, akceptujesz <a href=\"/agb.html\">Regulamin</a>. Bezpieczna płatność przez Stripe.",
+  "pricing.vatNote": "w tym 19% VAT",
   "pricing.perMonth": "/ mies.",
   "pricing.billedMonthly": "Rozliczenie miesięczne, rezygnacja co miesiąc.",
   "pricing.billedYearly": "{p} rozliczane rocznie.",
@@ -284,7 +285,7 @@ I18N.add('pl', {
   "meta.homeTitle": "Darmowe narzędzia PDF: łączenie, kompresja | PDF Simpler",
   "meta.homeDesc": "27 narzędzi PDF w przeglądarce: łącz, kompresuj, podpisuj, konwertuj PDF do Worda. 20 darmowych zadań dziennie – pliki nie opuszczają urządzenia.",
   "meta.pricingTitle": "Cennik – PDF Simpler Pro od 5,99 € | PDF Simpler",
-  "meta.pricingDesc": "Za darmo z 20 zadaniami dziennie lub bez limitu z PDF Simpler Pro. Wypowiedzenie co miesiąc, ceny z VAT.",
+  "meta.pricingDesc": "Za darmo z 20 zadaniami dziennie lub bez limitu z PDF Simpler Pro. Wypowiedzenie co miesiąc, ceny zawierają 19% VAT.",
   "meta.toolDescSuffix": "Za darmo online w przeglądarce – pliki nigdy nie są przesyłane.",
   "meta.toolsTitle": "Wszystkie narzędzia PDF"
 });

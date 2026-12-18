@@ -225,7 +225,8 @@ I18N.add('de', {
   "pricing.waiver": "Ich verlange ausdrücklich, dass PDF Simpler vor Ablauf der Widerrufsfrist mit der Leistung beginnt. Mir ist bekannt, dass ich bei einem Widerruf einen anteiligen Betrag zahle (<a href=\"/widerruf.html\" target=\"_blank\">Widerrufsbelehrung</a>).",
   "pricing.waiverRequired": "Bitte bestätigen Sie den Beginn der Leistung vor Ablauf der Widerrufsfrist.",
   "pricing.buy": "Zahlungspflichtig bestellen",
-  "pricing.legal": "Preise inkl. gesetzlicher MwSt. Mit der Bestellung akzeptieren Sie die <a href=\"/agb.html\">AGB</a>. Sichere Zahlung über Stripe.",
+  "pricing.legal": "Alle Preise sind Bruttopreise inkl. 19 % deutscher Umsatzsteuer (MwSt.), die wir an das Finanzamt abführen; die Steuer wird auf Ihrer Rechnung ausgewiesen. Mit der Bestellung akzeptieren Sie die <a href=\"/agb.html\">AGB</a>. Sichere Zahlung über Stripe.",
+  "pricing.vatNote": "inkl. 19 % MwSt.",
   "pricing.perMonth": "/ Monat",
   "pricing.billedMonthly": "Monatliche Abrechnung, monatlich kündbar.",
   "pricing.billedYearly": "{p} jährlich abgerechnet.",
@@ -307,7 +308,7 @@ I18N.add('de', {
   "meta.homeTitle": "PDF Tools kostenlos: zusammenfügen, komprimieren | PDF Simpler",
   "meta.homeDesc": "27 kostenlose PDF-Tools im Browser: PDF zusammenfügen, komprimieren, unterschreiben, in Word umwandeln. Ihre Dateien verlassen nie Ihr Gerät.",
   "meta.pricingTitle": "Preise – PDF Simpler Pro ab 5,99 € | PDF Simpler",
-  "meta.pricingDesc": "Kostenlos mit 20 Aufgaben pro Tag oder unbegrenzt mit PDF Simpler Pro. Monatlich kündbar, Preise inkl. MwSt.",
+  "meta.pricingDesc": "Kostenlos mit 20 Aufgaben pro Tag oder unbegrenzt mit PDF Simpler Pro. Monatlich kündbar, Preise inkl. 19 % MwSt.",
   "meta.toolDescSuffix": "Kostenlos online im Browser – Ihre Dateien werden nicht hochgeladen.",
   "meta.toolsTitle": "Alle PDF-Werkzeuge"
 });

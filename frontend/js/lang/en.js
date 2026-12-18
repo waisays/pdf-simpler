@@ -225,7 +225,8 @@ I18N.add('en', {
   "pricing.waiver": "I expressly request that PDF Simpler starts the service before the withdrawal period ends. I understand that I pay a pro-rata amount if I withdraw (<a href=\"/widerruf.html\" target=\"_blank\">right of withdrawal</a>).",
   "pricing.waiverRequired": "Please confirm that the service may start before the withdrawal period ends.",
   "pricing.buy": "Order with obligation to pay",
-  "pricing.legal": "Prices include VAT. By ordering you accept the <a href=\"/agb.html\">Terms</a>. Secure payment via Stripe.",
+  "pricing.legal": "All prices are gross prices including 19% German VAT, which we pay to the tax office; the VAT is shown on your invoice. By ordering you accept the <a href=\"/agb.html\">Terms</a>. Secure payment via Stripe.",
+  "pricing.vatNote": "incl. 19% VAT",
   "pricing.perMonth": "/ month",
   "pricing.billedMonthly": "Billed monthly, cancel monthly.",
   "pricing.billedYearly": "{p} billed yearly.",
@@ -307,7 +308,7 @@ I18N.add('en', {
   "meta.homeTitle": "PDF Simpler – Free online PDF tools: merge, compress, convert",
   "meta.homeDesc": "27 PDF tools in your browser: merge, compress, sign PDFs, convert PDF to Word & more. 20 free tasks a day – your files never leave your device.",
   "meta.pricingTitle": "Pricing – PDF Simpler Pro from €5.99 | PDF Simpler",
-  "meta.pricingDesc": "Free with 20 tasks a day, or unlimited with PDF Simpler Pro. Cancel monthly, prices incl. VAT.",
+  "meta.pricingDesc": "Free with 20 tasks a day, or unlimited with PDF Simpler Pro. Cancel monthly, prices incl. 19% VAT.",
   "meta.toolDescSuffix": "Free online in your browser – your files are never uploaded.",
   "meta.toolsTitle": "All PDF tools"
 });
