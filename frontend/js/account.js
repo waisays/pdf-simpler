@@ -144,6 +144,11 @@ App.ready.then(async () => {
   // ── Account ──
   if (page === 'account') {
     const root = $('#account-root');
+    // Back from Stripe Checkout: activate Pro right away (the webhook may still be on its way).
+    if (params.get('checkout') === 'success' && params.get('session_id')) {
+      await Api.post('/api/billing/sync', { session_id: params.get('session_id') });
+      await Api.me(true);
+    }
     const { user, backend } = await requireBackend(root);
     if (!backend) return;
     if (!user) { location.replace(link(`/login.html?next=${encodeURIComponent('/account.html')}`)); return; }
