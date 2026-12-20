@@ -178,6 +178,7 @@ I18N.add('de', {
   "auth.forgotBtn": "Link senden",
   "auth.backToLogin": "Zurück zur Anmeldung",
   "auth.forgotSent": "Falls ein Konto mit dieser Adresse existiert, haben wir Ihnen eine E-Mail gesendet.",
+  "auth.forgotNoMail": "Der automatische E-Mail-Versand ist gerade nicht verfügbar. Bitte schreiben Sie uns von Ihrer Konto-Adresse an info@pdfsimpler.com – wir setzen Ihr Passwort zurück.",
   "auth.resetTitle": "Neues Passwort festlegen",
   "auth.newPassword": "Neues Passwort",
   "auth.resetBtn": "Passwort speichern",
@@ -306,7 +307,7 @@ I18N.add('de', {
 // ── SEO meta ──
 I18N.add('de', {
   "meta.homeTitle": "PDF Tools kostenlos: zusammenfügen, komprimieren | PDF Simpler",
-  "meta.homeDesc": "27 kostenlose PDF-Tools im Browser: PDF zusammenfügen, komprimieren, unterschreiben, in Word umwandeln. Ihre Dateien verlassen nie Ihr Gerät.",
+  "meta.homeDesc": "Über 40 PDF-Werkzeuge im Browser: zusammenfügen, komprimieren, unterschreiben, schwärzen, vergleichen, in Word & Excel umwandeln. 20 Aufgaben pro Tag gratis mit kostenlosem Konto.",
   "meta.pricingTitle": "Preise – PDF Simpler Pro ab 5,99 € | PDF Simpler",
   "meta.pricingDesc": "Kostenlos mit 20 Aufgaben pro Tag oder unbegrenzt mit PDF Simpler Pro. Monatlich kündbar, Preise inkl. 19 % MwSt.",
   "meta.toolDescSuffix": "Kostenlos online im Browser – Ihre Dateien werden nicht hochgeladen.",

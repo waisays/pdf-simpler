@@ -78,7 +78,7 @@ App.ready.then(async () => {
     bindForm(async (form, fd) => {
       const r = await Api.post('/api/auth/forgot', { email: fd.get('email') });
       if (!r.ok) return formMsg(form, Api.errorText(r));
-      formMsg(form, t('auth.forgotSent'), 'info');
+      formMsg(form, r.data && r.data.mail === false ? t('auth.forgotNoMail') : t('auth.forgotSent'), 'info');
       form.reset();
     });
   }

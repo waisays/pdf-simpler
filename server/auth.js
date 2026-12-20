@@ -153,7 +153,7 @@ router.post('/forgot', authLimiter, async (req, res, next) => {
       const token = await issueToken(rows[0].id, 'reset', 1);
       await mailer.send(rows[0].email, 'reset', `${config.baseUrl}/reset.html?token=${token}`, rows[0].lang).catch((e) => console.error('mail', e.message));
     }
-    res.json({ ok: true }); // same answer whether or not the account exists
+    res.json({ ok: true, mail: config.mailConfigured }); // same answer whether or not the account exists
   } catch (e) { next(e); }
 });
 

@@ -178,6 +178,7 @@ I18N.add('en', {
   "auth.forgotBtn": "Send link",
   "auth.backToLogin": "Back to login",
   "auth.forgotSent": "If an account with this address exists, we’ve sent you an email.",
+  "auth.forgotNoMail": "Automatic e-mails are not available right now. Please write to info@pdfsimpler.com from your account address and we will reset your password.",
   "auth.resetTitle": "Set a new password",
   "auth.newPassword": "New password",
   "auth.resetBtn": "Save password",
@@ -306,7 +307,7 @@ I18N.add('en', {
 // ── SEO meta ──
 I18N.add('en', {
   "meta.homeTitle": "PDF Simpler – Free online PDF tools: merge, compress, convert",
-  "meta.homeDesc": "27 PDF tools in your browser: merge, compress, sign PDFs, convert PDF to Word & more. 20 free tasks a day – your files never leave your device.",
+  "meta.homeDesc": "40+ PDF tools in your browser: merge, compress, sign, redact, compare, convert PDF to Word & Excel. 20 free tasks a day with a free account – files never leave your device.",
   "meta.pricingTitle": "Pricing – PDF Simpler Pro from €5.99 | PDF Simpler",
   "meta.pricingDesc": "Free with 20 tasks a day, or unlimited with PDF Simpler Pro. Cancel monthly, prices incl. 19% VAT.",
   "meta.toolDescSuffix": "Free online in your browser – your files are never uploaded.",

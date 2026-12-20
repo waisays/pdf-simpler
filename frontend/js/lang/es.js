@@ -166,6 +166,7 @@ I18N.add('es', {
   "auth.forgotBtn": "Enviar enlace",
   "auth.backToLogin": "Volver al inicio de sesión",
   "auth.forgotSent": "Si existe una cuenta con esta dirección, te hemos enviado un correo.",
+  "auth.forgotNoMail": "El envío automático de correos no está disponible ahora. Escríbenos desde la dirección de tu cuenta a info@pdfsimpler.com y restableceremos tu contraseña.",
   "auth.resetTitle": "Nueva contraseña",
   "auth.newPassword": "Nueva contraseña",
   "auth.resetBtn": "Guardar contraseña",
@@ -283,7 +284,7 @@ I18N.add('es', {
 // ── SEO meta ──
 I18N.add('es', {
   "meta.homeTitle": "Herramientas PDF gratis: unir, comprimir | PDF Simpler",
-  "meta.homeDesc": "27 herramientas PDF en tu navegador: unir, comprimir, firmar, convertir PDF a Word y más. 20 tareas gratis al día; tus archivos no salen de tu equipo.",
+  "meta.homeDesc": "Más de 40 herramientas PDF en tu navegador: unir, comprimir, firmar, censurar, comparar, convertir PDF a Word y Excel. 20 tareas gratis al día con cuenta gratuita.",
   "meta.pricingTitle": "Precios – PDF Simpler Pro desde 5,99 € | PDF Simpler",
   "meta.pricingDesc": "Gratis con 20 tareas al día o ilimitado con PDF Simpler Pro. Cancelable mensualmente, IVA del 19 % incluido.",
   "meta.toolDescSuffix": "Gratis online en tu navegador: tus archivos nunca se suben.",

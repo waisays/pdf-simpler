@@ -166,6 +166,7 @@ I18N.add('pl', {
   "auth.forgotBtn": "Wyślij link",
   "auth.backToLogin": "Powrót do logowania",
   "auth.forgotSent": "Jeśli istnieje konto z tym adresem, wysłaliśmy wiadomość e-mail.",
+  "auth.forgotNoMail": "Automatyczna wysyłka e-maili jest chwilowo niedostępna. Napisz z adresu konta na info@pdfsimpler.com, a zresetujemy hasło.",
   "auth.resetTitle": "Ustaw nowe hasło",
   "auth.newPassword": "Nowe hasło",
   "auth.resetBtn": "Zapisz hasło",
@@ -283,7 +284,7 @@ I18N.add('pl', {
 // ── SEO meta ──
 I18N.add('pl', {
   "meta.homeTitle": "Darmowe narzędzia PDF: łączenie, kompresja | PDF Simpler",
-  "meta.homeDesc": "27 narzędzi PDF w przeglądarce: łącz, kompresuj, podpisuj, konwertuj PDF do Worda. 20 darmowych zadań dziennie – pliki nie opuszczają urządzenia.",
+  "meta.homeDesc": "Ponad 40 narzędzi PDF w przeglądarce: łącz, kompresuj, podpisuj, anonimizuj, porównuj, konwertuj PDF do Worda i Excela. 20 darmowych zadań dziennie z darmowym kontem.",
   "meta.pricingTitle": "Cennik – PDF Simpler Pro od 5,99 € | PDF Simpler",
   "meta.pricingDesc": "Za darmo z 20 zadaniami dziennie lub bez limitu z PDF Simpler Pro. Wypowiedzenie co miesiąc, ceny zawierają 19% VAT.",
   "meta.toolDescSuffix": "Za darmo online w przeglądarce – pliki nigdy nie są przesyłane.",

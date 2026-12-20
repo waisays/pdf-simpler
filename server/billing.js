@@ -26,7 +26,7 @@ let storedWebhookSecret = '';
 const webhookSecret = () => config.stripe.webhookSecret || storedWebhookSecret;
 // German VAT (19 %, inclusive) put on every Pro invoice, unless STRIPE_TAX_RATE_ID names another rate.
 let autoTaxRateId = '';
-const taxRateId = () => config.stripe.taxRateId || autoTaxRateId;
+const taxRateId = () => (config.stripe.automaticTax ? '' : config.stripe.taxRateId || autoTaxRateId);
 const status = { webhook: 'off', portal: 'off', vat: 'off' };
 
 const meta = async (k) => { const r = await db.query('SELECT v FROM app_meta WHERE k = ?', [k]); return r[0] ? r[0].v : ''; };
@@ -95,7 +95,9 @@ async function setup() {
       console.error('Stripe webhook setup failed:', e.message);
     }
   }
-  if (config.stripe.taxRateId) {
+  if (config.stripe.automaticTax) {
+    status.vat = 'stripe-tax';
+  } else if (config.stripe.taxRateId) {
     status.vat = 'env';
   } else {
     try {
@@ -190,7 +192,9 @@ router.post('/checkout', requireUser, async (req, res, next) => {
       tax_id_collection: { enabled: true },
       customer_update: { name: 'auto', address: 'auto' },
       allow_promotion_codes: true,
-      billing_address_collection: 'auto',
+      // Stripe Tax needs the customer's country to pick the right VAT rate.
+      billing_address_collection: config.stripe.automaticTax ? 'required' : 'auto',
+      ...(config.stripe.automaticTax ? { automatic_tax: { enabled: true } } : {}),
       locale: ['de', 'en', 'fr', 'es', 'it', 'pl', 'tr'].includes(req.user.lang) ? req.user.lang : 'auto',
       subscription_data: { metadata: { app_user_id: String(req.user.id), interval } },
       success_url: `${config.baseUrl}/account.html?checkout=success&session_id={CHECKOUT_SESSION_ID}`,

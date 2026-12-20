@@ -166,6 +166,7 @@ I18N.add('fr', {
   "auth.forgotBtn": "Envoyer le lien",
   "auth.backToLogin": "Retour à la connexion",
   "auth.forgotSent": "Si un compte existe avec cette adresse, nous vous avons envoyé un e-mail.",
+  "auth.forgotNoMail": "L’envoi automatique d’e-mails est momentanément indisponible. Écrivez-nous depuis l’adresse de votre compte à info@pdfsimpler.com et nous réinitialiserons votre mot de passe.",
   "auth.resetTitle": "Définir un nouveau mot de passe",
   "auth.newPassword": "Nouveau mot de passe",
   "auth.resetBtn": "Enregistrer",
@@ -283,7 +284,7 @@ I18N.add('fr', {
 // ── SEO meta ──
 I18N.add('fr', {
   "meta.homeTitle": "Outils PDF gratuits : fusionner, compresser | PDF Simpler",
-  "meta.homeDesc": "27 outils PDF gratuits dans votre navigateur : fusionner, compresser, signer, convertir en Word. Vos fichiers restent sur votre appareil.",
+  "meta.homeDesc": "Plus de 40 outils PDF dans votre navigateur : fusionner, compresser, signer, caviarder, comparer, convertir en Word et Excel. 20 tâches gratuites par jour avec un compte gratuit.",
   "meta.pricingTitle": "Tarifs – PDF Simpler Pro dès 5,99 € | PDF Simpler",
   "meta.pricingDesc": "Gratuit avec 20 tâches par jour ou illimité avec PDF Simpler Pro. Résiliable chaque mois, TVA 19 % incluse.",
   "meta.toolDescSuffix": "Gratuit en ligne dans votre navigateur – vos fichiers ne sont jamais envoyés.",

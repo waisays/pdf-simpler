@@ -166,6 +166,7 @@ I18N.add('tr', {
   "auth.forgotBtn": "Bağlantı gönder",
   "auth.backToLogin": "Girişe dön",
   "auth.forgotSent": "Bu adresle bir hesap varsa size bir e-posta gönderdik.",
+  "auth.forgotNoMail": "Otomatik e-posta gönderimi şu anda kullanılamıyor. Hesap adresinizden info@pdfsimpler.com adresine yazın, şifrenizi sıfırlayalım.",
   "auth.resetTitle": "Yeni şifre belirleyin",
   "auth.newPassword": "Yeni şifre",
   "auth.resetBtn": "Şifreyi kaydet",
@@ -283,7 +284,7 @@ I18N.add('tr', {
 // ── SEO meta ──
 I18N.add('tr', {
   "meta.homeTitle": "Ücretsiz PDF araçları: birleştir, sıkıştır | PDF Simpler",
-  "meta.homeDesc": "Tarayıcınızda 27 ücretsiz PDF aracı: birleştirme, sıkıştırma, imzalama, Word'e dönüştürme. Günde 20 işlem ücretsiz – dosyalarınız cihazınızda kalır.",
+  "meta.homeDesc": "Tarayıcınızda 40’tan fazla PDF aracı: birleştirme, sıkıştırma, imzalama, karartma, karşılaştırma, Word ve Excel’e dönüştürme. Ücretsiz hesapla günde 20 işlem ücretsiz.",
   "meta.pricingTitle": "Fiyatlar – PDF Simpler Pro 5,99 €'dan | PDF Simpler",
   "meta.pricingDesc": "Günde 20 işlemle ücretsiz veya PDF Simpler Pro ile sınırsız. Aylık iptal, fiyatlara %19 KDV dahil.",
   "meta.toolDescSuffix": "Tarayıcınızda ücretsiz – dosyalarınız asla yüklenmez.",
