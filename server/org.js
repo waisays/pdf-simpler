@@ -8,6 +8,8 @@ module.exports = {
   email: 'info@pdfsimpler.com',
   // International format, e.g. '+49 69 1234567'. Empty = left out everywhere.
   telephone: process.env.ORG_TELEPHONE || '+49 1556 3112531',
+  // Umsatzsteuer-Identifikationsnummer (§ 27a UStG), valid since 14.04.2026.
+  vatID: 'DE453176514',
   address: {
     streetAddress: 'Waldstraße 42',
     postalCode: '63065',

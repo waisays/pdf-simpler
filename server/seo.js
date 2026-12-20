@@ -132,6 +132,7 @@ function organization() {
     logo: `${base()}/og.png`,
     email: org.email,
     telephone: org.telephone || undefined,
+    vatID: org.vatID || undefined,
     address: { '@type': 'PostalAddress', ...org.address },
     contactPoint: {
       '@type': 'ContactPoint',
