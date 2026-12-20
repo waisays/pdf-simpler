@@ -23,7 +23,7 @@ PDF Simpler ist ein SaaS: Die PDF-Verarbeitung läuft im Browser, der Node-Serve
 | `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `MAIL_FROM` | für E-Mails | Hostinger-Postfach, z. B. `smtp.hostinger.com`, `465` |
 | `STRIPE_TAX_RATE_ID` | empfohlen | Steuersatz aus Stripe (Produkte → Steuersätze, „USt. 19 %“, **inklusive**), z. B. `txr_…`. Weist die Umsatzsteuer auf jeder Pro-Rechnung aus; die Preise bleiben brutto |
 | `FREE_DAILY_LIMIT` / `FREE_WINDOW_HOURS` | nein | Standard `20` / `24` |
-| `REQUIRE_SIGNUP` | nein | Standard: Gäste nutzen das Gratis-Kontingent ohne Konto. `1` = Konto für jede Aufgabe nötig (dann auch die Werbetexte in `frontend/js/lang/*.js` und `frontend/index.html` anpassen) |
+| `REQUIRE_SIGNUP` | nein | Standard: für jede Aufgabe ist ein kostenloses Konto nötig. `0` = Gäste nutzen das Gratis-Kontingent ohne Konto (dann auch die Werbetexte in `frontend/js/lang/*.js`, `frontend/index.html` und die AGB anpassen) |
 | `GOOGLE_SITE_VERIFICATION` | nein | Code aus der Google Search Console (Methode „HTML-Tag“), wird als Meta-Tag ausgegeben |
 | `BING_SITE_VERIFICATION` | nein | Code aus Bing Webmaster Tools (Meta-Tag `msvalidate.01`) |
 | `INDEXNOW_KEY` | nein | Eigener IndexNow-Schlüssel (sonst der feste Schlüssel aus server/seo.js); nach jedem Deploy `npm run indexnow` |

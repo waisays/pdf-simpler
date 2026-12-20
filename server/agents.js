@@ -51,7 +51,7 @@ function toolMarkdown(x, lang) {
     '',
     `- Open the tool: ${toolUrl(x.slug, lang)}`,
     `- Other languages: ${LANGS.filter((l) => l !== lang).map((l) => `[${l}](${toolUrl(x.slug, l)})`).join(' ')}`,
-    `- Price: free without an account, 20 tasks per 24 hours; Pro unlimited (${base()}/pricing.html)`,
+    `- Price: free with a free account, 20 tasks per 24 hours; Pro unlimited (${base()}/pricing.html)`,
     '',
   ];
   if (c) {
@@ -192,7 +192,7 @@ function callTool(name, args = {}) {
   }
   if (name === 'get_pricing_info') {
     return textResult({
-      free: `All tools without an account, ${config.freeLimit} tasks per ${config.windowHours} hours, no watermark.`,
+      free: `All tools with a free account, ${config.freeLimit} tasks per ${config.windowHours} hours, no watermark.`,
       pro: `Unlimited, ${(config.priceMonthly / 100).toFixed(2)} ${config.currency.toUpperCase()} per month or ${(config.priceYearly / 100).toFixed(2)} per year, cancel any time.`,
       pricingPage: `${base()}/pricing.html`,
       privacy: 'Files are processed in the browser and are never uploaded or stored.',

@@ -2,7 +2,8 @@
 
 - Goal: free PDF toolkit in the style of popular online PDF suites, **own brand "PDF Simpler"**.
   German is the primary language, English second; fr/es/it/tr/pl/ar as extra options.
-- SaaS: visitors use the free quota without an account (REQUIRE_SIGNUP=1 makes every task need a free account; inline sign-up modal keeps the file loaded);
+- SaaS: every task needs a free account (default; REQUIRE_SIGNUP=0 lets guests use the quota without one – then also change the
+  "free account" copy in `frontend/js/lang/*.js`, `index.html`, `agb.html`); inline sign-up modal keeps the file loaded;
   free = 20 tasks / rolling 24 h; Pro = unlimited via Stripe. Marketing consent is ALWAYS a separate optional checkbox
   (DSGVO Art. 7(4), UWG § 7) – never bundled into the AGB. `/kuendigen.html` = § 312k BGB cancellation button.
   Processing stays client-side only – files are never uploaded or stored. Newsletter only with explicit opt-in + verified e-mail.

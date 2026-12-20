@@ -138,6 +138,28 @@ const CASES = [
   { id: 'text-to-pdf', files: null, before: async (p) => { await p.fill('#opt-text', 'Hallo Welt!\nZeile zwei mit Umlauten: äöüß ÄÖÜ €'); }, expect: { pdfPages: 1 } },
   { id: 'image-to-text', files: () => [file('t.png', 'image/png', 'png')], expect: { text: 'Hallo' }, slow: true },
   { id: 'ocr-pdf', files: () => [file('b.pdf', 'application/pdf', 'b')], expect: { pdfPages: 2 }, slow: true },
+  // ── Acrobat-style tools ──
+  { id: 'insert-pages', files: () => [file('a.pdf', 'application/pdf', 'a'), file('b.pdf', 'application/pdf', 'b')], expect: { pdfPages: 5 } },
+  { id: 'compare-pdf', files: () => [file('a.pdf', 'application/pdf', 'a'), file('b.pdf', 'application/pdf', 'b')], expect: { minBytes: 1000, pdfText: 'Dokument' } },
+  { id: 'fill-sign', files: () => [file('form.pdf', 'application/pdf', 'form')], before: async (p) => {
+    await p.waitForSelector('#ed-w-0-0');
+    await p.fill('#ed-w-0-0', 'Max Muster');
+    await p.check('#ed-w-1-0');
+  }, expect: { pdfPages: 1, form: { Name: 'Max Muster', Zustimmung: true } } },
+  { id: 'header-footer', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => { await p.fill('#opt-headerLeft', 'Akte 42'); }, expect: { pdfPages: 3, pdfText: '1 / 3' } },
+  { id: 'bates-numbering', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3, pdfText: 'DOK-000001' } },
+  { id: 'bates-numbering', files: () => [file('a.pdf', 'application/pdf', 'a'), file('b.pdf', 'application/pdf', 'b')], expect: { minBytes: 1000 } },
+  { id: 'flatten-pdf', files: () => [file('form.pdf', 'application/pdf', 'form')], expect: { pdfPages: 1 } },
+  { id: 'flatten-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => { await p.selectOption('#opt-mode', 'raster'); }, expect: { pdfPages: 3 } },
+  { id: 'grayscale-pdf', files: () => [file('b.pdf', 'application/pdf', 'b')], expect: { pdfPages: 2 } },
+  { id: 'redact-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => { await p.fill('#opt-terms', 'Absatz'); }, expect: { pdfPages: 3, pdfTextNot: 'Absatz' } },
+  { id: 'pdf-to-excel', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { minBytes: 500, saveAs: 'xlsx' } },
+  { id: 'excel-to-pdf', files: () => [{ name: 'tabelle.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: F.xlsx }], expect: { pdfText: 'Dokument' } },
+  { id: 'excel-to-pdf', files: () => [{ name: 'liste.csv', mimeType: 'text/csv', buffer: Buffer.from('Name;Betrag;Datum\nMüller;1.234,56;01.02.2026\nSchmidt;99,90;03.02.2026\n') }], expect: { pdfPages: 1, pdfText: 'Müller' } },
+  { id: 'pdf-to-ppt', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { minBytes: 1000, saveAs: 'pptx' } },
+  { id: 'ppt-to-pdf', files: () => [{ name: 'folien.pptx', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', buffer: F.pptx }], expect: { pdfPages: 3 } },
+  { id: 'html-to-pdf', files: () => [{ name: 'seite.html', mimeType: 'text/html', buffer: Buffer.from('<!doctype html><html><head><title>Test</title><style>p{color:red}</style></head><body><h1>Überschrift Größe</h1><p>Ein Absatz mit <b>fettem</b> Text.</p><ul><li>Punkt eins</li><li>Punkt zwei</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table><script>alert(1)</script></body></html>') }], expect: { pdfPages: 1, pdfText: 'Überschrift' } },
+  { id: 'scan-to-pdf', files: () => [file('x.jpg', 'image/jpeg', 'jpg'), file('y.png', 'image/png', 'png')], expect: { pdfPages: 2 } },
   { id: 'compress-image', files: () => [file('t.png', 'image/png', 'png')], expect: { minBytes: 100 } },
   { id: 'convert-image', files: () => [file('t.png', 'image/png', 'png')], before: async (p) => { await p.selectOption('#opt-format', 'webp'); }, expect: { minBytes: 100 } },
   { id: 'resize-image', files: () => [file('t.png', 'image/png', 'png'), file('x.jpg', 'image/jpeg', 'jpg')], expect: { files: 2 } },
@@ -204,7 +226,7 @@ async function run() {
       if (e.text && !info.text.includes(e.text)) throw new Error(`text missing "${e.text}": ${info.text.slice(0, 80)}`);
       if (e.minBytes && !(info.bytes >= e.minBytes)) throw new Error(`output too small: ${info.bytes}`);
       if (e.encrypted && (info.pdfError || info.openWithoutPw)) throw new Error(`encryption check failed ${info.pdfError || 'opens without password'}`);
-      if (e.saveAs === 'docx') F.docx = Buffer.from(info.b64, 'base64');
+      if (e.saveAs) { F[e.saveAs] = Buffer.from(info.b64, 'base64'); if (process.env.E2E_DUMP) require('fs').writeFileSync(require('path').join(process.env.E2E_DUMP, 'out.' + e.saveAs), F[e.saveAs]); }
       const hard = errors.filter((x) => !/favicon|Download the React DevTools/i.test(x));
       if (hard.length) throw new Error('console: ' + hard.join(' | '));
       results.push({ id: c.id, ok: true, ms: Date.now() - t0, out: info.names.slice(0, 2).join(', ') });
