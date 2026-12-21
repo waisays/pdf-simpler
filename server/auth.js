@@ -75,7 +75,7 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-const validEmail = (e) => typeof e === 'string' && e.length <= 255 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const { validEmail } = require('./email');
 const validPassword = (p) => typeof p === 'string' && p.length >= 8 && p.length <= 200;
 
 async function issueToken(userId, type, hours) {
