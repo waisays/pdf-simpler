@@ -183,7 +183,7 @@ function home(req, res) {
     ],
     // Server-render the tool grid so every tool link is crawlable without JavaScript (home.js re-renders it).
     body: (h) => h.replace('<div class="tool-grid" id="tool-grid"></div>', `<div class="tool-grid" id="tool-grid">${Tools.TOOLS.map((x) =>
-      `<a class="tool-card" href="${urlFor(`/${x.slug}`, lang).replace(base(), '')}" data-cat="${x.cat}" style="--c:${x.color}"><span class="tool-icon" aria-hidden="true">${Icons.tool(x.id, 24)}</span><span class="tool-text"><strong>${esc(t(lang, `tool.${x.id}.name`))}</strong><small>${esc(t(lang, `tool.${x.id}.desc`))}</small></span>${x.popular ? `<span class="pill">${esc(t(lang, 'home.popular'))}</span>` : ''}</a>`).join('')}</div>`),
+      `<a class="tool-card" href="${urlFor(`/${x.slug}`, lang).replace(base(), '')}" data-cat="${x.cat}" style="--c:${x.color}"><span class="tool-icon" aria-hidden="true">${Icons.tool(x.id, 30)}</span><span class="tool-text"><strong>${esc(t(lang, `tool.${x.id}.name`))}</strong><small>${esc(t(lang, `tool.${x.id}.desc`))}</small></span>${x.popular ? `<span class="pill">${esc(t(lang, 'home.popular'))}</span>` : ''}</a>`).join('')}</div>`),
   }));
 }
 
@@ -251,7 +251,7 @@ function tool(req, res, next) {
     ],
     body: (h) => h
       .replace('<body>', `<body data-tool="${x.id}">`)
-      .replace('<span class="tool-icon big" id="tool-icon" aria-hidden="true"></span>', `<span class="tool-icon big" id="tool-icon" aria-hidden="true" style="--c:${x.color}">${Icons.tool(x.id, 34, 1.7)}</span>`)
+      .replace('<span class="tool-icon big" id="tool-icon" aria-hidden="true"></span>', `<span class="tool-icon big" id="tool-icon" aria-hidden="true" style="--c:${x.color}">${Icons.tool(x.id, 42, 1.6)}</span>`)
       .replace('<h1 id="tool-name"></h1>', `<h1 id="tool-name">${esc(name)}</h1>`)
       .replace('<p class="lead" id="tool-desc"></p>', `<p class="lead" id="tool-desc">${esc(t(lang, `tool.${x.id}.desc`))}</p>`)
       .replace('<strong id="drop-title"></strong>', `<strong id="drop-title">${esc(t(lang, x.multiple ? 'upload.chooseFiles' : 'upload.chooseFile'))}</strong>`)

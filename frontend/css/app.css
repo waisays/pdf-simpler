@@ -118,7 +118,9 @@ body[data-theme="dark"] .tab.active, body[data-theme="dark"] .tab:hover { color:
 .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .tool-card { --c: var(--brand); position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: transform .15s, box-shadow .15s, border-color .15s; }
 .tool-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); }
-.tool-icon { --c: var(--brand); flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem; background: color-mix(in srgb, var(--c) 13%, transparent); }
+.tool-icon { flex: none; width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; font-size: 1.4rem; color: #fff; background: linear-gradient(145deg, color-mix(in srgb, var(--c, var(--brand)) 82%, #fff), var(--c, var(--brand))); box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--c, var(--brand)) 60%, transparent); }
+.tool-card:hover .tool-icon { transform: scale(1.06); }
+.tool-icon { transition: transform .15s; }
 .tool-icon.big { width: 72px; height: 72px; font-size: 2.2rem; border-radius: 18px; margin: 0 auto 14px; }
 .tool-text { display: flex; flex-direction: column; gap: 4px; }
 .tool-text small { color: var(--muted); font-size: .88rem; line-height: 1.4; }
@@ -421,8 +423,7 @@ body[data-theme="dark"] .seg.active { background: var(--brand); }
 /* ── Icons ── */
 .ic { display: block; flex: none; }
 .ic-wrap { display: inline-grid; place-items: center; }
-.tool-icon { color: var(--c); }
-.chip .ic-wrap { color: var(--c); }
+.chip .ic-wrap, .chip > .ic, .mega-ic { color: var(--c, var(--brand)); }
 .feat-ic { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--brand-soft); color: var(--brand); }
 .feature:nth-child(3n+2) .feat-ic { background: var(--gold-soft); color: var(--gold-ink); }
 .feature:nth-child(3n) .feat-ic { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }

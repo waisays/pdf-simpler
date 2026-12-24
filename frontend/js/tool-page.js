@@ -31,7 +31,7 @@ App.ready.then(async () => {
   // The server already renders icon, title and lead text; only fill them in when missing or different
   // (rewriting identical text would count as a new paint and delay LCP).
   const setText = (sel, v) => { const n = $(sel); if (n.textContent !== v) n.textContent = v; };
-  if (!$('#tool-icon').firstElementChild) $('#tool-icon').innerHTML = Icons.tool(tool.id, 34, 1.7);
+  if (!$('#tool-icon').firstElementChild) $('#tool-icon').innerHTML = Icons.tool(tool.id, 42, 1.6);
   $('#tool-icon').style.setProperty('--c', tool.color);
   setText('#tool-name', T('name'));
   setText('#tool-desc', T('desc'));
