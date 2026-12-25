@@ -349,7 +349,7 @@ const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); 
 const formPath = (f) => `/formulare/${f.authority.slug}/${f.slug}`;
 const formCard = (f) => `<a class="form-card" href="${formPath(f)}"><span class="form-code" style="--c:${f.authority.color}">${esc(f.code)}</span><strong>${esc(f.name)}</strong><small>${esc(f.what.split('. ')[0].replace(/\.$/, ''))}.</small></a>`;
 const FORM_FAQ = (f) => [
-  ['Kostet das Ausfüllen etwas?', `Jedes Formular können Sie mit einem kostenlosen Konto einmal gratis ausfüllen. Jedes weitere Ausfüllen kostet ${euro(config.formFillPrice)} (einmalig, kein Abo). Mit PDF Simpler Pro ist es unbegrenzt.`],
+  ['Kostet das Ausfüllen etwas?', `Ihr erstes Formular füllen Sie mit einem kostenlosen Konto gratis aus. Danach kostet jedes Ausfüllen ${euro(config.formFillPrice)} – einmalig, kein Abo.`],
   ['Werden meine Angaben hochgeladen?', 'Nein. Das Formular wird in Ihrem Browser ausgefüllt – Ihre Datei und Ihre Eintragungen verlassen Ihr Gerät nicht.'],
   ['Wie reiche ich das Formular ein?', f.own ? 'Ausdrucken, unterschreiben und an den Empfänger geben oder schicken.' : `Meist ausdrucken, unterschreiben und per Post an die zuständige Stelle schicken. Ob ein Upload oder Online-Antrag möglich ist, steht auf ${hostOf(f.source)}.`],
   ['Ist das die aktuelle Version?', f.own ? 'Die Vorlage wird von PDF Simpler gepflegt.' : `Wir verlinken direkt die PDF-Datei der Behörde und prüfen die Links regelmäßig (zuletzt am ${fmtDate(FORMS.CHECKED)}). Sie laden das Formular immer von ${hostOf(f.pdf)} herunter.`],
@@ -367,7 +367,7 @@ function formsIndex(req, res) {
   const faqs = [
     ['Welche Formulare gibt es hier?', `Derzeit ${total} Formulare von Familienkasse, Jobcenter, Agentur für Arbeit und Rundfunkbeitrag sowie eigene Vorlagen wie Wohnungsgeberbestätigung, Vollmacht, Kündigung und Widerspruch. Weitere Behörden folgen.`],
     ['Ist PDF Simpler eine Behörde?', 'Nein. PDF Simpler ist ein unabhängiges Werkzeug zum Ausfüllen. Die amtlichen Formulare laden Sie direkt bei der jeweiligen Behörde herunter – wir verlinken die Originale.'],
-    ['Was kostet das Ausfüllen?', `Jedes Formular ist mit einem kostenlosen Konto einmal gratis. Jedes weitere Ausfüllen kostet ${euro(config.formFillPrice)}, mit Pro ist es unbegrenzt.`],
+    ['Was kostet das Ausfüllen?', `Das erste Formular ist mit einem kostenlosen Konto gratis. Danach kostet jedes Ausfüllen ${euro(config.formFillPrice)} – einmalig, kein Abo.`],
     ['Kann ich auch andere PDF-Formulare ausfüllen?', 'Ja. Der Formular-Ausfüller erkennt die Felder jeder ausfüllbaren PDF – auch Formulare von Krankenkassen, Versicherungen oder Ihrem Arbeitgeber.'],
   ];
   const html = `    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">PDF Simpler</a> › Formulare</nav>
@@ -378,7 +378,7 @@ function formsIndex(req, res) {
       <li><b>2</b><span>Im <a href="/pdf-formular-ausfuellen">Formular-Ausfüller</a> öffnen – alle Felder erscheinen als einfaches Formular</span></li>
       <li><b>3</b><span>Fertige PDF herunterladen, ausdrucken, unterschreiben</span></li>
     </ol>
-    <p class="forms-price">Jedes Formular <b>1× kostenlos</b> · danach ${euro(config.formFillPrice)} pro Ausfüllen · mit <a href="/pricing.html">Pro</a> unbegrenzt</p>
+    <p class="forms-price">Erstes Formular <b>kostenlos</b> · danach ${euro(config.formFillPrice)} pro Formular · kein Abo</p>
     <input type="search" class="search forms-search" id="forms-search" placeholder="Formular suchen, z. B. Kindergeld, KDU, Vollmacht" aria-label="Formular suchen">
     ${groups}
     <section class="forms-group"><h2>Bald verfügbar</h2><p class="muted">${FORMS.COMING.map(esc).join(' · ')}</p></section>
@@ -389,7 +389,7 @@ function formsIndex(req, res) {
   formsRender(res, {
     pathName: '/formulare',
     title: 'Behördenformulare online ausfüllen – Kindergeld, Jobcenter & mehr | PDF Simpler',
-    desc: `${total} amtliche Formulare und Vorlagen am Handy ausfüllen: Kindergeldantrag, Hauptantrag Grundsicherungsgeld, Rundfunkbeitrag, Wohnungsgeberbestätigung. Ohne Upload, 1× gratis.`,
+    desc: `${total} amtliche Formulare und Vorlagen am Handy ausfüllen: Kindergeldantrag, Hauptantrag Grundsicherungsgeld, Rundfunkbeitrag, Wohnungsgeberbestätigung. Ohne Upload, erstes Formular gratis.`,
     jsonLd: [
       guideCrumbs([['PDF Simpler', '/'], ['Formulare', '/formulare']]),
       { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: FORMS.ALL.map((f, i) => ({ '@type': 'ListItem', position: i + 1, url: `${base()}${formPath(f)}`, name: f.name })) },
@@ -407,7 +407,7 @@ function formsAuthority(req, res, next) {
     <h1>${esc(a.title)}</h1>
     <p class="lead muted">${esc(a.intro)}</p>
     <div class="form-grid">${a.forms.map((f) => formCard({ ...f, authority: a })).join('')}</div>
-    <p class="forms-price">Jedes Formular <b>1× kostenlos</b> · danach ${euro(config.formFillPrice)} pro Ausfüllen · mit <a href="/pricing.html">Pro</a> unbegrenzt · Ihre Daten bleiben auf Ihrem Gerät</p>
+    <p class="forms-price">Erstes Formular <b>kostenlos</b> · danach ${euro(config.formFillPrice)} pro Formular · kein Abo · Ihre Daten bleiben auf Ihrem Gerät</p>
     <section class="guide-more"><h2>Weitere Behörden</h2><div class="suggest-row">${others}</div></section>`;
   formsRender(res, {
     pathName: `/formulare/${a.slug}`,
@@ -454,7 +454,7 @@ function formPage(req, res, next) {
       ${f.tips.length ? `<h2>Tipps zum Ausfüllen</h2>\n      ${list(f.tips)}` : ''}
       <h2>So funktioniert der Formular-Ausfüller</h2>
       <p>Der <a href="/${tool.slug}">Formular-Ausfüller</a> zeigt alle Felder des PDFs untereinander – mit der Beschriftung aus dem Formular, einer Suche („IBAN“, „Geburtsdatum“) und einer Anzeige, wie viele Felder schon ausgefüllt sind. Umlaute und Sonderzeichen (z. B. ş, ł, ć) werden korrekt übernommen. Die Verarbeitung läuft komplett in Ihrem Browser.</p>
-      <p class="forms-price">Jedes Formular <b>1× kostenlos</b> · danach ${euro(config.formFillPrice)} pro Ausfüllen · mit <a href="/pricing.html">Pro</a> unbegrenzt</p>
+      <p class="forms-price">Erstes Formular <b>kostenlos</b> · danach ${euro(config.formFillPrice)} pro Formular · kein Abo</p>
       ${f.own ? '' : `<p class="muted small">Hinweis: PDF Simpler ist kein Angebot der Behörde. Das Formular stammt von ${esc(hostOf(f.pdf))}; maßgeblich sind die Ausfüllhinweise der Behörde. Wir geben keine Rechtsberatung.</p>`}
     </article>
     ${related.length ? `<section class="guide-more"><h2>Oft zusammen gebraucht</h2><div class="form-grid">${related.map(formCard).join('')}</div></section>` : ''}
@@ -494,7 +494,7 @@ function llmsText() {
     ...GUIDES.GUIDES.map((g) => `- [${g.title}](${base()}/ratgeber/${g.slug}): ${g.desc}`),
     '',
     '## Official German forms (fill online)',
-    `- [Formular-Bibliothek](${base()}/formulare): ${FORMS.ALL.length} forms; first fill of each form free per account, then ${(config.formFillPrice / 100).toFixed(2)} EUR per fill, unlimited with Pro.`,
+    `- [Formular-Bibliothek](${base()}/formulare): ${FORMS.ALL.length} forms; the first form fill per account is free, then ${(config.formFillPrice / 100).toFixed(2)} EUR per form fill (one-off, no subscription).`,
     ...FORMS.ALL.map((f) => `- [${f.name}${f.own ? '' : ` (${f.code})`}](${base()}/formulare/${f.authority.slug}/${f.slug})`),
     '',
     '## Facts',

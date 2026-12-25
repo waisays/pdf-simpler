@@ -496,7 +496,6 @@ App.ready.then(async () => {
         el('label', { class: 'check small', for: 'ff-waive' }, waive, ' ', el('span', { text: t('ff.waive') })),
         msg,
         q.paymentsEnabled === false ? el('p', { class: 'alert info', text: t('apiErr.payments_not_configured') }) : buy,
-        el('a', { class: 'btn btn-ghost full', href: link('/pricing.html'), text: t('ff.orPro') }),
         el('p', { class: 'muted small center', html: t('ff.legal') })));
     dlg.addEventListener('click', (ev) => { if (ev.target === dlg) close(); });
     document.body.append(dlg);

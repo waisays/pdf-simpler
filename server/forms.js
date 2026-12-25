@@ -1,11 +1,14 @@
-/* Form-filling service: each account fills every form once for free, then pays FORM_FILL_PRICE_CENTS per fill
- * (one-off Stripe payment, no subscription). Pro accounts fill without limit.
+/* Form-filling service: every account gets ONE free form fill in total, then pays FORM_FILL_PRICE_CENTS (default 99)
+ * per fill (one-off Stripe payment, no subscription) – Pro accounts too, unless FORM_PRO_UNLIMITED=true.
  * A form is identified by a fingerprint of its field names, computed in the browser – the form content and the
  * entries never reach the server. */
 const express = require('express');
 const config = require('./config');
 const db = require('./db');
 const { requireUser, isPro } = require('./auth');
+
+// app_form_free holds one row per account: the single free fill (fixed key, so INSERT IGNORE stays atomic).
+const FREE_KEY = '0000000000000000';
 
 const FORM_RE = /^[a-f0-9]{16}$/;
 const PATH_RE = /^\/[a-z0-9\-/]{0,120}$/;
@@ -19,9 +22,9 @@ router.post('/consume', async (req, res, next) => {
     const form = String((req.body || {}).form || '');
     if (!FORM_RE.test(form)) return res.status(400).json({ error: 'invalid_form' });
     if (!req.user) return res.status(401).json({ error: 'signup_required' });
-    if (isPro(req.user)) return res.json({ ok: true, kind: 'pro' });
-    // First fill of this form: free. INSERT IGNORE makes the check atomic.
-    const free = await db.query('INSERT IGNORE INTO app_form_free (user_id, form_key) VALUES (?, ?)', [req.user.id, form]);
+    if (config.formProUnlimited && isPro(req.user)) return res.json({ ok: true, kind: 'pro' });
+    // The account's very first form fill: free (once per account, any form).
+    const free = await db.query('INSERT IGNORE INTO app_form_free (user_id, form_key) VALUES (?, ?)', [req.user.id, FREE_KEY]);
     if (free.affectedRows === 1) return res.json({ ok: true, kind: 'free' });
     // Otherwise use one paid credit (a credit is valid for any form).
     const used = await db.query(
