@@ -184,9 +184,39 @@ function home(req, res) {
       faq(lang, [1, 2, 3, 4, 5, 6]),
     ],
     // Server-render the tool grid so every tool link is crawlable without JavaScript (home.js re-renders it).
-    body: (h) => h.replace('<div class="tool-grid" id="tool-grid"></div>', `<div class="tool-grid" id="tool-grid">${Tools.TOOLS.map((x) =>
+    body: (h) => h.replace('<section class="tools" id="tools">', `${homeForms(lang)}\n    <section class="tools" id="tools">`).replace('<div class="tool-grid" id="tool-grid"></div>', `<div class="tool-grid" id="tool-grid">${Tools.TOOLS.map((x) =>
       `<a class="tool-card" href="${urlFor(`/${x.slug}`, lang).replace(base(), '')}" data-cat="${x.cat}" style="--c:${x.color}"><span class="tool-icon" aria-hidden="true">${Icons.tool(x.id, 30)}</span><span class="tool-text"><strong>${esc(t(lang, `tool.${x.id}.name`))}</strong><small>${esc(t(lang, `tool.${x.id}.desc`))}</small></span>${x.popular ? `<span class="pill">${esc(t(lang, 'home.popular'))}</span>` : ''}</a>`).join('')}</div>`),
   }));
+}
+
+
+/** Home page block that promotes the Formular-Bibliothek (German forms; English copy for other languages). */
+function homeForms(lang) {
+  const de = lang === 'de';
+  const price = `${(config.formFillPrice / 100).toFixed(2).replace('.', de ? ',' : '.')}&nbsp;€`;
+  const popular = ['kindergeld-antrag-kg1', 'hauptantrag-grundsicherungsgeld', 'rundfunkbeitrag-anmeldung-wohnung', 'wohnungsgeberbestaetigung', 'widerspruch-bescheid', 'anlage-kdu-unterkunft-heizung']
+    .map(FORMS.bySlug).filter(Boolean);
+  const auth = FORMS.AUTHORITIES.map((a) => `<a class="hf-auth" href="/formulare/${a.slug}" style="--c:${a.color}"><strong>${esc(a.name)}</strong><small>${a.forms.length} ${de ? 'Formulare' : 'forms'}</small></a>`).join('');
+  const chips = popular.map((f) => `<a class="chip" href="/formulare/${f.authority.slug}/${f.slug}">${esc(f.name.replace(/ \(früher Bürgergeld\)/, ''))}</a>`).join('');
+  return `<section class="home-forms" id="formulare" aria-labelledby="hf-title">
+      <div class="container">
+        <div class="hf-box">
+          <div class="hf-text">
+            <span class="pill hf-new">${de ? 'NEU' : 'NEW'}</span>
+            <h2 id="hf-title">${de ? 'Behördenformulare online ausfüllen' : 'Fill in German official forms online'}</h2>
+            <p>${de ? `Kindergeld, Grundsicherungsgeld (früher Bürgergeld), Rundfunkbeitrag, Wohnungsgeberbestätigung und mehr: ${FORMS.ALL.length} Formulare am Handy oder PC ausfüllen, herunterladen, ausdrucken – ohne Upload, Ihre Angaben bleiben auf Ihrem Gerät.`
+              : `Child benefit, job centre, broadcasting fee, landlord confirmation and more: ${FORMS.ALL.length} German forms to fill in on your phone or PC, then download and print – no upload, your data stays on your device.`}</p>
+            <p class="hf-price">${de ? `Erstes Formular <b>kostenlos</b> · danach ${price} pro Formular · kein Abo` : `First form <b>free</b> · then ${price} per form · no subscription`}</p>
+            <div class="hf-cta"><a class="btn btn-primary btn-lg" href="/formulare">${de ? 'Alle Formulare ansehen →' : 'See all forms →'}</a><a class="btn btn-ghost" href="/pdf-formular-ausfuellen">${de ? 'Eigene PDF ausfüllen' : 'Fill your own PDF'}</a></div>
+          </div>
+          <div class="hf-side">
+            <div class="hf-auths">${auth}</div>
+            <p class="hf-pop">${de ? 'Beliebt:' : 'Popular:'}</p>
+            <div class="suggest-row hf-chips">${chips}</div>
+          </div>
+        </div>
+      </div>
+    </section>`;
 }
 
 function pricing(req, res) {
