@@ -32,6 +32,8 @@ const config = {
   currency: (env.CURRENCY || 'eur').toLowerCase(),
   priceMonthly: int(env.PRICE_MONTHLY_CENTS, 599),
   priceYearly: int(env.PRICE_YEARLY_CENTS, 4799),
+  // Form filling: first fill of each form free per account, then this price per fill (Pro: unlimited).
+  formFillPrice: int(env.FORM_FILL_PRICE_CENTS, 100),
 
   stripe: {
     secretKey: env.STRIPE_SECRET_KEY || '',

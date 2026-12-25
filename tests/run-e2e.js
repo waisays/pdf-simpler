@@ -39,9 +39,15 @@ async function makeFixtures(page) {
     const enc = await encDoc.save();
     const c = document.createElement('canvas'); c.width = 900; c.height = 300;
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 900, 300); x.fillStyle = '#000'; x.font = 'bold 64px Arial'; x.fillText('Hallo Welt 2026', 40, 170);
+    const fd = await PDFDocument.create();
+    const fp = fd.addPage([595, 842]);
+    const ff = fd.getForm();
+    const tf = ff.createTextField('name'); tf.addToPage(fp, { x: 60, y: 700, width: 300, height: 24 });
+    const cb = ff.createCheckBox('agree'); cb.addToPage(fp, { x: 60, y: 650, width: 18, height: 18 });
+    const form = await fd.save();
     const png = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/png'))).arrayBuffer());
     const jpg = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9))).arrayBuffer());
-    return { a: b64(a), b: b64(b), enc: b64(enc), png: b64(png), jpg: b64(jpg) };
+    return { a: b64(a), b: b64(b), enc: b64(enc), form: b64(form), png: b64(png), jpg: b64(jpg) };
   });
 }
 
@@ -73,6 +79,11 @@ const CASES = [
   { id: 'watermark-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3 } },
   { id: 'page-numbers', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3 } },
   { id: 'crop-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3 } },
+  { id: 'fill-form', noDb: true, files: () => [file('formular.pdf', 'application/pdf', 'form')], before: async (p) => {
+    await p.waitForSelector('.ff-page input[type="text"], .ff-page input:not([type])');
+    await p.fill('.ff-page input[type="text"], .ff-page input:not([type])', 'Ayşe Müller');
+    await p.check('.ff-page input[type="checkbox"]');
+  }, expect: { pdfPages: 1, saveAs: 'filled' } },
   { id: 'edit-metadata', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => { await p.fill('#opt-title', 'Mein Titel'); }, expect: { pdfPages: 3 } },
   { id: 'protect-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => { await p.fill('#opt-password', 'geheim12'); await p.fill('#opt-password2', 'geheim12'); }, expect: { encrypted: 'geheim12' } },
   { id: 'unlock-pdf', files: () => [file('enc.pdf', 'application/pdf', 'enc')], before: async (p) => { await p.fill('#opt-password', 'test1234'); }, expect: { pdfPages: 1 } },
@@ -106,6 +117,7 @@ async function run() {
   const results = [];
   for (const c of CASES) {
     if (process.env.ONLY && !process.env.ONLY.split(',').includes(c.id)) continue;
+    if (c.noDb && config.dbConfigured) continue; // needs an account + form quota with a DB
     errors.length = 0;
     const t0 = Date.now();
     try {
@@ -147,6 +159,13 @@ async function run() {
       if (e.minBytes && !(info.bytes >= e.minBytes)) throw new Error(`output too small: ${info.bytes}`);
       if (e.encrypted && (info.pdfError || info.openWithoutPw)) throw new Error(`encryption check failed ${info.pdfError || 'opens without password'}`);
       if (e.saveAs === 'docx') F.docx = Buffer.from(info.b64, 'base64');
+      if (e.saveAs === 'filled') {
+        const v = await page.evaluate(async (b64) => {
+          const d = await PDFLib.PDFDocument.load(Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)));
+          const f = d.getForm(); return [f.getTextField('name').getText(), f.getCheckBox('agree').isChecked()];
+        }, info.b64);
+        if (v[0] !== 'Ayşe Müller' || v[1] !== true) throw new Error('filled values ' + JSON.stringify(v));
+      }
       const hard = errors.filter((x) => !/favicon|Download the React DevTools/i.test(x));
       if (hard.length) throw new Error('console: ' + hard.join(' | '));
       results.push({ id: c.id, ok: true, ms: Date.now() - t0, out: info.names.slice(0, 2).join(', ') });
@@ -390,6 +409,18 @@ async function seoTests(browser, results) {
     const llms = await (await p.request.get(`${BASE}/llms.txt`)).text();
     if (!llms.startsWith('# PDF Simpler') || !llms.includes('/pdf-zusammenfuegen')) throw new Error('llms.txt');
     return 'index, article JSON-LD, 404, llms.txt';
+  });
+  await step('seo:formulare', async () => {
+    const idx = await (await p.request.get(`${BASE}/formulare`)).text();
+    if (!idx.includes('/formulare/familienkasse/kindergeld-antrag-kg1') || !idx.includes('"@type":"ItemList"')) throw new Error('index');
+    const f = await (await p.request.get(`${BASE}/formulare/jobcenter/hauptantrag-grundsicherungsgeld`)).text();
+    if (!f.includes('"@type":"HowTo"') || !f.includes('https://www.arbeitsagentur.de/datei/antrag-sgb2_ba042689.pdf') || !f.includes('href="/pdf-formular-ausfuellen"')) throw new Error('form page');
+    const own = await (await p.request.get(`${BASE}/formulare/vorlagen/vollmacht`)).text();
+    if (!own.includes('/pdf-formular-ausfuellen?vorlage=vollmacht')) throw new Error('template page');
+    const pdf = await p.request.get(`${BASE}/formulare/vorlagen/vollmacht.pdf`);
+    if (pdf.status() !== 200 || !(await pdf.body()).slice(0, 5).toString().startsWith('%PDF')) throw new Error('template pdf');
+    if ((await p.request.get(`${BASE}/formulare/jobcenter/gibt-es-nicht`)).status() !== 404) throw new Error('404');
+    return 'index, form page JSON-LD + official link, template, 404';
   });
   await step('seo:sitemap', async () => {
     const xml = await (await p.request.get(`${BASE}/sitemap.xml`)).text();

@@ -39,4 +39,33 @@
     },
     take,
   };
+
+  /* Fill-form: keeps the entries while the tab is open (sessionStorage) and parks file + entries in IndexedDB
+   * during the Stripe checkout redirect. Everything stays on this device; parked data expires after 2 hours. */
+  const KEY = (fp) => `ps-ff:${fp}`;
+  async function idb(mode, fn) {
+    const db = await open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(STORE, mode);
+      const out = fn(tx.objectStore(STORE));
+      tx.oncomplete = () => res(out && out.result); tx.onerror = () => rej(tx.error);
+    });
+  }
+  window.FormResume = {
+    keep(fp, values) { try { sessionStorage.setItem(KEY(fp), JSON.stringify(values)); } catch (e) { /* storage full / private mode */ } },
+    values(fp) { try { return JSON.parse(sessionStorage.getItem(KEY(fp)) || 'null'); } catch (e) { return null; } },
+    forget(fp) { try { sessionStorage.removeItem(KEY(fp)); } catch (e) { /* */ } },
+    async park(files, fp, values, options) {
+      try {
+        await idb('readwrite', (st) => st.put({ files: files.map((f) => ({ name: f.name, type: f.type, blob: f })), fp, values, options, ts: Date.now() }, 'formpay'));
+      } catch (e) { /* the user can re-open the file after paying */ }
+    },
+    async unpark() {
+      try {
+        const rec = await idb('readwrite', (st) => { const g = st.get('formpay'); st.delete('formpay'); return g; });
+        if (!rec || Date.now() - rec.ts > 2 * 3600 * 1000) return null;
+        return { files: rec.files.map((x) => new File([x.blob], x.name, { type: x.type })), values: rec.values, options: rec.options };
+      } catch (e) { return null; }
+    },
+  };
 })();

@@ -63,7 +63,7 @@
       el('a', { class: 'nav-tools-m', href: link('/#tools'), text: t('nav.tools') }),
       el('a', { href: link(Tools.url('merge-pdf')), text: t('tool.merge-pdf.name') }),
       el('a', { class: 'nav-opt', href: link(Tools.url('compress-pdf')), text: t('tool.compress-pdf.name') }),
-      el('a', { class: 'nav-opt', href: link(Tools.url('pdf-to-word')), text: t('tool.pdf-to-word.name') }),
+      el('a', { href: '/formulare', text: t('nav.forms') }),
       el('a', { href: link('/pricing.html'), text: t('nav.pricing') }),
       el('button', { class: 'nav-theme', type: 'button', text: t('nav.theme') }));
     nav.lastChild.addEventListener('click', toggleTheme);
@@ -121,6 +121,7 @@
         el('a', { class: 'footer-cancel', href: link('/kuendigen.html'), text: t('footer.cancel') }),
         el('a', { href: link('/pricing.html'), text: t('nav.pricing') }),
         el('a', { href: '/ratgeber', text: t('footer.guides') }),
+        el('a', { href: '/formulare', text: t('footer.forms') }),
         el('div', { class: 'footer-lang' }, I18N.switcher()))),
       el('div', { class: 'container footer-bottom' }, `© ${new Date().getFullYear()} PDF Simpler · ${t('footer.freeTier')}`));
   }

@@ -555,6 +555,113 @@
     } catch (e) { return {}; }
   };
 
+  // ── Fillable forms (AcroForm) ───────────────────────────────────
+  /** Opens a form PDF. Owner-protected official forms (empty user password, form filling allowed) open too. */
+  async function loadFormPdf(file) {
+    const bytes = await bytesOf(file);
+    try { return await PDFDocument.load(bytes); } catch (e) {
+      try { return await PDFDocument.load(bytes, { password: '' }); } catch (e2) {
+        const msg = String(e2 && e2.message || e2).toLowerCase();
+        if (msg.includes('encrypt') || msg.includes('password') || msg.includes('decrypt')) throw new UserError('err.encrypted', { name: file.name });
+        throw new UserError('err.badPdf', { name: file.name });
+      }
+    }
+  }
+  const PL = () => PDFLib;
+  function fieldKind(f) {
+    const L = PL();
+    if (f instanceof L.PDFTextField) return 'text';
+    if (f instanceof L.PDFCheckBox) return 'check';
+    if (f instanceof L.PDFRadioGroup) return 'radio';
+    if (f instanceof L.PDFDropdown) return 'select';
+    if (f instanceof L.PDFOptionList) return 'list';
+    return null; // buttons, signatures
+  }
+  function fieldLabel(f) {
+    let tu = '';
+    try { const v = f.acroField.dict.lookup(PL().PDFName.of('TU')); if (v) tu = v.decodeText ? v.decodeText() : String(v); } catch (e) { /* none */ }
+    tu = (tu || '').replace(/\s+/g, ' ').trim();
+    if (tu) return tu;
+    const last = f.getName().split('.').pop().replace(/\[\d+\]/g, '');
+    return last.replace(/^(txtf|txt|chbx|cb|rb|date|num|dd)(?=[A-Z])/, '').replace(/([a-zäöü])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim() || f.getName();
+  }
+  async function sha16(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return [...new Uint8Array(buf)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /** Reads all fillable fields: [{name, kind, label, value, options, multiline, maxLength, page}] + a stable fingerprint. */
+  ops.readForm = async (file) => {
+    const doc = await loadFormPdf(file);
+    const form = doc.getForm();
+    const pageOf = new Map();
+    doc.getPages().forEach((pg, i) => {
+      const annots = pg.node.Annots && pg.node.Annots();
+      if (annots) for (let k = 0; k < annots.size(); k++) { const r = annots.get(k); if (r) pageOf.set(String(r), i); }
+    });
+    const fields = [];
+    for (const f of form.getFields()) {
+      const kind = fieldKind(f);
+      if (!kind) continue;
+      let ro = false; try { ro = f.isReadOnly(); } catch (e) { /* */ }
+      if (ro) continue;
+      let page = 0;
+      try {
+        const w = f.acroField.getWidgets()[0];
+        const ref = w && doc.context.getObjectRef(w.dict);
+        if (ref && pageOf.has(String(ref))) page = pageOf.get(String(ref));
+        else if (w && w.P()) { const pr = String(w.P()); doc.getPages().forEach((pg, i) => { if (String(pg.ref) === pr) page = i; }); }
+      } catch (e) { /* */ }
+      const item = { name: f.getName(), kind, label: fieldLabel(f), page };
+      try {
+        if (kind === 'text') { item.value = f.getText() || ''; item.multiline = f.isMultiline(); const m = f.getMaxLength(); if (m) item.maxLength = m; }
+        else if (kind === 'check') item.value = f.isChecked();
+        else if (kind === 'radio') { item.options = f.getOptions(); item.value = f.getSelected() || ''; }
+        else { item.options = f.getOptions(); item.value = (f.getSelected() || [])[0] || ''; }
+      } catch (e) { item.value = kind === 'check' ? false : ''; }
+      fields.push(item);
+    }
+    fields.sort((a, b) => a.page - b.page);
+    const fingerprint = fields.length ? await sha16(fields.map((x) => `${x.kind}:${x.name}`).sort().join('|')) : '';
+    return { fields, fingerprint, pages: doc.getPageCount(), title: doc.getTitle() || '' };
+  };
+
+  /** Writes the values into the form; o.flatten === 'yes' makes the result non-editable. */
+  ops.fillForm = async ([file], o, p) => {
+    const doc = await loadFormPdf(file);
+    const form = doc.getForm();
+    const values = (o.__form && o.__form.values) || {};
+    p(0.2, t('progress.working'));
+    for (const f of form.getFields()) {
+      const kind = fieldKind(f);
+      const name = f.getName();
+      if (!kind || !(name in values)) continue;
+      const v = values[name];
+      try {
+        if (kind === 'text') {
+          let s = String(v == null ? '' : v);
+          const m = f.getMaxLength(); if (m && s.length > m) s = s.slice(0, m);
+          f.setText(s);
+        } else if (kind === 'check') { if (v === true || v === 'true') f.check(); else f.uncheck(); }
+        else if (kind === 'radio') { if (v) f.select(v); else f.clear(); }
+        else if (kind === 'select') { if (v) f.select(v, true); else f.clear(); }
+        else if (kind === 'list') { if (v) f.select(v); else f.clear(); }
+      } catch (e) { console.warn('field', name, e && e.message); }
+    }
+    p(0.5);
+    // Unicode font so ä ö ü ß – and Turkish/Polish/Cyrillic letters – show in every viewer.
+    try { form.updateFieldAppearances(await embedUnicodeFont(doc)); } catch (e) { console.warn('appearances', e && e.message); }
+    // Our appearance streams carry the Unicode font, so viewers must not regenerate them (NeedAppearances off).
+    try { form.acroForm.dict.delete(PL().PDFName.of('NeedAppearances')); } catch (e) { /* */ }
+    if (o.flatten === 'yes') {
+      try { form.flatten({ updateFieldAppearances: false }); } catch (e) { console.warn('flatten', e && e.message); }
+    }
+    p(0.85);
+    doc.setProducer('PDF Simpler');
+    doc.setModificationDate(new Date());
+    return { files: [{ blob: pdfBlob(await savePdf(doc)), name: `${baseName(file.name)}_${t('file.filled')}.pdf` }] };
+  };
+
   ops.pdfToImages = async ([file], o, p, format) => {
     const pdf = await openPdfjs(file);
     const scale = (parseInt(o.dpi, 10) || 150) / 72;

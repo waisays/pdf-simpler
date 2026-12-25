@@ -42,6 +42,17 @@
       return { allowed: true, status: null, offline: true };
     },
 
+    /** Per-form fill credit: first fill of each form free, then paid (Pro unlimited). */
+    async formConsume(form, title) {
+      const r = await call('POST', '/api/forms/consume', { form, title: String(title || '').slice(0, 120) });
+      if (r.ok) return { allowed: true, status: r.data };
+      if (r.status === 402) return { allowed: false, status: r.data };
+      if (r.status === 401) return { allowed: false, signup: true, status: r.data };
+      // A paid feature only fails open when the site runs without any backend (static hosting).
+      if (r.status === 404 && !r.data.error) return { allowed: true, status: null, offline: true };
+      return { allowed: false, status: { error: r.data.error || 'network' } };
+    },
+
     errorText(r) {
       const code = (r && r.data && r.data.error) || 'server';
       const key = `apiErr.${code}`;

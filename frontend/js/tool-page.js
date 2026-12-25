@@ -43,6 +43,8 @@ App.ready.then(async () => {
     place: null,     // {page, x, y}
     signature: null, // Uint8Array png
     pdf: null,       // pdf.js doc for previews
+    form: null,      // fill-form: {fields, fingerprint, pages}
+    formValues: {},  // fill-form: field name → value
   };
   (tool.options || []).forEach((o) => {
     state.values[o.key] = o.i18nDefault && I18N.has(o.i18nDefault) ? t(o.i18nDefault) : o.default;
@@ -79,6 +81,13 @@ App.ready.then(async () => {
     state.files = tool.multiple ? state.files.concat(ok) : [ok[0]];
     state.place = null; state.grid = null;
     if (tool.prefill && Engine.ops[tool.prefill]) Object.assign(state.values, await Engine.ops[tool.prefill](state.files[0]));
+    if (tool.formFill) {
+      try { state.form = await Engine.ops.readForm(state.files[0]); } catch (e) { state.files = []; fail(e); return; }
+      state.formValues = {};
+      state.form.fields.forEach((f) => { state.formValues[f.name] = f.value; });
+      const saved = FormResume.values(state.form.fingerprint);
+      if (saved) Object.assign(state.formValues, saved);
+    }
     await renderWork();
   }
 
@@ -87,7 +96,8 @@ App.ready.then(async () => {
     show('work');
     const main = $('#work-main');
     main.innerHTML = '';
-    if (tool.pageGrid) await renderPageGrid(main);
+    if (tool.formFill) renderFormFields(main);
+    else if (tool.pageGrid) await renderPageGrid(main);
     else if (tool.placer) await renderPlacer(main);
     else renderFileList(main);
     renderOptions();
@@ -393,18 +403,125 @@ App.ready.then(async () => {
     return out;
   }
 
+
+  // ── Fill form (AcroForm fields as a phone-friendly form) ──
+  function renderFormFields(main) {
+    const fields = state.form ? state.form.fields : [];
+    main.append(el('div', { class: 'file-item ff-file' }, el('span', { class: 'file-ico', text: '📋' }),
+      el('span', { class: 'file-name', title: state.files[0].name, text: state.files[0].name }),
+      el('button', { class: 'icon-btn sm danger', 'aria-label': t('ui.remove'), onclick: () => removeFile(0) }, '✕')));
+    if (!fields.length) {
+      main.append(el('div', { class: 'alert info', role: 'status' }, el('p', { text: t('ff.noFields') }),
+        el('a', { class: 'btn btn-ghost', href: link(Tools.url('add-text')), text: t('tool.add-text.name') + ' →' })));
+      return;
+    }
+    const filled = () => fields.filter((f) => { const v = state.formValues[f.name]; return f.kind === 'check' ? v === true : v != null && String(v).trim() !== ''; }).length;
+    const counter = el('span', { class: 'ff-count' });
+    const upd = () => { counter.textContent = t('ff.progress', { n: filled(), total: fields.length }); };
+    const search = el('input', { type: 'search', class: 'search ff-search', placeholder: t('ff.search'), 'aria-label': t('ff.search') });
+    const wrap = el('div', { class: 'ff-wrap' });
+    main.append(el('div', { class: 'ff-bar' }, search, counter), el('p', { class: 'hint', text: t('ff.hint') }), wrap);
+    let fs = null; let lastPage = -1; let n = 0;
+    fields.forEach((f) => {
+      if (f.page !== lastPage) {
+        lastPage = f.page;
+        fs = el('fieldset', { class: 'ff-page' }, el('legend', { text: t('ff.page', { n: f.page + 1, total: state.form.pages }) }));
+        wrap.append(fs);
+      }
+      const id = `ff-${n++}`;
+      const set = (v) => { state.formValues[f.name] = v; FormResume.keep(state.form.fingerprint, state.formValues); upd(); };
+      let row;
+      if (f.kind === 'check') {
+        const cb = el('input', { type: 'checkbox', id, checked: state.formValues[f.name] === true });
+        cb.addEventListener('change', () => set(cb.checked));
+        row = el('label', { class: 'check ff-check', for: id }, cb, ' ', el('span', { text: f.label }));
+      } else if (f.kind === 'radio') {
+        const box = el('div', { class: 'ff-radios', role: 'radiogroup', 'aria-label': f.label });
+        f.options.forEach((opt, i) => {
+          const r = el('input', { type: 'radio', name: id, id: `${id}-${i}`, value: opt, checked: state.formValues[f.name] === opt });
+          r.addEventListener('change', () => set(opt));
+          box.append(el('label', { class: 'check', for: `${id}-${i}` }, r, ' ', el('span', { text: opt })));
+        });
+        const clr = el('button', { type: 'button', class: 'btn btn-ghost sm', text: t('ff.clear'), onclick: () => { box.querySelectorAll('input').forEach((x) => { x.checked = false; }); set(''); } });
+        row = el('div', { class: 'field' }, el('span', { class: 'ff-label', text: f.label }), box, clr);
+      } else if (f.kind === 'select' || f.kind === 'list') {
+        const sel = el('select', { id });
+        sel.append(el('option', { value: '', text: '—' }));
+        f.options.forEach((opt) => sel.append(el('option', { value: opt, selected: state.formValues[f.name] === opt, text: opt })));
+        sel.addEventListener('change', () => set(sel.value));
+        row = el('div', { class: 'field' }, el('label', { for: id, text: f.label }), sel);
+      } else {
+        const isDate = /TT\.?\s?MM\.?\s?(JJ)?JJ|datum/i.test(f.label);
+        const ctl = f.multiline
+          ? el('textarea', { id, rows: 3 })
+          : el('input', { id, type: 'text', autocomplete: 'off', inputmode: isDate ? 'numeric' : null, placeholder: isDate ? 'TT.MM.JJJJ' : '', maxlength: f.maxLength || null });
+        ctl.value = state.formValues[f.name] || '';
+        ctl.addEventListener('input', () => set(ctl.value));
+        row = el('div', { class: 'field' }, el('label', { for: id, text: f.label }), ctl, f.maxLength ? el('small', { class: 'help', text: t('ff.max', { n: f.maxLength }) }) : null);
+      }
+      row.dataset.q = `${f.label} ${f.name}`.toLowerCase();
+      fs.append(row);
+    });
+    search.addEventListener('input', () => {
+      const q = search.value.trim().toLowerCase();
+      wrap.querySelectorAll('[data-q]').forEach((r) => { r.hidden = q && !r.dataset.q.includes(q); });
+      wrap.querySelectorAll('fieldset').forEach((x) => { x.hidden = q && ![...x.querySelectorAll('[data-q]')].some((r) => !r.hidden); });
+    });
+    upd();
+  }
+
+  /** Per-form pricing: first fill of each form free, then one paid fill (Pro: unlimited). */
+  function formPaywall(q) {
+    const close = () => dlg.remove();
+    const price = new Intl.NumberFormat(I18N.lang, { style: 'currency', currency: (q.currency || 'eur').toUpperCase() }).format((q.price || 100) / 100);
+    const msg = el('div', { class: 'form-msg', role: 'alert' });
+    const waive = el('input', { type: 'checkbox', id: 'ff-waive' });
+    const buy = el('button', { class: 'btn btn-primary btn-lg full', type: 'button', text: t('ff.buy', { price }) });
+    buy.addEventListener('click', async () => {
+      if (!waive.checked) { msg.textContent = t('ff.waiveRequired'); return; }
+      buy.disabled = true;
+      const r = await Api.post('/api/forms/checkout', { form: state.form.fingerprint, title: (state.form.title || state.files[0].name).slice(0, 120), path: location.pathname, waiver: true });
+      if (!r.ok || !r.data.url) { buy.disabled = false; msg.textContent = Api.errorText(r); return; }
+      await FormResume.park(state.files, state.form.fingerprint, state.formValues, state.values);
+      location.href = r.data.url;
+    });
+    const dlg = el('div', { class: 'modal-backdrop', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ffpay-title' },
+      el('div', { class: 'modal card' },
+        el('button', { class: 'modal-x', type: 'button', 'aria-label': t('ui.cancel'), text: '×', onclick: close }),
+        el('div', { class: 'paywall-icon', text: '📋' }),
+        el('h2', { id: 'ffpay-title', text: t('ff.payTitle') }),
+        el('p', { text: t('ff.payText', { price }) }),
+        el('p', { class: 'price-big', text: price }),
+        el('p', { class: 'muted small', text: t('ff.priceNote') }),
+        el('label', { class: 'check small', for: 'ff-waive' }, waive, ' ', el('span', { text: t('ff.waive') })),
+        msg,
+        q.paymentsEnabled === false ? el('p', { class: 'alert info', text: t('apiErr.payments_not_configured') }) : buy,
+        el('a', { class: 'btn btn-ghost full', href: link('/pricing.html'), text: t('ff.orPro') }),
+        el('p', { class: 'muted small center', html: t('ff.legal') })));
+    dlg.addEventListener('click', (ev) => { if (ev.target === dlg) close(); });
+    document.body.append(dlg);
+  }
+
   // ── Processing ──
   async function process() {
     if (!state.files.length && !tool.optionalFile) { show('upload'); return; }
     // Free plan: one task is booked per run. The server answers 402 once the quota is used up.
     const btn = $('#process-btn');
     if (btn) btn.disabled = true;
-    const quota = await Api.consume(tool.id);
+    if (tool.formFill && (!state.form || !state.form.fields.length)) { if (btn) btn.disabled = false; toast(t('ff.noFields'), 'error'); return; }
+    const quota = tool.formFill ? await Api.formConsume(state.form.fingerprint, state.form.title || state.files[0].name) : await Api.consume(tool.id);
     if (btn) btn.disabled = false;
     if (quota.signup) { signupModal(() => process()); return; }
-    if (!quota.allowed) { paywall(quota.status); return; }
-    if (quota.status) showQuota(quota.status);
+    if (!quota.allowed) {
+      if (!tool.formFill) paywall(quota.status);
+      else if (quota.status && quota.status.error === 'payment_required') formPaywall(quota.status);
+      else toast(Api.errorText({ data: quota.status }), 'error');
+      return;
+    }
+    if (quota.status && !tool.formFill) showQuota(quota.status);
+    if (tool.formFill && quota.status && quota.status.kind === 'free') toast(t('ff.freeUsed'));
     const opts = Object.assign({}, state.values);
+    if (tool.formFill) opts.__form = { values: state.formValues };
     if (tool.pageGrid === 'organize') opts.__pages = state.grid;
     if (tool.pageGrid === 'select') opts.__selected = [...(state.grid || [])];
     if (tool.placer) { opts.__place = state.place; opts.__signature = state.signature; }
@@ -423,6 +540,7 @@ App.ready.then(async () => {
     try {
       const res = await Engine.ops[tool.op](state.files, opts, p, tool.format);
       bar.style.width = '100%';
+      if (tool.formFill) FormResume.forget(state.form.fingerprint);
       await showResult(res, performance.now() - started);
     } catch (e) { fail(e); }
   }
@@ -532,7 +650,7 @@ App.ready.then(async () => {
     form.email.focus();
   }
 
-  Api.usage().then((r) => { if (r.ok) showQuota(r.data); });
+  if (!tool.formFill) Api.usage().then((r) => { if (r.ok) showQuota(r.data); });
 
   function fail(e) {
     console.warn('[tool error]', e && (e.stack || e.message || e));
@@ -613,6 +731,28 @@ App.ready.then(async () => {
 
   // ── Start ──
   const handed = params.get('from') === 'home' ? await FileHandoff.take() : [];
+  if (tool.formFill && params.get('formpaid')) {
+    // Back from Stripe: restore the parked file + entries (they never left this device), confirm, then fill.
+    const parked = await FormResume.unpark();
+    history.replaceState(null, '', location.pathname);
+    await Api.post('/api/forms/confirm', { session: params.get('formpaid') });
+    if (parked) {
+      await addFiles(parked.files);
+      Object.assign(state.values, parked.options || {});
+      Object.assign(state.formValues, parked.values || {});
+      await renderWork();
+      toast(t('ff.paid'));
+      process();
+      return;
+    }
+  }
+  const vorlage = params.get('vorlage');
+  if (tool.formFill && vorlage && /^[a-z0-9-]{2,60}$/.test(vorlage)) {
+    try {
+      const r = await fetch(`/formulare/vorlagen/${vorlage}.pdf`);
+      if (r.ok) { await addFiles([new File([await r.blob()], `${vorlage}.pdf`, { type: 'application/pdf' })]); return; }
+    } catch (e) { /* fall through to upload */ }
+  }
   if (handed.length) await addFiles(handed);
   else if (tool.optionalFile) { await window.EngineReady; await renderWork(); }
   else show('upload');

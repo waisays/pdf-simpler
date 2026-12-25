@@ -74,6 +74,25 @@ const MIGRATIONS = [
      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
      INDEX (email)
    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS app_form_free (
+     user_id INT NOT NULL,
+     form_key CHAR(16) NOT NULL,
+     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+     PRIMARY KEY (user_id, form_key)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+  `CREATE TABLE IF NOT EXISTS app_form_credits (
+     id INT AUTO_INCREMENT PRIMARY KEY,
+     user_id INT NOT NULL,
+     stripe_session_id VARCHAR(255) NOT NULL UNIQUE,
+     amount INT NOT NULL,
+     currency VARCHAR(5) NOT NULL,
+     form_key CHAR(16) NULL,
+     waiver_at DATETIME NULL,
+     used_at DATETIME NULL,
+     used_form CHAR(16) NULL,
+     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+     INDEX (user_id, used_at)
+   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
   `CREATE TABLE IF NOT EXISTS app_meta (k VARCHAR(60) PRIMARY KEY, v VARCHAR(255)) ENGINE=InnoDB`,
 ];
 

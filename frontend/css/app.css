@@ -559,3 +559,48 @@ label.check input.date-in { width: auto; height: auto; margin-top: -4px; flex: 0
 .guide-cta .suggest-row { justify-content: flex-start; margin: 0; }
 .guide-more { margin-top: 36px; }
 .guide-more h2 { font-size: 1.2rem; }
+
+/* ── Fill form ── */
+.ff-file { margin-bottom: 12px; }
+.ff-bar { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 0; background: var(--bg); }
+.ff-search { flex: 1 1 240px; }
+.ff-count { font-weight: 700; font-size: .9rem; color: var(--muted); white-space: nowrap; }
+.ff-wrap { display: flex; flex-direction: column; gap: 14px; }
+.ff-page { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 14px 16px 6px; margin: 0; display: grid; gap: 2px 18px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.ff-page legend { font-weight: 800; padding: 0 6px; font-size: .9rem; }
+.ff-page .field { margin-bottom: 10px; }
+.ff-page .field label, .ff-label { font-size: .86rem; line-height: 1.35; font-weight: 600; display: block; margin-bottom: 4px; }
+.ff-page input[type=text], .ff-page textarea, .ff-page select { width: 100%; }
+.ff-check { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; padding: 6px 0 10px; }
+.ff-check input { margin-top: 3px; flex: none; }
+.ff-radios { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.price-big { font-size: 2rem; font-weight: 800; margin: 4px 0; text-align: center; }
+@media (max-width: 640px) { .ff-bar { top: 56px; } .ff-page { padding: 12px 12px 4px; } }
+
+/* ── Formular-Bibliothek ── */
+body[data-page="forms"] main.narrow { max-width: 1040px; }
+.forms-steps { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.forms-steps li { display: flex; gap: 10px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: .94rem; }
+.forms-steps b, .form-cta-steps > li > b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: .9rem; }
+.forms-price { background: var(--gold-soft, #fff7d6); border-radius: 12px; padding: 10px 14px; font-size: .94rem; }
+.forms-search { width: 100%; margin: 8px 0 6px; font-size: 1rem; padding: 12px 16px; }
+.forms-group { margin-top: 26px; }
+.forms-group h2 { font-size: 1.2rem; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.forms-group h2 a { color: inherit; }
+.forms-group h2 small { font-size: .85rem; font-weight: 500; }
+.form-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin-top: 10px; }
+.form-card { display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.form-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--brand); }
+.form-card small { color: var(--muted); font-size: .86rem; line-height: 1.4; }
+.form-code { --c: var(--brand); align-self: flex-start; display: inline-block; font-size: .74rem; font-weight: 800; letter-spacing: .02em; color: #fff; background: var(--c); padding: 2px 8px; border-radius: 6px; }
+.form-kicker { display: flex; gap: 8px; align-items: center; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.form-cta { margin: 20px 0 26px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.form-cta-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; width: 100%; }
+.form-cta-steps > li { display: flex; gap: 12px; align-items: flex-start; }
+.form-cta-steps > li > div { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.form-cta-steps small { font-size: .82rem; }
+.form-page h2 { margin-top: 26px; }
+.guide article a.btn-primary { color: #fff; }
+.guide article a.btn-ghost { color: var(--ink); }
+.guide article a.form-card { font-weight: inherit; color: var(--ink); }
+body[data-page="forms"] .lead { margin-inline: 0; padding: 0; }

@@ -33,6 +33,8 @@
         { key: 'size', type: 'range', min: 5, max: 60, default: 25, unit: '%' },
         { key: 'applyTo', type: 'select', choices: ['this', 'all'], default: 'this' },
       ] },
+    { id: 'fill-form', slug: 'pdf-formular-ausfuellen', cat: 'edit', icon: '📋', color: '#4f46e5', accept: PDF, op: 'fillForm', formFill: true, popular: true,
+      options: [{ key: 'flatten', type: 'select', choices: ['no', 'yes'], default: 'no', help: 'help.flatten' }] },
     { id: 'add-text', slug: 'text-in-pdf-einfuegen', cat: 'edit', icon: '🔤', color: '#9333ea', accept: PDF, op: 'addText', placer: 'text',
       options: [
         { key: 'text', type: 'textarea', default: '' , placeholder: 'ph.text' },

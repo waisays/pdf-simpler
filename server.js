@@ -17,6 +17,7 @@ const usage = require('./server/usage');
 const billing = require('./server/billing');
 const account = require('./server/account');
 const cancel = require('./server/cancel');
+const forms = require('./server/forms');
 const seo = require('./server/seo');
 const agents = require('./server/agents');
 
@@ -81,6 +82,8 @@ api.use((req, res, next) => {
   const route = `${req.method} ${req.path}`;
   if (route === 'GET /auth/me') return res.json({ user: null, backend: false });
   if (route === 'GET /usage' || route === 'POST /usage/consume') return res.json({ ok: true, plan: 'off', backend: false });
+  if (route === 'POST /forms/consume') return res.json({ ok: true, kind: 'off', backend: false });
+  if (route === 'GET /forms/price') return next();
   if (route === 'GET /billing/plans') return next();
   return res.status(503).json({ error: 'backend_disabled' });
 });
@@ -92,6 +95,7 @@ api.use('/billing', billing.router);
 api.use('/account', account.router);
 api.use('/admin', account.admin);
 api.use('/cancel', cancel.router);
+api.use('/forms', forms.router);
 api.use((req, res) => res.status(404).json({ error: 'not_found' }));
 app.use('/api', api);
 

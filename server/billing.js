@@ -98,7 +98,9 @@ async function webhook(req, res) {
   }
   try {
     const o = event.data.object;
-    if (event.type === 'checkout.session.completed' && o.subscription) {
+    if (/^checkout\.session\.(completed|async_payment_succeeded)$/.test(event.type) && o.mode === 'payment') {
+      await require('./forms').grantCredit(o);
+    } else if (event.type === 'checkout.session.completed' && o.subscription) {
       await applySubscription(await s.subscriptions.retrieve(o.subscription));
     } else if (/^customer\.subscription\.(created|updated|deleted|paused|resumed)$/.test(event.type)) {
       // Events can arrive out of order – apply Stripe's current state, not the event snapshot.
@@ -113,4 +115,4 @@ async function webhook(req, res) {
   }
 }
 
-module.exports = { router, webhook, applySubscription };
+module.exports = { router, webhook, applySubscription, getStripe, ensureCustomer };

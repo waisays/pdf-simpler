@@ -65,6 +65,7 @@
     'extract-pages': `<path d="M13 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21H12"/><path d="M13 3l4 4v3"/><rect x="13" y="12.5" width="8" height="9" rx="1.3"${F}/><path d="M9 10.5h4M9 14h2"/><path d="M15 17h4M17.4 15l2 2-2 2"/>`,
     'compress-pdf': `<rect x="2.5" y="8.3" width="19" height="7.4" rx="1.5"${F}/><path d="M12 1.8V6.3M9.6 4 12 6.4 14.4 4M12 22.2v-4.5M9.6 20 12 17.6l2.4 2.4"/>` + TW(12, 14.2, 6, 'PDF'),
     'sign-pdf': `<path d="M3 20.5c1.6-2.4 2.6-2.4 3.4 0 .8 2.3 2 2.3 3.6-.3"/><path d="M15.5 3.5a2.12 2.12 0 0 1 3 3L9 16l-3.5 1 1-3.5z"${F}/><path d="M13.5 5.5l3 3M13 21h8"/>`,
+    'fill-form': `<path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/><path d="M15 3l4 4v4"/><rect x="7" y="7.5" width="3" height="3" rx=".6"${F}/><path d="m7.6 9 .9.9 1.4-1.6M12 9h4M7 14h6M7 17.5h4"/><path d="M19.6 13.4a1.5 1.5 0 0 1 2.1 2.1L17 20.2l-2.8.7.7-2.8z"${F}/>`,
     'add-text': `<rect x="2.5" y="4" width="19" height="16" rx="2" stroke-dasharray="2.4 2.2"/><path d="M6.5 8h8M10.5 8v9"/><path d="M17 9v8M15.6 9h2.8M15.6 17h2.8"/>`,
     'watermark-pdf': `<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 9.5s3.3 3.4 3.3 6a3.3 3.3 0 0 1-6.6 0c0-2.6 3.3-6 3.3-6z"${F}/>`,
     'page-numbers': `<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 10.5h7"/>` + TW(12, 18.6, 6.4, '123'),

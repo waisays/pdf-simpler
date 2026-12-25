@@ -300,3 +300,4 @@ I18N.add('ar', {
 I18N.add('ar', { 'seo.howEasy': 'بسرعة وسهولة' });
 I18N.add('ar', { 'footer.guides': 'أدلة (بالألمانية)' });
 I18N.add('ar', { 'footer.aboutUs': "من نحن", 'footer.contact': "اتصل بنا" });
+I18N.add('ar', {"tool.fill-form.name": "تعبئة نموذج PDF", "tool.fill-form.desc": "املأ النماذج الرسمية وملفات PDF القابلة للتعبئة على الهاتف أو الكمبيوتر – يتم التعرف على الحقول تلقائيًا.", "tool.fill-form.action": "تعبئة النموذج"});

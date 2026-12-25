@@ -10,7 +10,9 @@
   "scripts": {
     "start": "node server.js",
     "test": "node tests/run-e2e.js",
-    "indexnow": "node scripts/indexnow.js"
+    "indexnow": "node scripts/indexnow.js",
+    "check-forms": "node scripts/check-forms.js",
+    "build-templates": "node scripts/build-form-templates.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

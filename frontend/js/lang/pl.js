@@ -299,3 +299,4 @@ I18N.add('pl', {
 I18N.add('pl', { 'seo.howEasy': 'szybko i łatwo' });
 I18N.add('pl', { 'footer.guides': 'Poradniki (niem.)' });
 I18N.add('pl', { 'footer.aboutUs': "O nas", 'footer.contact': "Kontakt" });
+I18N.add('pl', {"tool.fill-form.name": "Wypełnij formularz PDF", "tool.fill-form.desc": "Wypełniaj urzędowe formularze i wypełnialne PDF na telefonie lub PC – pola są rozpoznawane automatycznie.", "tool.fill-form.action": "Wypełnij formularz"});
