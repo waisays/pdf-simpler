@@ -5,6 +5,47 @@
  */
 const GUIDES = [
   {
+    slug: 'behoerdenformular-online-ausfuellen',
+    title: 'Behördenformular online ausfüllen: Schritt-für-Schritt-Anleitung mit Bildern',
+    desc: 'So laden Sie ein amtliches PDF-Formular herunter, füllen es am Handy oder PC aus und drucken es aus – mit Bildern zu jedem Schritt. Für Kindergeld, Jobcenter, Rundfunkbeitrag & mehr.',
+    date: '2026-12-25',
+    tools: ['fill-form', 'add-text', 'sign-pdf', 'merge-pdf'],
+    body: `
+<p>Viele Anträge – Kindergeld, Grundsicherungsgeld, Rundfunkbeitrag – gibt es als <b>ausfüllbares PDF</b>. Statt sie auszudrucken und mit dem Kugelschreiber auszufüllen, können Sie die Felder direkt am Handy oder PC ausfüllen. Diese Anleitung zeigt jeden Schritt mit Bildern.</p>
+<h2>Schritt 1: Formular finden und herunterladen</h2>
+<p>Öffnen Sie die <a href="/formulare">Formular-Bibliothek</a> und wählen Sie Ihr Formular, z. B. den <a href="/formulare/familienkasse/kindergeld-antrag-kg1">Antrag auf Kindergeld (KG1)</a>. Tippen Sie auf <b>„Offizielles Formular herunterladen“</b> – die PDF-Datei kommt direkt von der Behörde.</p>
+<figure class="guide-shot"><img src="/img/anleitung/schritt-1-formular-herunterladen.jpg" width="780" height="726" loading="lazy" alt="Formularseite mit den Schaltflächen „Offizielles Formular herunterladen“ und „Im Formular-Ausfüller öffnen“"><figcaption>Auf jeder Formularseite: erst herunterladen, dann im Ausfüller öffnen.</figcaption></figure>
+<ul>
+<li><b>Android:</b> Die Datei landet im Ordner <b>„Downloads“</b>. Öffnet Chrome das PDF in einer Vorschau, tippen Sie oben auf das Download-Symbol ⬇.</li>
+<li><b>iPhone:</b> Im PDF auf das Teilen-Symbol tippen und <b>„In Dateien sichern“</b> wählen.</li>
+<li><b>PC:</b> Die Datei liegt meist im Ordner „Downloads“.</li>
+</ul>
+<h2>Schritt 2: PDF im Formular-Ausfüller öffnen</h2>
+<p>Öffnen Sie den <a href="/pdf-formular-ausfuellen">Formular-Ausfüller</a> (oder tippen Sie auf der Formularseite auf <b>„Im Formular-Ausfüller öffnen“</b>) und wählen Sie die heruntergeladene Datei aus. Die Datei wird <b>nicht hochgeladen</b> – sie bleibt auf Ihrem Gerät.</p>
+<figure class="guide-shot"><img src="/img/anleitung/schritt-2-pdf-oeffnen.jpg" width="780" height="1440" loading="lazy" alt="Formular-Ausfüller mit der Schaltfläche „Datei auswählen“"><figcaption>„Datei auswählen“ antippen und das PDF aus „Downloads“ wählen.</figcaption></figure>
+<p>Manche Behördenformulare zeigen in anderen Programmen den Hinweis, man solle Adobe Reader verwenden. Unser Ausfüller liest die Felder trotzdem aus.</p>
+<h2>Schritt 3: Felder ausfüllen</h2>
+<p>Alle Felder erscheinen untereinander, mit der Beschriftung aus dem Formular und nach Seiten sortiert. Über die <b>Suche</b> finden Sie Felder schnell – z. B. „Name“, „IBAN“ oder „Geburtsdatum“. Oben sehen Sie, wie viele Felder schon ausgefüllt sind.</p>
+<figure class="guide-shot"><img src="/img/anleitung/schritt-3-felder-ausfuellen.jpg" width="780" height="1440" loading="lazy" alt="Ausgefüllte Felder Familienname und Vorname, darüber die Feldsuche"><figcaption>Mit der Suche „Name“ werden nur passende Felder angezeigt.</figcaption></figure>
+<ul>
+<li>Füllen Sie nur aus, was auf Sie zutrifft – leere Felder sind normal.</li>
+<li>Datumsfelder im Format <b>TT.MM.JJJJ</b> ausfüllen, z. B. 01.03.2026.</li>
+<li>Umlaute und Sonderzeichen (ä, ö, ü, ß, ş, ł) werden korrekt übernommen.</li>
+</ul>
+<h2>Schritt 4: Bezahlen und herunterladen</h2>
+<p>Tippen Sie auf <b>„Formular ausfüllen“</b>. Sie brauchen ein kostenloses Konto. Das Ausfüllen kostet <b>0,99 € pro Formular</b> inkl. MwSt. – einmalig, kein Abo; das gilt auch für Pro-Mitglieder. Bezahlt wird sicher über Stripe. Danach laden Sie die fertige PDF herunter.</p>
+<figure class="guide-shot"><img src="/img/anleitung/schritt-4-herunterladen.jpg" width="780" height="1440" loading="lazy" alt="Fertig-Seite mit der Schaltfläche „Herunterladen“"><figcaption>Fertig: die ausgefüllte PDF herunterladen.</figcaption></figure>
+<h2>Schritt 5: Ausdrucken, unterschreiben, abschicken</h2>
+<ul>
+<li>Die meisten Anträge müssen Sie <b>eigenhändig unterschreiben</b>. Drucken Sie die PDF aus, unterschreiben Sie und schicken Sie sie per Post an die Behörde.</li>
+<li>Viele Behörden nehmen Unterlagen auch über ein Online-Postfach an – ob und wie, steht auf der Download-Seite der Behörde.</li>
+<li>Mehrere Dateien für einen Antrag (Hauptantrag + Anlagen + Nachweise)? Mit <a href="/pdf-zusammenfuegen">PDF zusammenfügen</a> wird daraus eine Datei.</li>
+</ul>
+<h2>Das PDF hat keine ausfüllbaren Felder?</h2>
+<p>Eingescannte Formulare haben keine Felder. Dann setzen Sie mit <a href="/text-in-pdf-einfuegen">Text zu PDF hinzufügen</a> Ihren Text an jede beliebige Stelle.</p>
+<p class="muted">Hinweis: PDF Simpler ist kein Angebot einer Behörde und gibt keine Rechtsberatung. Maßgeblich sind die Ausfüllhinweise der jeweiligen Behörde.</p>`,
+  },
+  {
     slug: 'pdf-verkleinern-fuer-email',
     title: 'PDF verkleinern für E-Mail: So bekommen Sie jede Datei unter 10 MB',
     desc: 'PDF zu groß zum Versenden? So verkleinern Sie PDFs kostenlos für E-Mail, Bewerbungsportale und Behörden – ohne Upload, direkt im Browser.',

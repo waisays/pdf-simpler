@@ -147,15 +147,15 @@ I18N.add('de', {
   "nav.admin": "Admin-Bereich",
   "footer.terms": "AGB",
   "footer.withdrawal": "Widerrufsbelehrung",
-  "footer.freeTier": "Kostenlos starten – 20 Aufgaben pro Tag",
+  "footer.freeTier": "Kostenlos starten – 5 Aufgaben pro Tag",
   "footer.about": "PDF-Werkzeuge für alle – schnell, sicher und direkt im Browser. Kostenlos starten, ohne Anmeldung.",
   "home.eyebrow": "Kostenlos starten · ohne Anmeldung · Dateien bleiben bei Ihnen",
-  "trust.free": "20 Aufgaben pro Tag gratis",
+  "trust.free": "5 Aufgaben pro Tag gratis",
   "trust.noSignup": "Ohne Registrierung nutzbar",
   "why.free.t": "Kostenlos starten",
-  "why.free.d": "Bis zu 20 Aufgaben pro 24 Stunden gratis – ohne Konto, ohne Wasserzeichen. Für unbegrenzte Nutzung gibt es Pro.",
+  "why.free.d": "Bis zu 5 Aufgaben pro 24 Stunden gratis – ohne Konto, ohne Wasserzeichen. Für unbegrenzte Nutzung gibt es Pro.",
   "faq.1.q": "Ist PDF Simpler kostenlos?",
-  "faq.1.a": "Ja. Sie können alle Werkzeuge ohne Konto kostenlos nutzen – bis zu 20 Aufgaben innerhalb von 24 Stunden, ohne Wasserzeichen. Wer mehr braucht, kann jederzeit auf Pro upgraden (monatlich kündbar).",
+  "faq.1.a": "Ja. Sie können alle Werkzeuge ohne Konto kostenlos nutzen – bis zu 5 Aufgaben innerhalb von 24 Stunden, ohne Wasserzeichen. Wer mehr braucht, kann jederzeit auf Pro upgraden (monatlich kündbar).",
   "auth.loginTitle": "Anmelden",
   "auth.loginLead": "Willkommen zurück bei PDF Simpler.",
   "auth.email": "E-Mail",
@@ -290,13 +290,13 @@ I18N.add('de', {
 // ── Sign-up required for every task ──
 I18N.add('de', {
   "footer.about": "PDF-Werkzeuge für alle – schnell, sicher und direkt im Browser. Mit kostenlosem Konto starten.",
-  "home.eyebrow": "Kostenloses Konto · 20 Aufgaben pro Tag · Dateien bleiben bei Ihnen",
+  "home.eyebrow": "Kostenloses Konto · 5 Aufgaben pro Tag · Dateien bleiben bei Ihnen",
   "trust.noSignup": "Kostenloses Konto in 30 Sekunden",
-  "why.free.d": "Mit einem kostenlosen Konto erledigen Sie bis zu 20 Aufgaben pro 24 Stunden – ohne Wasserzeichen. Für unbegrenzte Nutzung gibt es Pro.",
-  "faq.1.a": "Ja. Mit einem kostenlosen Konto nutzen Sie alle Werkzeuge – bis zu 20 Aufgaben innerhalb von 24 Stunden, ohne Wasserzeichen. Die Registrierung dauert 30 Sekunden. Wer mehr braucht, kann jederzeit auf Pro upgraden (monatlich kündbar).",
+  "why.free.d": "Mit einem kostenlosen Konto erledigen Sie bis zu 5 Aufgaben pro 24 Stunden – ohne Wasserzeichen. Für unbegrenzte Nutzung gibt es Pro.",
+  "faq.1.a": "Ja. Mit einem kostenlosen Konto nutzen Sie alle Werkzeuge – bis zu 5 Aufgaben innerhalb von 24 Stunden, ohne Wasserzeichen. Die Registrierung dauert 30 Sekunden. Wer mehr braucht, kann jederzeit auf Pro upgraden (monatlich kündbar).",
   "pricing.freeDesc": "Für gelegentliche Aufgaben – mit kostenlosem Konto.",
   "cta.text": "Kostenloses Konto in 30 Sekunden – Ihre Dateien bleiben auf Ihrem Gerät.",
-  "auth.registerLead": "Mit Ihrem kostenlosen Konto erledigen Sie 20 Aufgaben pro Tag – und können jederzeit auf Pro upgraden.",
+  "auth.registerLead": "Mit Ihrem kostenlosen Konto erledigen Sie 5 Aufgaben pro Tag – und können jederzeit auf Pro upgraden.",
   "signup.title": "Kostenlos registrieren & weitermachen",
   "signup.text": "Mit einem kostenlosen Konto erledigen Sie {limit} Aufgaben pro Tag. Ihre Datei bleibt geladen – es geht direkt weiter.",
   "signup.tabRegister": "Neues Konto",
@@ -314,7 +314,7 @@ I18N.add('de', {
   "meta.homeTitle": "PDF Tools kostenlos: zusammenfügen, komprimieren | PDF Simpler",
   "meta.homeDesc": "27 kostenlose PDF-Tools im Browser: PDF zusammenfügen, komprimieren, unterschreiben, in Word umwandeln. Ihre Dateien verlassen nie Ihr Gerät.",
   "meta.pricingTitle": "Preise – PDF Simpler Pro ab 5,99 € | PDF Simpler",
-  "meta.pricingDesc": "Kostenlos mit 20 Aufgaben pro Tag oder unbegrenzt mit PDF Simpler Pro. Monatlich kündbar, Preise inkl. MwSt.",
+  "meta.pricingDesc": "Kostenlos mit 5 Aufgaben pro Tag oder unbegrenzt mit PDF Simpler Pro. Monatlich kündbar, Preise inkl. MwSt.",
   "meta.toolDescSuffix": "Kostenlos online im Browser – Ihre Dateien werden nicht hochgeladen.",
   "meta.toolsTitle": "Alle PDF-Werkzeuge"
 });
@@ -322,4 +322,5 @@ I18N.add('de', {
 I18N.add('de', { 'seo.howEasy': 'so einfach geht’s' });
 I18N.add('de', { 'footer.guides': 'Ratgeber' });
 I18N.add('de', { 'footer.aboutUs': "Über uns", 'footer.contact': "Kontakt" });
-I18N.add('de', {"tool.fill-form.name": "PDF-Formular ausfüllen", "tool.fill-form.desc": "Behördenformulare und ausfüllbare PDFs am Handy oder PC ausfüllen – Felder werden automatisch erkannt.", "tool.fill-form.action": "Formular ausfüllen", "opt.flatten": "Nach dem Ausfüllen fixieren", "choice.flatten.no": "Nein – später noch änderbar", "choice.flatten.yes": "Ja – Felder fest einbrennen", "help.flatten": "„Ja“ verhindert spätere Änderungen. Für Behörden ist „Nein“ meist besser.", "file.filled": "ausgefuellt", "ff.noFields": "Diese PDF hat keine ausfüllbaren Felder. Mit „Text zu PDF hinzufügen“ können Sie trotzdem überall Text eintragen.", "ff.progress": "{n} von {total} Feldern ausgefüllt", "ff.search": "Feld suchen, z. B. „Name“ oder „IBAN“", "ff.hint": "Füllen Sie nur aus, was auf Sie zutrifft. Ihre Angaben bleiben auf diesem Gerät.", "ff.page": "Seite {n} von {total}", "ff.clear": "Auswahl löschen", "ff.max": "max. {n} Zeichen", "ff.payTitle": "Ihr kostenloses Formular haben Sie bereits genutzt", "ff.payText": "Das erste Formular ist pro Konto gratis. Jedes weitere Ausfüllen kostet {price} – einmalig, kein Abo.", "ff.priceNote": "Preis inkl. MwSt. · sichere Zahlung über Stripe · Ihre Datei bleibt auf Ihrem Gerät", "ff.waive": "Ich verlange ausdrücklich, dass PDF Simpler sofort mit der Leistung beginnt. Mir ist bekannt, dass mein Widerrufsrecht damit erlischt.", "ff.waiveRequired": "Bitte bestätigen Sie zuerst den sofortigen Leistungsbeginn.", "ff.buy": "Zahlungspflichtig bestellen ({price})", "ff.orPro": "Oder mit Pro unbegrenzt ausfüllen", "ff.legal": "Mit der Bestellung gelten unsere <a href=\"/agb.html\" target=\"_blank\">AGB</a> und die <a href=\"/widerruf.html\" target=\"_blank\">Widerrufsbelehrung</a>.", "ff.freeUsed": "Kostenlos: Ihr erstes Formular ✓", "ff.paid": "Danke für Ihre Zahlung! Das Formular wird jetzt erstellt.", "apiErr.payment_required": "Für dieses Formular ist eine Zahlung nötig.", "apiErr.waiver_required": "Bitte bestätigen Sie den sofortigen Leistungsbeginn.", "apiErr.invalid_form": "Das Formular konnte nicht erkannt werden.", "nav.forms": "Formulare", "footer.forms": "Behördenformulare"});
+I18N.add('de', {"tool.fill-form.name": "PDF-Formular ausfüllen", "tool.fill-form.desc": "Behördenformulare und ausfüllbare PDFs am Handy oder PC ausfüllen – Felder werden automatisch erkannt.", "tool.fill-form.action": "Formular ausfüllen", "opt.flatten": "Nach dem Ausfüllen fixieren", "choice.flatten.no": "Nein – später noch änderbar", "choice.flatten.yes": "Ja – Felder fest einbrennen", "help.flatten": "„Ja“ verhindert spätere Änderungen. Für Behörden ist „Nein“ meist besser.", "file.filled": "ausgefuellt", "ff.noFields": "Diese PDF hat keine ausfüllbaren Felder. Mit „Text zu PDF hinzufügen“ können Sie trotzdem überall Text eintragen.", "ff.progress": "{n} von {total} Feldern ausgefüllt", "ff.search": "Feld suchen, z. B. „Name“ oder „IBAN“", "ff.hint": "Füllen Sie nur aus, was auf Sie zutrifft. Ihre Angaben bleiben auf diesem Gerät.", "ff.page": "Seite {n} von {total}", "ff.clear": "Auswahl löschen", "ff.max": "max. {n} Zeichen", "ff.payTitle": "Formular ausfüllen – 0,99 € pro Vorgang", "ff.payText": "Jedes Ausfüllen kostet {price} – einmalig, kein Abo. Das gilt auch für Pro-Mitglieder.", "ff.priceNote": "Preis inkl. MwSt. · sichere Zahlung über Stripe · Ihre Datei bleibt auf Ihrem Gerät", "ff.waive": "Ich verlange ausdrücklich, dass PDF Simpler sofort mit der Leistung beginnt. Mir ist bekannt, dass mein Widerrufsrecht damit erlischt.", "ff.waiveRequired": "Bitte bestätigen Sie zuerst den sofortigen Leistungsbeginn.", "ff.buy": "Zahlungspflichtig bestellen ({price})", "ff.orPro": "Oder mit Pro unbegrenzt ausfüllen", "ff.legal": "Mit der Bestellung gelten unsere <a href=\"/agb.html\" target=\"_blank\">AGB</a> und die <a href=\"/widerruf.html\" target=\"_blank\">Widerrufsbelehrung</a>.", "ff.freeUsed": "Kostenlos: Ihr erstes Formular ✓", "ff.paid": "Danke für Ihre Zahlung! Das Formular wird jetzt erstellt.", "apiErr.payment_required": "Für dieses Formular ist eine Zahlung nötig.", "apiErr.waiver_required": "Bitte bestätigen Sie den sofortigen Leistungsbeginn.", "apiErr.invalid_form": "Das Formular konnte nicht erkannt werden.", "nav.forms": "Formulare", "footer.forms": "Behördenformulare"});
+I18N.add('de', {"pricing.feat.formExtra": "PDF-Formular ausfüllen: 0,99 € pro Formular (nicht enthalten)", "pricing.faq4q": "Ist der Formular-Ausfüller in Pro enthalten?", "pricing.faq4a": "Nein. Das Ausfüllen von PDF-Formularen kostet für alle 0,99 € pro Formular inkl. MwSt. – einmalig, kein Abo, auch für Pro-Mitglieder."});

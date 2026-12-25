@@ -2,7 +2,7 @@
 
 PDF Simpler ist ein SaaS: Die PDF-Verarbeitung läuft im Browser, der Node-Server
 (`server.js`) liefert die Seite aus und betreibt Konten, das Gratis-Kontingent
-(20 Aufgaben / 24 Std.) und Pro-Abos (Stripe). Daten liegen in MySQL.
+(5 Aufgaben / 24 Std.) und Pro-Abos (Stripe). Daten liegen in MySQL.
 
 ## Node.js-Website (Produktion)
 

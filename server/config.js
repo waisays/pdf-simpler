@@ -23,7 +23,7 @@ const config = {
   sessionDays: int(env.SESSION_DAYS, 30),
 
   // Free quota: N tasks per rolling window, for visitors and free accounts.
-  freeLimit: int(env.FREE_DAILY_LIMIT, 20),
+  freeLimit: int(env.FREE_DAILY_LIMIT, 5),
   windowHours: int(env.FREE_WINDOW_HOURS, 24),
   // Every task needs a (free) account. Set REQUIRE_SIGNUP=0 to let visitors use the free quota without one.
   requireSignup: env.REQUIRE_SIGNUP !== '0',
@@ -35,6 +35,7 @@ const config = {
   // Form filling: first fill of each form free per account, then this price per fill (Pro: unlimited).
   formFillPrice: int(env.FORM_FILL_PRICE_CENTS, 99),
   formProUnlimited: env.FORM_PRO_UNLIMITED === 'true', // default: Pro pays per form like everyone else
+  formFreeFill: env.FORM_FREE_FILL === 'true', // default: no free form fill – every fill costs formFillPrice
 
   stripe: {
     secretKey: env.STRIPE_SECRET_KEY || '',

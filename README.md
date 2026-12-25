@@ -5,7 +5,7 @@ Dateien werden nie hochgeladen → keine Serverkosten pro Datei, DSGVO-freundlic
 
 - 🇩🇪 **Deutsch** ist die Hauptsprache, 🇬🇧 **Englisch** die zweite.
 - Weitere Sprachen: Französisch, Spanisch, Italienisch, Türkisch, Polnisch, Arabisch (RTL).
-- Kostenlos ohne Konto: 20 Aufgaben pro 24 Stunden. Pro-Abo (Stripe) für unbegrenzte Nutzung.
+- Kostenlos ohne Konto: 5 Aufgaben pro 24 Stunden. Pro-Abo (Stripe) für unbegrenzte Nutzung.
 - Konten (Registrierung, Login, Passwort-Reset, DSGVO-Export/-Löschung), Admin-Statistik, MySQL. Setup: `DEPLOYMENT.md`.
 
 ## Werkzeuge

@@ -32,6 +32,7 @@ const Icons = iconSandbox.window.Icons;
 const CONTENT = require('./seo-content');
 const GUIDES = require('./guides');
 const FORMS = require('./formulare');
+const SHOT_SIZES = require('./anleitung-sizes.json');
 const org = require('./org');
 
 function t(lang, key, vars) {
@@ -206,8 +207,9 @@ function homeForms(lang) {
             <h2 id="hf-title">${de ? 'Behördenformulare online ausfüllen' : 'Fill in German official forms online'}</h2>
             <p>${de ? `Kindergeld, Grundsicherungsgeld (früher Bürgergeld), Rundfunkbeitrag, Wohnungsgeberbestätigung und mehr: ${FORMS.ALL.length} Formulare am Handy oder PC ausfüllen, herunterladen, ausdrucken – ohne Upload, Ihre Angaben bleiben auf Ihrem Gerät.`
               : `Child benefit, job centre, broadcasting fee, landlord confirmation and more: ${FORMS.ALL.length} German forms to fill in on your phone or PC, then download and print – no upload, your data stays on your device.`}</p>
-            <p class="hf-price">${de ? `Erstes Formular <b>kostenlos</b> · danach ${price} pro Formular · kein Abo` : `First form <b>free</b> · then ${price} per form · no subscription`}</p>
+            <p class="hf-price">${de ? `<b>${price}</b> pro ausgefülltem Formular · einmalig, kein Abo · auch für Pro` : `<b>${price}</b> per filled form · one-off, no subscription · Pro included`}</p>
             <div class="hf-cta"><a class="btn btn-primary btn-lg" href="/formulare">${de ? 'Alle Formulare ansehen →' : 'See all forms →'}</a><a class="btn btn-ghost" href="/pdf-formular-ausfuellen">${de ? 'Eigene PDF ausfüllen' : 'Fill your own PDF'}</a></div>
+            ${de ? '<p class="hf-guide"><a href="/ratgeber/behoerdenformular-online-ausfuellen">📖 Anleitung mit Bildern →</a></p>' : ''}
           </div>
           <div class="hf-side">
             <div class="hf-auths">${auth}</div>
@@ -247,7 +249,7 @@ function tool(req, res, next) {
   // German pages link to the Ratgeber articles that use this tool (internal links help both rank).
   const guides = lang === 'de' ? GUIDES.GUIDES.filter((g) => g.tools.includes(x.id)).slice(0, 3) : [];
   const formsBlock = x.id === 'fill-form' && lang === 'de'
-    ? `<section class="tool-guides card"><h2>Formular-Bibliothek: ${FORMS.ALL.length} geprüfte Behördenformulare</h2><div class="suggest-row">${FORMS.AUTHORITIES.map((a) => `<a class="chip" href="/formulare/${a.slug}">${esc(a.name)}</a>`).join('')}<a class="chip" href="/formulare">Alle Formulare →</a></div></section>\n\n      ` : '';
+    ? `<section class="tool-guides card"><h2>Formular-Bibliothek: ${FORMS.ALL.length} geprüfte Behördenformulare</h2><div class="suggest-row">${FORMS.AUTHORITIES.map((a) => `<a class="chip" href="/formulare/${a.slug}">${esc(a.name)}</a>`).join('')}<a class="chip" href="/formulare">Alle Formulare →</a><a class="chip" href="/ratgeber/behoerdenformular-online-ausfuellen">📖 Anleitung mit Bildern</a></div></section>\n\n      ` : '';
   const guideBlock = formsBlock + (guides.length ? `<section class="tool-guides card"><h2>Passende Anleitungen</h2><ul>${guides.map((g) => `<li><a href="/ratgeber/${g.slug}">${esc(g.title)}</a></li>`).join('')}</ul></section>\n\n      ` : '');
   send(res, render('tool.html', {
     lang,
@@ -379,7 +381,7 @@ const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); 
 const formPath = (f) => `/formulare/${f.authority.slug}/${f.slug}`;
 const formCard = (f) => `<a class="form-card" href="${formPath(f)}"><span class="form-code" style="--c:${f.authority.color}">${esc(f.code)}</span><strong>${esc(f.name)}</strong><small>${esc(f.what.split('. ')[0].replace(/\.$/, ''))}.</small></a>`;
 const FORM_FAQ = (f) => [
-  ['Kostet das Ausfüllen etwas?', `Ihr erstes Formular füllen Sie mit einem kostenlosen Konto gratis aus. Danach kostet jedes Ausfüllen ${euro(config.formFillPrice)} – einmalig, kein Abo.`],
+  ['Kostet das Ausfüllen etwas?', `Jedes Ausfüllen kostet ${euro(config.formFillPrice)} inkl. MwSt. – einmalig, kein Abo. Das gilt auch für Pro-Mitglieder. Sie brauchen ein kostenloses Konto.`],
   ['Werden meine Angaben hochgeladen?', 'Nein. Das Formular wird in Ihrem Browser ausgefüllt – Ihre Datei und Ihre Eintragungen verlassen Ihr Gerät nicht.'],
   ['Wie reiche ich das Formular ein?', f.own ? 'Ausdrucken, unterschreiben und an den Empfänger geben oder schicken.' : `Meist ausdrucken, unterschreiben und per Post an die zuständige Stelle schicken. Ob ein Upload oder Online-Antrag möglich ist, steht auf ${hostOf(f.source)}.`],
   ['Ist das die aktuelle Version?', f.own ? 'Die Vorlage wird von PDF Simpler gepflegt.' : `Wir verlinken direkt die PDF-Datei der Behörde und prüfen die Links regelmäßig (zuletzt am ${fmtDate(FORMS.CHECKED)}). Sie laden das Formular immer von ${hostOf(f.pdf)} herunter.`],
@@ -397,7 +399,7 @@ function formsIndex(req, res) {
   const faqs = [
     ['Welche Formulare gibt es hier?', `Derzeit ${total} Formulare von Familienkasse, Jobcenter, Agentur für Arbeit und Rundfunkbeitrag sowie eigene Vorlagen wie Wohnungsgeberbestätigung, Vollmacht, Kündigung und Widerspruch. Weitere Behörden folgen.`],
     ['Ist PDF Simpler eine Behörde?', 'Nein. PDF Simpler ist ein unabhängiges Werkzeug zum Ausfüllen. Die amtlichen Formulare laden Sie direkt bei der jeweiligen Behörde herunter – wir verlinken die Originale.'],
-    ['Was kostet das Ausfüllen?', `Das erste Formular ist mit einem kostenlosen Konto gratis. Danach kostet jedes Ausfüllen ${euro(config.formFillPrice)} – einmalig, kein Abo.`],
+    ['Was kostet das Ausfüllen?', `Jedes Ausfüllen kostet ${euro(config.formFillPrice)} inkl. MwSt. – einmalig, kein Abo, auch für Pro-Mitglieder. Die amtlichen Formulare selbst sind bei der Behörde kostenlos.`],
     ['Kann ich auch andere PDF-Formulare ausfüllen?', 'Ja. Der Formular-Ausfüller erkennt die Felder jeder ausfüllbaren PDF – auch Formulare von Krankenkassen, Versicherungen oder Ihrem Arbeitgeber.'],
   ];
   const html = `    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">PDF Simpler</a> › Formulare</nav>
@@ -408,7 +410,8 @@ function formsIndex(req, res) {
       <li><b>2</b><span>Im <a href="/pdf-formular-ausfuellen">Formular-Ausfüller</a> öffnen – alle Felder erscheinen als einfaches Formular</span></li>
       <li><b>3</b><span>Fertige PDF herunterladen, ausdrucken, unterschreiben</span></li>
     </ol>
-    <p class="forms-price">Erstes Formular <b>kostenlos</b> · danach ${euro(config.formFillPrice)} pro Formular · kein Abo</p>
+    <p class="forms-price"><b>${euro(config.formFillPrice)}</b> pro ausgefülltem Formular · einmalig, kein Abo · auch für Pro</p>
+    <p><a href="/ratgeber/behoerdenformular-online-ausfuellen">📖 Anleitung mit Bildern: So laden Sie ein Formular herunter und füllen es aus →</a></p>
     <input type="search" class="search forms-search" id="forms-search" placeholder="Formular suchen, z. B. Kindergeld, KDU, Vollmacht" aria-label="Formular suchen">
     ${groups}
     <section class="forms-group"><h2>Bald verfügbar</h2><p class="muted">${FORMS.COMING.map(esc).join(' · ')}</p></section>
@@ -419,7 +422,7 @@ function formsIndex(req, res) {
   formsRender(res, {
     pathName: '/formulare',
     title: 'Behördenformulare online ausfüllen – Kindergeld, Jobcenter & mehr | PDF Simpler',
-    desc: `${total} amtliche Formulare und Vorlagen am Handy ausfüllen: Kindergeldantrag, Hauptantrag Grundsicherungsgeld, Rundfunkbeitrag, Wohnungsgeberbestätigung. Ohne Upload, erstes Formular gratis.`,
+    desc: `${total} amtliche Formulare und Vorlagen am Handy ausfüllen: Kindergeldantrag, Hauptantrag Grundsicherungsgeld, Rundfunkbeitrag, Wohnungsgeberbestätigung. Ohne Upload, ${euro(config.formFillPrice)} pro Formular.`,
     jsonLd: [
       guideCrumbs([['PDF Simpler', '/'], ['Formulare', '/formulare']]),
       { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: FORMS.ALL.map((f, i) => ({ '@type': 'ListItem', position: i + 1, url: `${base()}${formPath(f)}`, name: f.name })) },
@@ -437,7 +440,7 @@ function formsAuthority(req, res, next) {
     <h1>${esc(a.title)}</h1>
     <p class="lead muted">${esc(a.intro)}</p>
     <div class="form-grid">${a.forms.map((f) => formCard({ ...f, authority: a })).join('')}</div>
-    <p class="forms-price">Erstes Formular <b>kostenlos</b> · danach ${euro(config.formFillPrice)} pro Formular · kein Abo · Ihre Daten bleiben auf Ihrem Gerät</p>
+    <p class="forms-price"><b>${euro(config.formFillPrice)}</b> pro ausgefülltem Formular · einmalig, kein Abo · auch für Pro · Ihre Daten bleiben auf Ihrem Gerät</p>
     <section class="guide-more"><h2>Weitere Behörden</h2><div class="suggest-row">${others}</div></section>`;
   formsRender(res, {
     pathName: `/formulare/${a.slug}`,
@@ -449,6 +452,28 @@ function formsAuthority(req, res, next) {
     ],
     html,
   });
+}
+
+
+const GUIDE_SLUG = 'behoerdenformular-online-ausfuellen';
+const shotImg = (name, alt) => {
+  const sz = SHOT_SIZES[name];
+  return sz ? `<img src="/img/anleitung/${name}.jpg" width="${sz[0]}" height="${sz[1]}" loading="lazy" alt="${esc(alt)}">` : '';
+};
+/** Illustrated step-by-step guide on every form page (screenshot of this very form in the filler). */
+function formGuide(f) {
+  const formShot = shotImg(`formular-${f.slug}`, `${f.name} im Formular-Ausfüller von PDF Simpler: alle ${f.fields} Felder untereinander`);
+  const steps = f.own ? [
+    ['Vorlage öffnen', `Tippen Sie oben auf <b>„Jetzt online ausfüllen“</b>. Die Vorlage öffnet sich sofort im Formular-Ausfüller – ohne Download.`, ''],
+    ['Felder ausfüllen', `Alle ${f.fields} Felder stehen untereinander. Über die Suche finden Sie Felder schnell, z. B. „Name“ oder „Datum“.`, formShot],
+    ['Herunterladen und unterschreiben', 'Auf „Formular ausfüllen“ tippen, 0,99 € bezahlen und die fertige PDF herunterladen. Dann ausdrucken und unterschreiben.', shotImg('schritt-4-herunterladen', 'Fertig-Seite mit der Schaltfläche Herunterladen')],
+  ] : [
+    ['Offizielles Formular herunterladen', `Tippen Sie oben auf <b>„Offizielles Formular herunterladen“</b>. Die PDF kommt direkt von ${esc(hostOf(f.pdf))}. Android: Sie liegt danach im Ordner „Downloads“. iPhone: im PDF auf Teilen tippen und „In Dateien sichern“ wählen.`, ''],
+    ['Im Formular-Ausfüller öffnen und ausfüllen', `Tippen Sie auf <b>„Im Formular-Ausfüller öffnen“</b> und wählen Sie die heruntergeladene Datei. So sieht das ${esc(f.code)}-Formular dann aus – alle ${f.fields} Felder mit Beschriftung, nach Seiten sortiert:`, formShot],
+    ['Bezahlen, herunterladen, abschicken', 'Auf „Formular ausfüllen“ tippen, 0,99 € bezahlen und die fertige PDF herunterladen. Ausdrucken, eigenhändig unterschreiben und an die Behörde schicken.', shotImg('schritt-4-herunterladen', 'Fertig-Seite mit der Schaltfläche Herunterladen')],
+  ];
+  return `<ol class="form-guide">${steps.map(([h, txt, img]) => `<li><h3>${h}</h3><p>${txt}</p>${img ? `<figure class="guide-shot">${img}</figure>` : ''}</li>`).join('')}</ol>
+      <p><a class="btn btn-ghost" href="/ratgeber/${GUIDE_SLUG}">Ausführliche Anleitung mit allen Bildern →</a></p>`;
 }
 
 function formPage(req, res, next) {
@@ -482,9 +507,11 @@ function formPage(req, res, next) {
       <h2>Das brauchen Sie zum Ausfüllen</h2>
       ${list(f.need)}
       ${f.tips.length ? `<h2>Tipps zum Ausfüllen</h2>\n      ${list(f.tips)}` : ''}
+      <h2>Anleitung: ${esc(f.name)} ausfüllen – Schritt für Schritt</h2>
+      ${formGuide(f)}
       <h2>So funktioniert der Formular-Ausfüller</h2>
       <p>Der <a href="/${tool.slug}">Formular-Ausfüller</a> zeigt alle Felder des PDFs untereinander – mit der Beschriftung aus dem Formular, einer Suche („IBAN“, „Geburtsdatum“) und einer Anzeige, wie viele Felder schon ausgefüllt sind. Umlaute und Sonderzeichen (z. B. ş, ł, ć) werden korrekt übernommen. Die Verarbeitung läuft komplett in Ihrem Browser.</p>
-      <p class="forms-price">Erstes Formular <b>kostenlos</b> · danach ${euro(config.formFillPrice)} pro Formular · kein Abo</p>
+      <p class="forms-price"><b>${euro(config.formFillPrice)}</b> pro ausgefülltem Formular · einmalig, kein Abo · auch für Pro</p>
       ${f.own ? '' : `<p class="muted small">Hinweis: PDF Simpler ist kein Angebot der Behörde. Das Formular stammt von ${esc(hostOf(f.pdf))}; maßgeblich sind die Ausfüllhinweise der Behörde. Wir geben keine Rechtsberatung.</p>`}
     </article>
     ${related.length ? `<section class="guide-more"><h2>Oft zusammen gebraucht</h2><div class="form-grid">${related.map(formCard).join('')}</div></section>` : ''}
@@ -502,7 +529,7 @@ function formPage(req, res, next) {
         '@context': 'https://schema.org', '@type': 'HowTo', name: `${f.name} online ausfüllen`, inLanguage: 'de',
         step: (f.own ? ['Vorlage im Formular-Ausfüller öffnen', 'Felder ausfüllen', 'PDF herunterladen, ausdrucken und unterschreiben']
           : ['Offizielles Formular von der Behörde herunterladen', 'PDF im Formular-Ausfüller von PDF Simpler öffnen und die Felder ausfüllen', 'Ausgefüllte PDF herunterladen, ausdrucken, unterschreiben und abschicken'])
-          .map((s2, i) => ({ '@type': 'HowToStep', position: i + 1, text: s2 })),
+          .map((s2, i) => ({ '@type': 'HowToStep', position: i + 1, text: s2, ...(i === 1 && SHOT_SIZES[`formular-${f.slug}`] ? { image: `${base()}/img/anleitung/formular-${f.slug}.jpg` } : {}) })),
       },
       formFaqLd(faqs),
     ],
@@ -515,7 +542,7 @@ function llmsText() {
   const lines = [
     '# PDF Simpler',
     '',
-    `> PDF Simpler (${base()}) is a German-first online PDF toolkit with ${Tools.TOOLS.length} tools. All processing happens locally in the user's browser – files are never uploaded to a server. A free account gives 20 tasks per 24 hours; Pro (Stripe) is unlimited. Available in German, English, French, Spanish, Italian, Turkish, Polish and Arabic (add ?lang=en etc.).`,
+    `> PDF Simpler (${base()}) is a German-first online PDF toolkit with ${Tools.TOOLS.length} tools. All processing happens locally in the user's browser – files are never uploaded to a server. A free account gives 5 tasks per 24 hours; Pro (Stripe) is unlimited. Available in German, English, French, Spanish, Italian, Turkish, Polish and Arabic (add ?lang=en etc.).`,
     '',
     '## Tools',
     ...Tools.TOOLS.map((x) => `- [${t('de', `tool.${x.id}.name`)} / ${t('en', `tool.${x.id}.name`)}](${base()}/${x.slug}): ${t('en', `tool.${x.id}.desc`)}`),
@@ -524,12 +551,12 @@ function llmsText() {
     ...GUIDES.GUIDES.map((g) => `- [${g.title}](${base()}/ratgeber/${g.slug}): ${g.desc}`),
     '',
     '## Official German forms (fill online)',
-    `- [Formular-Bibliothek](${base()}/formulare): ${FORMS.ALL.length} forms; the first form fill per account is free, then ${(config.formFillPrice / 100).toFixed(2)} EUR per form fill (one-off, no subscription).`,
+    `- [Formular-Bibliothek](${base()}/formulare): ${FORMS.ALL.length} forms; every form fill costs ${(config.formFillPrice / 100).toFixed(2)} EUR incl. VAT (one-off, no subscription, also for Pro members).`,
     ...FORMS.ALL.map((f) => `- [${f.name}${f.own ? '' : ` (${f.code})`}](${base()}/formulare/${f.authority.slug}/${f.slug})`),
     '',
     '## Facts',
     '- Privacy: files are processed client-side (pdf-lib, pdf.js, tesseract.js in the browser); no file upload or storage.',
-    '- Price: free plan 20 tasks / rolling 24 h with a free account; Pro unlimited, monthly or yearly, cancel any time.',
+    '- Price: free plan 5 tasks / rolling 24 h with a free account; Pro unlimited, monthly or yearly, cancel any time.',
     `- Pricing page: ${base()}/pricing.html`,
     '- Operator based in Germany; GDPR (DSGVO) compliant.',
     `- Contact: ${org.email} · ${base()}/kontakt · About: ${base()}/ueber-uns`,

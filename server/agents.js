@@ -51,7 +51,7 @@ function toolMarkdown(x, lang) {
     '',
     `- Open the tool: ${toolUrl(x.slug, lang)}`,
     `- Other languages: ${LANGS.filter((l) => l !== lang).map((l) => `[${l}](${toolUrl(x.slug, l)})`).join(' ')}`,
-    `- Price: free account, 20 tasks per 24 hours; Pro unlimited (${base()}/pricing.html)`,
+    `- Price: free account, 5 tasks per 24 hours; Pro unlimited (${base()}/pricing.html)`,
     '',
   ];
   if (c) {
@@ -71,7 +71,7 @@ function aboutMarkdown() {
     `PDF Simpler (${base()}/) bietet ${Tools.TOOLS.length} PDF- und Bildwerkzeuge im Browser: zusammenfügen, teilen, komprimieren, unterschreiben, umwandeln, OCR und mehr.`,
     '',
     '- Die Verarbeitung läuft vollständig im Browser – Dateien werden nicht hochgeladen oder gespeichert.',
-    '- Kostenloses Konto: 20 Aufgaben pro 24 Stunden. Pro: unbegrenzt, monatlich kündbar.',
+    '- Kostenloses Konto: 5 Aufgaben pro 24 Stunden. Pro: unbegrenzt, monatlich kündbar.',
     '- Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Türkisch, Polnisch, Arabisch.',
     `- Betreiber mit Sitz in Deutschland (${org.address.addressLocality}). Impressum: ${base()}/impressum.html`,
     `- Kontakt: ${org.email} · ${base()}/kontakt`,

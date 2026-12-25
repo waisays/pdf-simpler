@@ -147,15 +147,15 @@ I18N.add('en', {
   "nav.admin": "Admin",
   "footer.terms": "Terms",
   "footer.withdrawal": "Right of withdrawal",
-  "footer.freeTier": "Start free – 20 tasks per day",
+  "footer.freeTier": "Start free – 5 tasks per day",
   "footer.about": "PDF tools for everyone – fast, secure and right in your browser. Start free, no sign-up.",
   "home.eyebrow": "Start free · no sign-up · your files stay with you",
-  "trust.free": "20 free tasks per day",
+  "trust.free": "5 free tasks per day",
   "trust.noSignup": "No registration needed",
   "why.free.t": "Start for free",
-  "why.free.d": "Up to 20 tasks every 24 hours for free – no account, no watermarks. Go Pro for unlimited use.",
+  "why.free.d": "Up to 5 tasks every 24 hours for free – no account, no watermarks. Go Pro for unlimited use.",
   "faq.1.q": "Is PDF Simpler free?",
-  "faq.1.a": "Yes. You can use every tool for free without an account – up to 20 tasks within 24 hours, no watermarks. If you need more, upgrade to Pro at any time (cancel monthly).",
+  "faq.1.a": "Yes. You can use every tool for free without an account – up to 5 tasks within 24 hours, no watermarks. If you need more, upgrade to Pro at any time (cancel monthly).",
   "auth.loginTitle": "Log in",
   "auth.loginLead": "Welcome back to PDF Simpler.",
   "auth.email": "Email",
@@ -290,13 +290,13 @@ I18N.add('en', {
 // ── Sign-up required for every task ──
 I18N.add('en', {
   "footer.about": "PDF tools for everyone – fast, secure and right in your browser. Start with a free account.",
-  "home.eyebrow": "Free account · 20 tasks a day · your files stay with you",
+  "home.eyebrow": "Free account · 5 tasks a day · your files stay with you",
   "trust.noSignup": "Free account in 30 seconds",
-  "why.free.d": "With a free account you can do up to 20 tasks every 24 hours – no watermarks. Go Pro for unlimited use.",
-  "faq.1.a": "Yes. With a free account you can use every tool – up to 20 tasks within 24 hours, no watermarks. Signing up takes 30 seconds. If you need more, upgrade to Pro at any time (cancel monthly).",
+  "why.free.d": "With a free account you can do up to 5 tasks every 24 hours – no watermarks. Go Pro for unlimited use.",
+  "faq.1.a": "Yes. With a free account you can use every tool – up to 5 tasks within 24 hours, no watermarks. Signing up takes 30 seconds. If you need more, upgrade to Pro at any time (cancel monthly).",
   "pricing.freeDesc": "For occasional tasks – with a free account.",
   "cta.text": "Free account in 30 seconds – your files stay on your device.",
-  "auth.registerLead": "Your free account gives you 20 tasks a day – upgrade to Pro any time.",
+  "auth.registerLead": "Your free account gives you 5 tasks a day – upgrade to Pro any time.",
   "signup.title": "Sign up free & continue",
   "signup.text": "A free account gives you {limit} tasks a day. Your file stays loaded – you'll continue right away.",
   "signup.tabRegister": "New account",
@@ -312,9 +312,9 @@ I18N.add('en', {
 // ── SEO meta ──
 I18N.add('en', {
   "meta.homeTitle": "PDF Simpler – Free online PDF tools: merge, compress, convert",
-  "meta.homeDesc": "27 PDF tools in your browser: merge, compress, sign PDFs, convert PDF to Word & more. 20 free tasks a day – your files never leave your device.",
+  "meta.homeDesc": "27 PDF tools in your browser: merge, compress, sign PDFs, convert PDF to Word & more. 5 free tasks a day – your files never leave your device.",
   "meta.pricingTitle": "Pricing – PDF Simpler Pro from €5.99 | PDF Simpler",
-  "meta.pricingDesc": "Free with 20 tasks a day, or unlimited with PDF Simpler Pro. Cancel monthly, prices incl. VAT.",
+  "meta.pricingDesc": "Free with 5 tasks a day, or unlimited with PDF Simpler Pro. Cancel monthly, prices incl. VAT.",
   "meta.toolDescSuffix": "Free online in your browser – your files are never uploaded.",
   "meta.toolsTitle": "All PDF tools"
 });
@@ -322,4 +322,5 @@ I18N.add('en', {
 I18N.add('en', { 'seo.howEasy': 'quick and easy' });
 I18N.add('en', { 'footer.guides': 'Guides (German)' });
 I18N.add('en', { 'footer.aboutUs': "About us", 'footer.contact': "Contact" });
-I18N.add('en', {"tool.fill-form.name": "Fill PDF form", "tool.fill-form.desc": "Fill in official forms and fillable PDFs on your phone or PC – fields are detected automatically.", "tool.fill-form.action": "Fill form", "opt.flatten": "Lock after filling", "choice.flatten.no": "No – can still be edited", "choice.flatten.yes": "Yes – burn fields in", "help.flatten": "“Yes” prevents later changes. For authorities “No” is usually better.", "file.filled": "filled", "ff.noFields": "This PDF has no fillable fields. With “Add text” you can still write anywhere on it.", "ff.progress": "{n} of {total} fields filled", "ff.search": "Search a field, e.g. “Name” or “IBAN”", "ff.hint": "Only fill in what applies to you. Your entries stay on this device.", "ff.page": "Page {n} of {total}", "ff.clear": "Clear selection", "ff.max": "max. {n} characters", "ff.payTitle": "You have already used your free form", "ff.payText": "Your first form is free per account. Each further fill costs {price} – one-off, no subscription.", "ff.priceNote": "Price incl. VAT · secure payment via Stripe · your file stays on your device", "ff.waive": "I expressly request that PDF Simpler starts the service immediately. I know that I thereby lose my right of withdrawal.", "ff.waiveRequired": "Please confirm the immediate start of the service first.", "ff.buy": "Order with obligation to pay ({price})", "ff.orPro": "Or fill without limits with Pro", "ff.legal": "Our <a href=\"/agb.html\" target=\"_blank\">terms</a> and <a href=\"/widerruf.html\" target=\"_blank\">withdrawal policy</a> apply.", "ff.freeUsed": "Free: your first form ✓", "ff.paid": "Thank you for your payment! Your form is being created.", "apiErr.payment_required": "A payment is needed for this form.", "apiErr.waiver_required": "Please confirm the immediate start of the service.", "apiErr.invalid_form": "The form could not be recognised.", "nav.forms": "Forms", "footer.forms": "Official forms"});
+I18N.add('en', {"tool.fill-form.name": "Fill PDF form", "tool.fill-form.desc": "Fill in official forms and fillable PDFs on your phone or PC – fields are detected automatically.", "tool.fill-form.action": "Fill form", "opt.flatten": "Lock after filling", "choice.flatten.no": "No – can still be edited", "choice.flatten.yes": "Yes – burn fields in", "help.flatten": "“Yes” prevents later changes. For authorities “No” is usually better.", "file.filled": "filled", "ff.noFields": "This PDF has no fillable fields. With “Add text” you can still write anywhere on it.", "ff.progress": "{n} of {total} fields filled", "ff.search": "Search a field, e.g. “Name” or “IBAN”", "ff.hint": "Only fill in what applies to you. Your entries stay on this device.", "ff.page": "Page {n} of {total}", "ff.clear": "Clear selection", "ff.max": "max. {n} characters", "ff.payTitle": "Fill this form – €0.99 per fill", "ff.payText": "Each fill costs {price} – one-off, no subscription. This also applies to Pro members.", "ff.priceNote": "Price incl. VAT · secure payment via Stripe · your file stays on your device", "ff.waive": "I expressly request that PDF Simpler starts the service immediately. I know that I thereby lose my right of withdrawal.", "ff.waiveRequired": "Please confirm the immediate start of the service first.", "ff.buy": "Order with obligation to pay ({price})", "ff.orPro": "Or fill without limits with Pro", "ff.legal": "Our <a href=\"/agb.html\" target=\"_blank\">terms</a> and <a href=\"/widerruf.html\" target=\"_blank\">withdrawal policy</a> apply.", "ff.freeUsed": "Free: your first form ✓", "ff.paid": "Thank you for your payment! Your form is being created.", "apiErr.payment_required": "A payment is needed for this form.", "apiErr.waiver_required": "Please confirm the immediate start of the service.", "apiErr.invalid_form": "The form could not be recognised.", "nav.forms": "Forms", "footer.forms": "Official forms"});
+I18N.add('en', {"pricing.feat.formExtra": "Fill PDF forms: €0.99 per form (not included)", "pricing.faq4q": "Is the form filler included in Pro?", "pricing.faq4a": "No. Filling PDF forms costs €0.99 per form incl. VAT for everyone – one-off, no subscription, also for Pro members."});

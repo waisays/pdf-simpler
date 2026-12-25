@@ -1,5 +1,5 @@
-/* Form-filling service: every account gets ONE free form fill in total, then pays FORM_FILL_PRICE_CENTS (default 99)
- * per fill (one-off Stripe payment, no subscription) – Pro accounts too, unless FORM_PRO_UNLIMITED=true.
+/* Form-filling service: every fill costs FORM_FILL_PRICE_CENTS (default 99) as a one-off Stripe payment, for every
+ * account including Pro. FORM_FREE_FILL=true grants one free fill per account; FORM_PRO_UNLIMITED=true frees Pro.
  * A form is identified by a fingerprint of its field names, computed in the browser – the form content and the
  * entries never reach the server. */
 const express = require('express');
@@ -23,9 +23,11 @@ router.post('/consume', async (req, res, next) => {
     if (!FORM_RE.test(form)) return res.status(400).json({ error: 'invalid_form' });
     if (!req.user) return res.status(401).json({ error: 'signup_required' });
     if (config.formProUnlimited && isPro(req.user)) return res.json({ ok: true, kind: 'pro' });
-    // The account's very first form fill: free (once per account, any form).
-    const free = await db.query('INSERT IGNORE INTO app_form_free (user_id, form_key) VALUES (?, ?)', [req.user.id, FREE_KEY]);
-    if (free.affectedRows === 1) return res.json({ ok: true, kind: 'free' });
+    // Optional (FORM_FREE_FILL=true): the account's very first form fill is free.
+    if (config.formFreeFill) {
+      const free = await db.query('INSERT IGNORE INTO app_form_free (user_id, form_key) VALUES (?, ?)', [req.user.id, FREE_KEY]);
+      if (free.affectedRows === 1) return res.json({ ok: true, kind: 'free' });
+    }
     // Otherwise use one paid credit (a credit is valid for any form).
     const used = await db.query(
       'UPDATE app_form_credits SET used_at = UTC_TIMESTAMP(), used_form = ? WHERE user_id = ? AND used_at IS NULL ORDER BY id LIMIT 1',

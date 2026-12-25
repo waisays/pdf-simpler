@@ -60,7 +60,7 @@
         annotations: { readOnlyHint: true },
         execute: function () {
           return result({
-            free: 'All tools with a free account: up to 20 tasks per 24 hours, no watermark.',
+            free: 'All tools with a free account: up to 5 tasks per 24 hours, no watermark.',
             pro: 'Unlimited use, monthly or yearly, cancel any time. Current prices: ' + location.origin + '/pricing.html',
             privacy: 'Files are processed in the browser and never leave the device.',
             contact: { email: 'info@pdfsimpler.com', page: location.origin + '/kontakt' }

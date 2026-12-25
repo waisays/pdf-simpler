@@ -420,7 +420,11 @@ async function seoTests(browser, results) {
     const pdf = await p.request.get(`${BASE}/formulare/vorlagen/vollmacht.pdf`);
     if (pdf.status() !== 200 || !(await pdf.body()).slice(0, 5).toString().startsWith('%PDF')) throw new Error('template pdf');
     if ((await p.request.get(`${BASE}/formulare/jobcenter/gibt-es-nicht`)).status() !== 404) throw new Error('404');
-    return 'index, form page JSON-LD + official link, template, 404';
+    if (!f.includes('/img/anleitung/formular-hauptantrag-grundsicherungsgeld.jpg') || !f.includes('/ratgeber/behoerdenformular-online-ausfuellen')) throw new Error('form guide');
+    const g = await p.request.get(`${BASE}/ratgeber/behoerdenformular-online-ausfuellen`);
+    if (g.status() !== 200 || !(await g.text()).includes('schritt-3-felder-ausfuellen.jpg')) throw new Error('guide article');
+    if ((await p.request.get(`${BASE}/img/anleitung/schritt-1-formular-herunterladen.jpg`)).status() !== 200) throw new Error('guide image');
+    return 'index, form page JSON-LD + official link + illustrated guide, template, 404';
   });
   await step('seo:sitemap', async () => {
     const xml = await (await p.request.get(`${BASE}/sitemap.xml`)).text();

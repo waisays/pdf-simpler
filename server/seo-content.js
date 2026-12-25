@@ -12,18 +12,18 @@ const PRIV_EN = 'Everything runs in your browser – the file is never uploaded.
 module.exports = {
   'fill-form': {
     de: { kw: 'PDF-Formular ausfüllen', title: 'PDF-Formular online ausfüllen – Behördenformulare am Handy ausfüllen',
-      intro: 'Ausfüllbare PDF-Formulare wie Kindergeldantrag, Hauptantrag Grundsicherungsgeld oder Rundfunkbeitrag-Anmeldung bequem am Handy oder PC ausfüllen: Der Formular-Ausfüller erkennt alle Felder automatisch und zeigt sie als einfaches Formular mit Suche. Danach herunterladen, ausdrucken, unterschreiben. Das erste Formular ist kostenlos. ' + PRIV_DE,
+      intro: 'Ausfüllbare PDF-Formulare wie Kindergeldantrag, Hauptantrag Grundsicherungsgeld oder Rundfunkbeitrag-Anmeldung bequem am Handy oder PC ausfüllen: Der Formular-Ausfüller erkennt alle Felder automatisch und zeigt sie als einfaches Formular mit Suche. Danach herunterladen, ausdrucken, unterschreiben. Jedes Ausfüllen kostet 0,99 €. ' + PRIV_DE,
       faq: [
         ['Welche PDF-Formulare kann ich ausfüllen?', 'Alle PDFs mit ausfüllbaren Feldern – z. B. Formulare von Familienkasse, Jobcenter, Rundfunkbeitrag, Krankenkassen oder Versicherungen. In der Formular-Bibliothek finden Sie über 30 geprüfte Behördenformulare.'],
-        ['Was kostet das Ausfüllen?', 'Ihr erstes Formular ist mit einem kostenlosen Konto gratis. Danach kostet jedes Ausfüllen 0,99 € – einmalig, kein Abo.'],
+        ['Was kostet das Ausfüllen?', 'Jedes Ausfüllen kostet 0,99 € inkl. MwSt. – einmalig, kein Abo, auch für Pro-Mitglieder.'],
         ['Was mache ich, wenn das PDF keine Felder hat?', 'Dann nutzen Sie „Text zu PDF hinzufügen“: Damit setzen Sie Text an jede beliebige Stelle, auch bei eingescannten Formularen.'],
         ['Werden Umlaute und Sonderzeichen richtig übernommen?', 'Ja. Ä, Ö, Ü, ß und auch türkische, polnische oder kyrillische Buchstaben werden mit einer passenden Schrift eingebettet.'],
       ] },
     en: { kw: 'Fill PDF form', title: 'Fill PDF form online – complete official forms on your phone',
-      intro: 'Fill in fillable PDF forms – such as German child benefit, job centre or broadcasting fee forms – on your phone or PC. All fields are detected automatically and shown as a simple form with search. Then download, print and sign. Your first form is free. ' + PRIV_EN,
+      intro: 'Fill in fillable PDF forms – such as German child benefit, job centre or broadcasting fee forms – on your phone or PC. All fields are detected automatically and shown as a simple form with search. Then download, print and sign. Each fill costs €0.99. ' + PRIV_EN,
       faq: [
         ['Which PDF forms can I fill in?', 'Any PDF with fillable fields – official forms, insurance or health insurance forms and more. The form library lists over 30 verified German official forms.'],
-        ['What does it cost?', 'Your first form is free with a free account. After that each fill costs €0.99 – one-off, no subscription.'],
+        ['What does it cost?', 'Each fill costs €0.99 incl. VAT – one-off, no subscription, also for Pro members.'],
         ['What if the PDF has no fields?', 'Use “Add text” to place text anywhere, even on scanned forms.'],
       ] },
   },
