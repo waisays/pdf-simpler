@@ -1,0 +1,21 @@
+# Fails (and e-mails the repo owner) when a production dependency has a known high/critical vulnerability.
+name: Security audit
+on:
+  push:
+    paths: [package.json, package-lock.json]
+  pull_request:
+    paths: [package.json, package-lock.json]
+  schedule:
+    - cron: '17 6 * * 1'   # every Monday 06:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm audit --omit=dev --audit-level=high
