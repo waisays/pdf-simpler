@@ -59,7 +59,7 @@ app.get('/healthz', async (req, res) => {
   if (config.dbConfigured) {
     try { await db.query('SELECT 1'); database = 'ok'; } catch (e) { database = 'error'; }
   }
-  res.json({ status: 'ok', database, payments: config.stripeConfigured, mail: config.mailConfigured });
+  res.json({ status: 'ok', database, payments: config.stripeConfigured, webhook: billing.status.webhook, portal: billing.status.portal, vat: billing.status.vat, mail: config.mailConfigured });
 });
 
 // Stripe needs the raw body to check its signature – before the JSON parser.
@@ -88,6 +88,7 @@ api.use((req, res, next) => {
   return res.status(503).json({ error: 'backend_disabled' });
 });
 api.use(auth.loadUser);
+api.use(billing.refreshExpired);
 api.use(usage.visitor);
 api.use('/auth', auth.router);
 api.use('/usage', usage.router);
@@ -129,6 +130,7 @@ async function start(port = config.port) {
   });
   if (config.dbConfigured) {
     try { await db.migrate(); } catch (e) { console.error('Database migration failed:', e.message); }
+    billing.setup().catch((e) => console.error('Stripe setup failed:', e.message));
     usage.cleanup();
     setInterval(usage.cleanup, 6 * 3600 * 1000).unref();
   } else {

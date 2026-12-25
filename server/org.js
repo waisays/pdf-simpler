@@ -7,7 +7,9 @@ module.exports = {
   name: 'PDF Simpler',
   email: 'info@pdfsimpler.com',
   // International format, e.g. '+49 69 1234567'. Empty = left out everywhere.
-  telephone: process.env.ORG_TELEPHONE || '',
+  telephone: process.env.ORG_TELEPHONE || '+49 1556 3112531',
+  // Umsatzsteuer-Identifikationsnummer (§ 27a UStG), valid since 14.04.2026.
+  vatID: 'DE453176514',
   address: {
     streetAddress: 'Waldstraße 42',
     postalCode: '63065',
@@ -17,5 +19,10 @@ module.exports = {
   },
   // Public profiles of PDF Simpler (social media, directories, Google Business profile …).
   // Add full URLs here, e.g. 'https://www.instagram.com/pdfsimpler'.
-  sameAs: (process.env.ORG_SAME_AS || '').split(',').map((s) => s.trim()).filter(Boolean),
+  // ORG_SAME_AS (comma-separated) replaces this list.
+  sameAs: process.env.ORG_SAME_AS
+    ? process.env.ORG_SAME_AS.split(',').map((s) => s.trim()).filter(Boolean)
+    : [
+      'https://www.instagram.com/pdfsimpler/',
+    ],
 };

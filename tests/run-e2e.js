@@ -37,21 +37,34 @@ async function makeFixtures(page) {
     const encDoc = await pdf(1, 'Geheim');
     encDoc.encrypt({ userPassword: 'test1234', ownerPassword: 'test1234' });
     const enc = await encDoc.save();
-    const c = document.createElement('canvas'); c.width = 900; c.height = 300;
-    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 900, 300); x.fillStyle = '#000'; x.font = 'bold 64px Arial'; x.fillText('Hallo Welt 2026', 40, 170);
     const fd = await PDFDocument.create();
     const fp = fd.addPage([595, 842]);
     const ff = fd.getForm();
-    const tf = ff.createTextField('name'); tf.addToPage(fp, { x: 60, y: 700, width: 300, height: 24 });
-    const cb = ff.createCheckBox('agree'); cb.addToPage(fp, { x: 60, y: 650, width: 18, height: 18 });
+    const tf = ff.createTextField('Name'); tf.addToPage(fp, { x: 60, y: 700, width: 250, height: 24 });
+    const cb = ff.createCheckBox('Zustimmung'); cb.addToPage(fp, { x: 60, y: 650, width: 16, height: 16 });
     const form = await fd.save();
+    const c = document.createElement('canvas'); c.width = 900; c.height = 300;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 900, 300); x.fillStyle = '#000'; x.font = 'bold 64px Arial'; x.fillText('Hallo Welt 2026', 40, 170);
+    const fd2 = await PDFDocument.create();
+    const fp2 = fd2.addPage([595, 842]);
+    const ff2 = fd2.getForm();
+    const tf2 = ff2.createTextField('name'); tf2.addToPage(fp2, { x: 60, y: 700, width: 300, height: 24 });
+    const cb2 = ff2.createCheckBox('agree'); cb2.addToPage(fp2, { x: 60, y: 650, width: 18, height: 18 });
+    const form2 = await fd2.save();
     const png = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/png'))).arrayBuffer());
     const jpg = new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9))).arrayBuffer());
-    return { a: b64(a), b: b64(b), enc: b64(enc), form: b64(form), png: b64(png), jpg: b64(jpg) };
+    return { a: b64(a), b: b64(b), enc: b64(enc), png: b64(png), jpg: b64(jpg), form: b64(form), form2: b64(form2) };
   });
 }
 
 const F = {};
+const tool = (p, m) => p.click(`.ed-tool[data-mode="${m}"]`);
+async function clickFrac(p, x, y) { const b = await p.locator('.ed-canvas').boundingBox(); await p.mouse.click(b.x + x * b.width, b.y + y * b.height); }
+async function dragFrac(p, x0, y0, x1, y1) {
+  const b = await p.locator('.ed-canvas').boundingBox();
+  await p.mouse.move(b.x + x0 * b.width, b.y + y0 * b.height); await p.mouse.down();
+  await p.mouse.move(b.x + x1 * b.width, b.y + y1 * b.height, { steps: 6 }); await p.mouse.up();
+}
 const file = (name, mimeType, key) => ({ name, mimeType, buffer: F[key] });
 
 const CASES = [
@@ -76,10 +89,50 @@ const CASES = [
     await p.fill('#opt-text', 'Müller GmbH – Größe ✓ Привет');
     await p.click('.placer-canvas', { position: { x: 100, y: 100 } });
   }, expect: { pdfPages: 3 } },
+  { id: 'edit-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => {
+    await p.setViewportSize({ width: 1280, height: 1800 });
+    await p.waitForSelector('.ed-canvas');
+    await tool(p, 'text'); await clickFrac(p, 0.15, 0.3);
+    await p.fill('#ed-text', 'Müller ✓ Größe');
+    await tool(p, 'date'); await clickFrac(p, 0.15, 0.4);
+    await tool(p, 'check'); await clickFrac(p, 0.5, 0.4);
+    await tool(p, 'cover'); await dragFrac(p, 0.1, 0.5, 0.4, 0.55);
+    await tool(p, 'ink'); await dragFrac(p, 0.1, 0.6, 0.5, 0.7);
+    await tool(p, 'rect'); await dragFrac(p, 0.55, 0.6, 0.8, 0.7);
+    await tool(p, 'ellipse'); await dragFrac(p, 0.55, 0.75, 0.8, 0.85);
+    await tool(p, 'arrow'); await dragFrac(p, 0.1, 0.8, 0.4, 0.9);
+    await tool(p, 'highlight'); await dragFrac(p, 0.08, 0.08, 0.9, 0.12);
+    await tool(p, 'note'); await clickFrac(p, 0.9, 0.2); await p.fill('#ed-text', 'Bitte prüfen');
+    const n = await p.locator('#placer-overlay [data-i]').count();
+    if (n !== 10) throw new Error('expected 10 editor items, got ' + n);
+    await p.click('#ed-undo'); await p.click('#ed-redo');
+    await p.click('.ed-pagebar button[title="Leere Seite einfügen"]');
+    await p.waitForFunction(() => /Seite 2 von 4/.test(document.querySelector('.ed-pageno').textContent));
+    await p.waitForSelector('.ed-canvas');
+    await tool(p, 'text'); await clickFrac(p, 0.2, 0.2); await p.fill('#ed-text', 'Neue Seite');
+    await p.setViewportSize({ width: 1280, height: 720 });
+  }, expect: { pdfPages: 4, pdfText: 'Müller' } },
+  { id: 'edit-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => {
+    await p.setViewportSize({ width: 1280, height: 1800 });
+    await p.waitForSelector('.ed-canvas');
+    await tool(p, 'edittext'); await clickFrac(p, 0.2, (842 - 768) / 842);
+    await p.waitForSelector('.ed-item.text.editing');
+    const txt = await p.textContent('.ed-item.text.editing');
+    if (!/Dokument A Seite 1/.test(txt)) throw new Error('edit text picked: ' + txt);
+    await p.keyboard.press('Control+A'); await p.keyboard.type('Neuer Titel');
+    await p.keyboard.press('Escape');
+    await tool(p, 'redact'); await dragFrac(p, 0.05, (842 - 716) / 842, 0.95, (842 - 694) / 842);
+    await p.setViewportSize({ width: 1280, height: 720 });
+  }, expect: { pdfPages: 3, pdfText: 'Neuer Titel', pdfTextNot: 'Absatz' } },
+  { id: 'edit-pdf', files: () => [file('form.pdf', 'application/pdf', 'form')], before: async (p) => {
+    await p.waitForSelector('#ed-w-0-0');
+    await p.fill('#ed-w-0-0', 'Erika Mustermann');
+    await p.check('#ed-w-1-0');
+  }, expect: { pdfPages: 1, form: { Name: 'Erika Mustermann', Zustimmung: true } } },
   { id: 'watermark-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3 } },
   { id: 'page-numbers', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3 } },
   { id: 'crop-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3 } },
-  { id: 'fill-form', noDb: true, files: () => [file('formular.pdf', 'application/pdf', 'form')], before: async (p) => {
+  { id: 'fill-form', noDb: true, files: () => [file('formular.pdf', 'application/pdf', 'form2')], before: async (p) => {
     await p.waitForSelector('.ff-page input[type="text"], .ff-page input:not([type])');
     await p.fill('.ff-page input[type="text"], .ff-page input:not([type])', 'Ayşe Müller');
     await p.check('.ff-page input[type="checkbox"]');
@@ -96,6 +149,28 @@ const CASES = [
   { id: 'text-to-pdf', files: null, before: async (p) => { await p.fill('#opt-text', 'Hallo Welt!\nZeile zwei mit Umlauten: äöüß ÄÖÜ €'); }, expect: { pdfPages: 1 } },
   { id: 'image-to-text', files: () => [file('t.png', 'image/png', 'png')], expect: { text: 'Hallo' }, slow: true },
   { id: 'ocr-pdf', files: () => [file('b.pdf', 'application/pdf', 'b')], expect: { pdfPages: 2 }, slow: true },
+  // ── Acrobat-style tools ──
+  { id: 'insert-pages', files: () => [file('a.pdf', 'application/pdf', 'a'), file('b.pdf', 'application/pdf', 'b')], expect: { pdfPages: 5 } },
+  { id: 'compare-pdf', files: () => [file('a.pdf', 'application/pdf', 'a'), file('b.pdf', 'application/pdf', 'b')], expect: { minBytes: 1000, pdfText: 'Dokument' } },
+  { id: 'fill-sign', files: () => [file('form.pdf', 'application/pdf', 'form')], before: async (p) => {
+    await p.waitForSelector('#ed-w-0-0');
+    await p.fill('#ed-w-0-0', 'Max Muster');
+    await p.check('#ed-w-1-0');
+  }, expect: { pdfPages: 1, form: { Name: 'Max Muster', Zustimmung: true } } },
+  { id: 'header-footer', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => { await p.fill('#opt-headerLeft', 'Akte 42'); }, expect: { pdfPages: 3, pdfText: '1 / 3' } },
+  { id: 'bates-numbering', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { pdfPages: 3, pdfText: 'DOK-000001' } },
+  { id: 'bates-numbering', files: () => [file('a.pdf', 'application/pdf', 'a'), file('b.pdf', 'application/pdf', 'b')], expect: { minBytes: 1000 } },
+  { id: 'flatten-pdf', files: () => [file('form.pdf', 'application/pdf', 'form')], expect: { pdfPages: 1 } },
+  { id: 'flatten-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => { await p.selectOption('#opt-mode', 'raster'); }, expect: { pdfPages: 3 } },
+  { id: 'grayscale-pdf', files: () => [file('b.pdf', 'application/pdf', 'b')], expect: { pdfPages: 2 } },
+  { id: 'redact-pdf', files: () => [file('a.pdf', 'application/pdf', 'a')], before: async (p) => { await p.fill('#opt-terms', 'Absatz'); }, expect: { pdfPages: 3, pdfTextNot: 'Absatz' } },
+  { id: 'pdf-to-excel', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { minBytes: 500, saveAs: 'xlsx' } },
+  { id: 'excel-to-pdf', files: () => [{ name: 'tabelle.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: F.xlsx }], expect: { pdfText: 'Dokument' } },
+  { id: 'excel-to-pdf', files: () => [{ name: 'liste.csv', mimeType: 'text/csv', buffer: Buffer.from('Name;Betrag;Datum\nMüller;1.234,56;01.02.2026\nSchmidt;99,90;03.02.2026\n') }], expect: { pdfPages: 1, pdfText: 'Müller' } },
+  { id: 'pdf-to-ppt', files: () => [file('a.pdf', 'application/pdf', 'a')], expect: { minBytes: 1000, saveAs: 'pptx' } },
+  { id: 'ppt-to-pdf', files: () => [{ name: 'folien.pptx', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', buffer: F.pptx }], expect: { pdfPages: 3 } },
+  { id: 'html-to-pdf', files: () => [{ name: 'seite.html', mimeType: 'text/html', buffer: Buffer.from('<!doctype html><html><head><title>Test</title><style>p{color:red}</style></head><body><h1>Überschrift Größe</h1><p>Ein Absatz mit <b>fettem</b> Text.</p><ul><li>Punkt eins</li><li>Punkt zwei</li></ul><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table><script>alert(1)</script></body></html>') }], expect: { pdfPages: 1, pdfText: 'Überschrift' } },
+  { id: 'scan-to-pdf', files: () => [file('x.jpg', 'image/jpeg', 'jpg'), file('y.png', 'image/png', 'png')], expect: { pdfPages: 2 } },
   { id: 'compress-image', files: () => [file('t.png', 'image/png', 'png')], expect: { minBytes: 100 } },
   { id: 'convert-image', files: () => [file('t.png', 'image/png', 'png')], before: async (p) => { await p.selectOption('#opt-format', 'webp'); }, expect: { minBytes: 100 } },
   { id: 'resize-image', files: () => [file('t.png', 'image/png', 'png'), file('x.jpg', 'image/jpeg', 'jpg')], expect: { files: 2 } },
@@ -145,6 +220,8 @@ async function run() {
             try {
               const d = exp.encrypted ? await PDFLib.PDFDocument.load(buf, { password: exp.encrypted }) : await PDFLib.PDFDocument.load(buf);
               out.pages = d.getPageCount();
+              if (exp.form) { out.form = {}; for (const f of d.getForm().getFields()) out.form[f.getName()] = f.getText ? f.getText() : f.isChecked ? f.isChecked() : null; }
+              if (exp.pdfText || exp.pdfTextNot) { const doc = await Engine.openPdfjs(new Blob([buf])); const tc = await (await doc.getPage(1)).getTextContent(); out.pdfText = tc.items.map((i) => i.str).join(' '); }
             } catch (e) { out.pdfError = String(e.message || e); }
             if (exp.encrypted) { try { await PDFLib.PDFDocument.load(buf); out.openWithoutPw = true; } catch (e) { out.openWithoutPw = false; } }
           }
@@ -154,11 +231,14 @@ async function run() {
       }, c.expect);
       const e = c.expect;
       if (e.pdfPages != null && info.pages !== e.pdfPages) throw new Error(`expected ${e.pdfPages} pages, got ${info.pages} ${info.pdfError || ''}`);
+      if (e.form) for (const [k, v] of Object.entries(e.form)) if (!info.form || info.form[k] !== v) throw new Error(`form ${k}: ${JSON.stringify(info.form)}`);
+      if (e.pdfTextNot && (info.pdfText || '').includes(e.pdfTextNot)) throw new Error(`pdf text should not contain "${e.pdfTextNot}"`);
+      if (e.pdfText && !(info.pdfText || '').includes(e.pdfText)) throw new Error(`pdf text missing "${e.pdfText}": ${(info.pdfText || info.pdfError || '').slice(0, 80)}`);
       if (e.files != null && info.files !== e.files) throw new Error(`expected ${e.files} files, got ${info.files}`);
       if (e.text && !info.text.includes(e.text)) throw new Error(`text missing "${e.text}": ${info.text.slice(0, 80)}`);
       if (e.minBytes && !(info.bytes >= e.minBytes)) throw new Error(`output too small: ${info.bytes}`);
       if (e.encrypted && (info.pdfError || info.openWithoutPw)) throw new Error(`encryption check failed ${info.pdfError || 'opens without password'}`);
-      if (e.saveAs === 'docx') F.docx = Buffer.from(info.b64, 'base64');
+      if (e.saveAs) { F[e.saveAs] = Buffer.from(info.b64, 'base64'); if (process.env.E2E_DUMP) require('fs').writeFileSync(require('path').join(process.env.E2E_DUMP, 'out.' + e.saveAs), F[e.saveAs]); }
       if (e.saveAs === 'filled') {
         const v = await page.evaluate(async (b64) => {
           const d = await PDFLib.PDFDocument.load(Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)));

@@ -1,0 +1,72 @@
+/* End-to-end test of rechnung.pdfsimpler.com (built site) in Chromium: fill, check, preview, download. */
+const path = require('path'); const fs = require('fs');
+const { chromium } = require('playwright');
+const serve = require('./serve.js');
+const OUT = process.argv[2] || '/tmp/rechnung-e2e';
+let failed = 0; const ok = (c, m) => { console.log((c ? '✔ ' : '✘ ') + m); if (!c) failed++; };
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const srv = await serve(path.join(__dirname, '../../dist/subdomains/rechnung'), 4392);
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1360, height: 900 } });
+  const p = await ctx.newPage(); const errors = [];
+  p.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  await p.goto('http://localhost:4392/');
+  await p.waitForSelector('#preview canvas', { timeout: 15000 });
+  ok(true, 'preview renders on an empty form');
+  ok(await p.locator('#check .status.err').count() === 1, 'missing details listed');
+  // try download → blocked
+  await p.click('#dl-pdf');
+  ok(await p.locator('[aria-invalid="true"]').count() > 3, 'invalid fields marked after a download attempt');
+  const fill = async (id, v) => p.fill(`[id="${id}"]`, v);
+  await fill('seller.name', 'Muster Design GmbH'); await fill('seller.contact', 'Anna Muster');
+  await fill('seller.street', 'Hauptstraße 1'); await fill('seller.zip', '60311'); await fill('seller.city', 'Frankfurt am Main');
+  await fill('seller.email', 'rechnung@muster-design.de'); await fill('seller.phone', '+49 69 123456'); await fill('seller.taxNumber', '045 123 45678');
+  await p.click('details.more > summary');
+  await fill('seller.iban', 'DE02 1203 0000 0000 2020 51'); await fill('seller.bank', 'DKB');
+  await fill('buyer.name', 'Kunde & Söhne KG'); await fill('buyer.street', 'Marktplatz 5'); await fill('buyer.zip', '80331'); await fill('buyer.city', 'München');
+  await fill('it-desc-0', 'Webdesign Startseite'); await fill('it-qty-0', '12,5'); await p.selectOption('#it-unit-0', 'HUR'); await fill('it-price-0', '85');
+  await p.click('#add-item'); await fill('it-desc-1', 'Fachbuch'); await fill('it-qty-1', '2'); await fill('it-price-1', '24,90'); await p.selectOption('#it-vat-1', '7');
+  await p.waitForTimeout(900);
+  ok(await p.locator('#check .status.err').count() === 0, 'no § 14 errors after filling');
+  const totals = await p.textContent('#totals');
+  ok(/1\.112,30/.test(totals) && /201,88/.test(totals) && /3,49/.test(totals) && /1\.317,67/.test(totals), 'totals 1.112,30 net + 201,88 + 3,49 = 1.317,67: ' + totals.replace(/\s+/g, ' '));
+  const number = await p.inputValue('#number');
+  ok(/^RE-\d{4}-0001$/.test(number), 'first invoice number ' + number);
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#dl-pdf')]);
+  const pdfPath = path.join(OUT, dl.suggestedFilename()); await dl.saveAs(pdfPath);
+  ok(/^Rechnung_RE-\d{4}-0001\.pdf$/.test(dl.suggestedFilename()) && fs.statSync(pdfPath).size > 20000, 'PDF downloaded: ' + dl.suggestedFilename());
+  const [dx] = await Promise.all([p.waitForEvent('download'), p.click('#dl-xml')]);
+  const xmlPath = path.join(OUT, dx.suggestedFilename()); await dx.saveAs(xmlPath);
+  ok(fs.readFileSync(xmlPath, 'utf8').includes('xrechnung_3.0'), 'XRechnung downloaded: ' + dx.suggestedFilename());
+  await p.click('#next-invoice');
+  ok(/-0002$/.test(await p.inputValue('#number')), 'next invoice gets number …-0002');
+  ok(await p.inputValue('[id="seller.name"]') === 'Muster Design GmbH', 'seller kept for the next invoice');
+  ok(await p.locator('#customer-pick option').count() === 2, 'customer saved');
+  await p.selectOption('#customer-pick', '0');
+  ok(await p.inputValue('[id="buyer.city"]') === 'München', 'customer can be picked');
+  await p.reload(); await p.waitForSelector('#preview canvas');
+  ok(/-0002$/.test(await p.inputValue('#number')), 'draft survives a reload');
+  ok(await p.locator('#history [data-open]').count() === 1, 'history lists the invoice');
+  await p.selectOption('#taxMode', 'kleinunternehmer'); await p.waitForTimeout(700);
+  ok(!(await p.isVisible('#it-vat-0')), 'VAT column hidden for Kleinunternehmer');
+  await p.screenshot({ path: path.join(OUT, 'desktop.png'), fullPage: false });
+  // mobile
+  const m = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  m.on('pageerror', (e) => errors.push('mobile pageerror: ' + e.message));
+  await m.goto('http://localhost:4392/'); await m.waitForTimeout(800);
+  ok(!(await m.isVisible('.preview-col')), 'mobile: preview tab hidden at first');
+  await m.click('[data-tab="preview"]'); await m.waitForSelector('#preview canvas');
+  ok(await m.isVisible('#dl-pdf'), 'mobile: preview tab shows downloads');
+  const sw = await m.evaluate(() => document.documentElement.scrollWidth); ok(sw <= 390, 'mobile: no horizontal scroll (' + sw + ')');
+  await m.screenshot({ path: path.join(OUT, 'mobile.png') });
+  const before404 = errors.length;
+  for (const u of ['/ratgeber/', '/ratgeber/e-rechnung-pflicht', '/datenschutz', '/nope']) {
+    const r = await p.goto('http://localhost:4392' + u); ok((u === '/nope' ? r.status() === 404 : r.ok()) && (await p.locator('h1').count()) === 1, 'page ' + u + ' ' + r.status());
+  }
+  errors.splice(before404).filter((e) => !/404/.test(e)).forEach((e) => errors.push(e));
+  ok(errors.length === 0, 'no page errors' + (errors.length ? ':\n  ' + errors.join('\n  ') : ''));
+  await b.close(); srv.close();
+  console.log(failed ? `${failed} failed` : 'all passed'); process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

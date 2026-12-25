@@ -133,6 +133,7 @@ function organization() {
     logo: `${base()}/og.png`,
     email: org.email,
     telephone: org.telephone || undefined,
+    vatID: org.vatID || undefined,
     address: { '@type': 'PostalAddress', ...org.address },
     contactPoint: {
       '@type': 'ContactPoint',
@@ -515,7 +516,7 @@ function llmsText() {
   const lines = [
     '# PDF Simpler',
     '',
-    `> PDF Simpler (${base()}) is a German-first online PDF toolkit with ${Tools.TOOLS.length} tools. All processing happens locally in the user's browser – files are never uploaded to a server. A free account gives 20 tasks per 24 hours; Pro (Stripe) is unlimited. Available in German, English, French, Spanish, Italian, Turkish, Polish and Arabic (add ?lang=en etc.).`,
+    `> PDF Simpler (${base()}) is a German-first online PDF toolkit with ${Tools.TOOLS.length} tools. All processing happens locally in the user's browser – files are never uploaded to a server. The free plan (free account required) gives 20 tasks per 24 hours; Pro (Stripe) is unlimited. Available in German, English, French, Spanish, Italian, Turkish, Polish and Arabic (add ?lang=en etc.).`,
     '',
     '## Tools',
     ...Tools.TOOLS.map((x) => `- [${t('de', `tool.${x.id}.name`)} / ${t('en', `tool.${x.id}.name`)}](${base()}/${x.slug}): ${t('en', `tool.${x.id}.desc`)}`),
@@ -526,6 +527,9 @@ function llmsText() {
     '## Official German forms (fill online)',
     `- [Formular-Bibliothek](${base()}/formulare): ${FORMS.ALL.length} forms; the first form fill per account is free, then ${(config.formFillPrice / 100).toFixed(2)} EUR per form fill (one-off, no subscription).`,
     ...FORMS.ALL.map((f) => `- [${f.name}${f.own ? '' : ` (${f.code})`}](${base()}/formulare/${f.authority.slug}/${f.slug})`),
+    '## Related apps (German)',
+    '- [Rechnung schreiben](https://rechnung.pdfsimpler.com/): free invoice generator with § 14 UStG checks, ZUGFeRD (PDF/A-3) and XRechnung 3.0 download.',
+    '- [Lebenslauf erstellen](https://lebenslauf.pdfsimpler.com/): free CV, DIN 5008 cover letter and application PDF builder.',
     '',
     '## Facts',
     '- Privacy: files are processed client-side (pdf-lib, pdf.js, tesseract.js in the browser); no file upload or storage.',

@@ -51,7 +51,7 @@ function toolMarkdown(x, lang) {
     '',
     `- Open the tool: ${toolUrl(x.slug, lang)}`,
     `- Other languages: ${LANGS.filter((l) => l !== lang).map((l) => `[${l}](${toolUrl(x.slug, l)})`).join(' ')}`,
-    `- Price: free account, 20 tasks per 24 hours; Pro unlimited (${base()}/pricing.html)`,
+    `- Price: free with a free account, 20 tasks per 24 hours; Pro unlimited (${base()}/pricing.html)`,
     '',
   ];
   if (c) {

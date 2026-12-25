@@ -39,10 +39,16 @@ const config = {
   stripe: {
     secretKey: env.STRIPE_SECRET_KEY || '',
     webhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
+    // Optional: a Stripe tax rate (txr_…). Without it the server finds or creates "USt. 19 %" (inclusive, DE).
+    // Prices stay gross (inkl. 19 % MwSt.); the rate only splits net and VAT on the invoice.
+    taxRateId: env.STRIPE_TAX_RATE_ID || '',
+    // OSS: STRIPE_AUTOMATIC_TAX=1 lets Stripe Tax charge each EU country's VAT (activate Stripe Tax + OSS registration first).
+    automaticTax: env.STRIPE_AUTOMATIC_TAX === '1',
   },
 
   mail: {
-    host: env.SMTP_HOST || env.EMAIL_HOST || '',
+    // Hostinger business mail: SMTP_USER + SMTP_PASS are enough, the host defaults to smtp.hostinger.com.
+    host: env.SMTP_HOST || env.EMAIL_HOST || ((env.SMTP_USER || env.EMAIL_USER) ? 'smtp.hostinger.com' : ''),
     port: int(env.SMTP_PORT || env.EMAIL_PORT, 465),
     user: env.SMTP_USER || env.EMAIL_USER || '',
     pass: env.SMTP_PASS || env.EMAIL_PASS || '',

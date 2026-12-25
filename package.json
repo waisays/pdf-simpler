@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node server.js",
+    "build": "echo \"No build step: static frontend served by server.js\"",
     "test": "node tests/run-e2e.js",
     "indexnow": "node scripts/indexnow.js",
     "check-forms": "node scripts/check-forms.js",
@@ -22,8 +23,8 @@
     "express-rate-limit": "^8.7.5",
     "helmet": "^7.2.0",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.26.1",
-    "nodemailer": "^10.6.3",
+    "mysql2": "^3.27.0",
+    "nodemailer": "^10.6.10",
     "stripe": "^23.2.0"
   },
   "license": "MIT"
