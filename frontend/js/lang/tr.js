@@ -300,3 +300,4 @@ I18N.add('tr', { 'seo.howEasy': 'hızlı ve kolay' });
 I18N.add('tr', { 'footer.guides': 'Rehber (Almanca)' });
 I18N.add('tr', { 'footer.aboutUs': "Hakkımızda", 'footer.contact': "İletişim" });
 I18N.add('tr', {"tool.fill-form.name": "PDF formu doldur", "tool.fill-form.desc": "Resmî formları ve doldurulabilir PDF’leri telefonda veya bilgisayarda doldurun – alanlar otomatik tanınır.", "tool.fill-form.action": "Formu doldur"});
+I18N.add('tr', {"pricing.feat.noAds": "Reklamsız"});

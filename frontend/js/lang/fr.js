@@ -300,3 +300,4 @@ I18N.add('fr', { 'seo.howEasy': 'simple et rapide' });
 I18N.add('fr', { 'footer.guides': 'Guides (allemand)' });
 I18N.add('fr', { 'footer.aboutUs': "À propos", 'footer.contact': "Contact" });
 I18N.add('fr', {"tool.fill-form.name": "Remplir un formulaire PDF", "tool.fill-form.desc": "Remplissez formulaires officiels et PDF remplissables sur mobile ou PC – champs détectés automatiquement.", "tool.fill-form.action": "Remplir le formulaire"});
+I18N.add('fr', {"pricing.feat.noAds": "Sans publicité"});

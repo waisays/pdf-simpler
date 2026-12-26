@@ -26,15 +26,24 @@ const PUBLIC = path.join(__dirname, 'frontend');
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // Hostinger runs the app behind a proxy
+// Google AdSense hosts – only allowed when ADSENSE_CLIENT is set (see server/config.js).
+const ADS = config.adsenseClient ? {
+  script: ['https://pagead2.googlesyndication.com', 'https://*.googlesyndication.com', 'https://*.google.com', 'https://*.gstatic.com',
+    'https://*.googletagservices.com', 'https://*.adtrafficquality.google', 'https://fundingchoicesmessages.google.com'],
+  frame: ['https://*.doubleclick.net', 'https://*.googlesyndication.com', 'https://*.google.com', 'https://*.adtrafficquality.google'],
+  connect: ['https://*.google.com', 'https://*.googlesyndication.com', 'https://*.doubleclick.net', 'https://*.adtrafficquality.google',
+    'https://fundingchoicesmessages.google.com', 'https://*.gstatic.com'],
+} : { script: [], frame: [], connect: [] };
 app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: true,
     directives: {
       'default-src': ["'self'"],
-      'script-src': ["'self'", "'wasm-unsafe-eval'"],
+      'script-src': ["'self'", "'wasm-unsafe-eval'", ...ADS.script],
       'worker-src': ["'self'", 'blob:'],
-      'img-src': ["'self'", 'data:', 'blob:'],
-      'connect-src': ["'self'", 'data:', 'blob:', 'https://cdn.jsdelivr.net'],
+      'img-src': ["'self'", 'data:', 'blob:', ...(config.adsenseClient ? ['https:'] : [])],
+      'connect-src': ["'self'", 'data:', 'blob:', 'https://cdn.jsdelivr.net', ...ADS.connect],
+      ...(config.adsenseClient ? { 'frame-src': ADS.frame } : {}),
       'style-src': ["'self'", "'unsafe-inline'"],
       'font-src': ["'self'", 'data:'],
       'form-action': ["'self'", 'https://checkout.stripe.com', 'https://billing.stripe.com'],

@@ -24,6 +24,8 @@ const config = {
 
   // Free quota: N tasks per rolling window, for visitors and free accounts.
   freeLimit: int(env.FREE_DAILY_LIMIT, 5),
+  // Google AdSense (off unless a valid publisher id is set, e.g. ADSENSE_CLIENT=ca-pub-1234567890123456)
+  adsenseClient: /^ca-pub-\d{10,20}$/.test(env.ADSENSE_CLIENT || '') ? env.ADSENSE_CLIENT : '',
   windowHours: int(env.FREE_WINDOW_HOURS, 24),
   // Every task needs a (free) account. Set REQUIRE_SIGNUP=0 to let visitors use the free quota without one.
   requireSignup: env.REQUIRE_SIGNUP !== '0',

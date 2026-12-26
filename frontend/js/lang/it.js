@@ -300,3 +300,4 @@ I18N.add('it', { 'seo.howEasy': 'facile e veloce' });
 I18N.add('it', { 'footer.guides': 'Guide (tedesco)' });
 I18N.add('it', { 'footer.aboutUs': "Chi siamo", 'footer.contact': "Contatti" });
 I18N.add('it', {"tool.fill-form.name": "Compila modulo PDF", "tool.fill-form.desc": "Compila moduli ufficiali e PDF compilabili da smartphone o PC – i campi vengono riconosciuti da soli.", "tool.fill-form.action": "Compila modulo"});
+I18N.add('it', {"pricing.feat.noAds": "Senza pubblicità"});

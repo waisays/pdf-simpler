@@ -91,7 +91,7 @@ function translateDom(h, lang) {
 }
 
 /** Rewrites <html lang>, <title>, description and adds canonical, hreflang, Open Graph and JSON-LD. */
-function render(name, { lang, pathName, title, desc, jsonLd = [], body, langs = LANGS, ogType = 'website' }) {
+function render(name, { lang, pathName, title, desc, jsonLd = [], body, langs = LANGS, ogType = 'website', ads = false }) {
   let h = tpl(name);
   h = h.replace(/<html lang="[^"]*"[^>]*>/, `<html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}>`);
   h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
@@ -111,6 +111,7 @@ function render(name, { lang, pathName, title, desc, jsonLd = [], body, langs = 
     `<meta property="og:locale" content="${OG_LOCALE[lang]}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     process.env.BING_SITE_VERIFICATION ? `<meta name="msvalidate.01" content="${esc(process.env.BING_SITE_VERIFICATION)}">` : '',
+    config.adsenseClient ? `<meta name="google-adsense-account" content="${config.adsenseClient}">` : '',
     process.env.GOOGLE_SITE_VERIFICATION ? `<meta name="google-site-verification" content="${esc(process.env.GOOGLE_SITE_VERIFICATION)}">` : '',
     ...jsonLd.map(ld),
   ].filter(Boolean).join('\n  ');
@@ -118,6 +119,8 @@ function render(name, { lang, pathName, title, desc, jsonLd = [], body, langs = 
   if (body) h = body(h);
   h = translateDom(h, lang);
   h = h.replace('<footer id="site-footer" class="site-footer"></footer>', staticFooter(lang));
+  // Ads only on content pages (guides, form library) – never on tool pages next to upload/download buttons.
+  if (ads && config.adsenseClient) h = h.replace('</body>', '  <script src="/js/ads.js" defer></script>\n</body>');
   if (!h.includes('/js/webmcp.js')) h = h.replace('</body>', '  <script src="/js/webmcp.js" defer></script>\n</body>');
   if (config.production) h = h.replace(/(src|href)="(\/(?:js|css)\/[^"?]+\.(?:js|css))"/g, `$1="$2?v=${ASSET_V}"`);
   return h;
@@ -318,6 +321,7 @@ function guideIndex(req, res) {
       ${list}
     </div>`;
   send(res, render('ratgeber.html', {
+    ads: true,
     lang: 'de', langs: ['de'], pathName: '/ratgeber',
     title: 'PDF-Ratgeber: Anleitungen & Tipps rund um PDF | PDF Simpler',
     desc: 'Kostenlose Anleitungen: PDF verkleinern, zusammenfügen, unterschreiben, durchsuchbar machen und mit Passwort schützen – Schritt für Schritt erklärt.',
@@ -351,6 +355,7 @@ function guide(req, res, next) {
       <ul>${more}</ul>
     </section>`;
   send(res, render('ratgeber.html', {
+    ads: true,
     lang: 'de', langs: ['de'], pathName: `/ratgeber/${g.slug}`, ogType: 'article',
     title: g.title.length <= 46 ? `${g.title} | PDF Simpler` : g.title,
     desc: g.desc,
@@ -388,7 +393,7 @@ const FORM_FAQ = (f) => [
 ];
 const formFaqLd = (items) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 const formFaqHtml = (items) => items.map(([q, a]) => `<details class="faq-item"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n      ');
-const formsRender = (res, opts) => send(res, render('ratgeber.html', { lang: 'de', langs: ['de'], ...opts, body: (h) => h.replace('<!--CONTENT-->', opts.html).replace('<body data-page="guide">', '<body data-page="forms">') }));
+const formsRender = (res, opts) => send(res, render('ratgeber.html', { lang: 'de', langs: ['de'], ads: true, ...opts, body: (h) => h.replace('<!--CONTENT-->', opts.html).replace('<body data-page="guide">', '<body data-page="forms">') }));
 
 function formsIndex(req, res) {
   const total = FORMS.ALL.length;
@@ -619,6 +624,10 @@ function sitemap(req, res) {
 
 function mount(app) {
   app.get('/robots.txt', robots);
+  app.get('/ads.txt', (req, res) => {
+    if (!config.adsenseClient) return res.status(404).type('text/plain').send('');
+    res.type('text/plain').send(`google.com, ${config.adsenseClient.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
+  });
   app.get('/sitemap.xml', sitemap);
   app.get('/llms.txt', llms);
   app.get(`/${INDEXNOW_KEY}.txt`, (req, res) => res.type('text/plain').send(INDEXNOW_KEY));
