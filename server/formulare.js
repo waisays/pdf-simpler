@@ -25,7 +25,7 @@ const AUTHORITIES = [
     name: 'Familienkasse',
     title: 'Familienkasse: Formulare für Kindergeld & Kinderzuschlag',
     intro: 'Die Familienkasse der Bundesagentur für Arbeit zahlt Kindergeld und Kinderzuschlag. Hier finden Sie die offiziellen Anträge und Anlagen – direkt am Handy oder PC ausfüllen, ausdrucken, unterschreiben und abschicken.',
-    color: '#0d9488',
+    color: '#0f766e',
     forms: [
       { slug: 'kindergeld-antrag-kg1', code: 'KG1', name: 'Antrag auf Kindergeld', pdf: `${BA}/datei/kg1-antrag-kindergeld_ba036550.pdf`, source: KG_PAGE, pages: 5, fields: 92,
         what: 'Der Hauptantrag für Kindergeld – für Eltern, die zum ersten Mal Kindergeld beantragen oder ein weiteres Kind hinzufügen. Für jedes Kind kommt die „Anlage Kind“ dazu.',
